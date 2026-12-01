@@ -19,6 +19,15 @@ func _ready() -> void:
 	_refresh_labels()
 	_init_language_option()
 
+func _unhandled_input(event: InputEvent) -> void:
+	# 面板可见时按 ESC 自关（与 X 按钮/pause_ui 同走 EventBus 统一出口），吃掉事件防下游再响应
+	# 不可见时直接放行：main 场景面板隐藏时 ESC 仍由 pause_ui 正常切换暂停
+	# （main 实例将本面板设为 WHEN_PAUSED：未暂停时收不到输入，仍由 pause_ui 关面板，与现状一致）
+	if not visible or not event.is_action_pressed("esc"):
+		return
+	EventBus.event_emit('setting_ui', ['hide'])
+	get_viewport().set_input_as_handled()
+
 func _refresh_labels() -> void:
 	_on_main_volume_progress_value_changed(main_volume_progress.value)
 	_on_music_volume_progress_value_changed(music_volume_progress.value)
@@ -53,7 +62,8 @@ func _on_fullscreen_check_toggled(toggled_on: bool) -> void:
 
 # 以下保持你现状即可
 func _on_texture_button_pressed() -> void:
-	hide()
+	# 统一事件出口：与 ESC / pause_ui 关闭路径收敛到 EventBus 'setting_ui'/'hide'（面板自身订阅该事件）
+	EventBus.event_emit('setting_ui', ['hide'])
 
 
 func setting_ui(ops: String):

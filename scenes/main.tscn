@@ -3122,6 +3122,7 @@ stretch_mode = 5
 
 [node name="help_ui" type="Control" parent="." unique_id=894987067]
 unique_name_in_owner = true
+visible = false
 z_index = 5
 layout_mode = 3
 anchors_preset = 0
