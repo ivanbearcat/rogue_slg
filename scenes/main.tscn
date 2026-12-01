@@ -3122,7 +3122,6 @@ stretch_mode = 5
 
 [node name="help_ui" type="Control" parent="." unique_id=894987067]
 unique_name_in_owner = true
-visible = false
 z_index = 5
 layout_mode = 3
 anchors_preset = 0
@@ -3624,9 +3623,9 @@ patch_margin_bottom = 2
 
 [node name="Label" type="RichTextLabel" parent="help_ui/Panel/shorcut_key" unique_id=1855397652]
 layout_mode = 0
-offset_left = 2.0
+offset_left = 11.000001
 offset_top = 2.0
-offset_right = 392.47617
+offset_right = 444.3333
 offset_bottom = 368.66666
 scale = Vector2(0.21, 0.21)
 theme_override_constants/line_separation = 3
@@ -3634,17 +3633,17 @@ theme_override_constants/outline_size = 10
 theme_override_fonts/normal_font = ExtResource("30_fv21b")
 theme_override_font_sizes/normal_font_size = 24
 bbcode_enabled = true
-text = "	[img=30]res://images/ui_icon/esc.tres[/img]		暂停/菜单
-	[img=30]res://images/ui_icon/q.tres[/img]		英雄第一个技能
-	[img=30]res://images/ui_icon/w.tres[/img]		英雄第二个技能
-	[img=30]res://images/ui_icon/e.tres[/img]		英雄第三个技能
-	[img=30]res://images/ui_icon/1.tres[/img]		第一个额外技能
-	[img=30]res://images/ui_icon/2.tres[/img]		第二个额外技能
-	[img=30]res://images/ui_icon/3.tres[/img]		第三个额外技能
-	[img=30]res://images/ui_icon/r.tres[/img]		重置移动
-	[img=30]res://images/ui_icon/f.tres[/img]		使用血瓶
-	[img=30]res://images/ui_icon/space.tres[/img]		回合结束
-	[img=30]res://images/ui_icon/h.tres[/img]		帮助/教学"
+text = "[img=30]res://images/ui_icon/esc.tres[/img]		暂停/菜单
+[img=30]res://images/ui_icon/q.tres[/img]		英雄第一个技能
+[img=30]res://images/ui_icon/w.tres[/img]		英雄第二个技能
+[img=30]res://images/ui_icon/e.tres[/img]		英雄第三个技能
+[img=30]res://images/ui_icon/1.tres[/img]		第一个额外技能
+[img=30]res://images/ui_icon/2.tres[/img]		第二个额外技能
+[img=30]res://images/ui_icon/3.tres[/img]		第三个额外技能
+[img=30]res://images/ui_icon/r.tres[/img]		重置移动
+[img=30]res://images/ui_icon/f.tres[/img]		使用血瓶
+[img=30]res://images/ui_icon/space.tres[/img]		回合结束
+[img=30]res://images/ui_icon/h.tres[/img]		帮助/教学"
 
 [node name="shorcut_key_nine" type="NinePatchRect" parent="help_ui/Panel/shorcut_key" unique_id=945982053]
 layout_mode = 1
