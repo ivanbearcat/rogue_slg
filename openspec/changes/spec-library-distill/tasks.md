@@ -4,7 +4,7 @@
 
 ## 1. 首域校准（用最新鲜的域验证方法）
 
-- [ ] 1.1 `hero-and-select`：合并 hero-select、hero-class-battle-readiness（昨日新写，基线即当前正确）与 hero-skill-empower-ui（赋能授权/无能量拒绝）。核验：`scripts/ui/hero_select.gd`、`scripts/game_manager.gd`（hero_property、_set_hero_skill_scripts）、`scripts/skill_system.gd`、`scripts/ui/skill_1_ui.gd`。
+- [x] 1.1 `hero-and-select`：合并 hero-select、hero-class-battle-readiness（昨日新写，基线即当前正确）与 hero-skill-empower-ui（赋能授权/无能量拒绝）。核验：`scripts/ui/hero_select.gd`、`scripts/game_manager.gd`（hero_property、_set_hero_skill_scripts）、`scripts/skill_system.gd`、`scripts/ui/skill_1_ui.gd`。
 
 ## 2. 中等域（结构清晰，快速铺开）
 
