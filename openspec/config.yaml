@@ -2,19 +2,24 @@ schema: spec-driven
 
 # Project context (optional)
 # This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+context: |
+  项目：Godot 4.7 制作的 roguelike SLG（7×7 棋盘，骰子/骰型计分战斗，buff/debuff 驱动构筑）。
+  语言与引擎：GDScript（4 个空格缩进、中文注释），场景在 scenes/，脚本在 scripts/，
+  数据目录约定：config/ 下 JSON 为行为唯一真值源（buff.json、debuff.json、stage_info.json、
+  hero_skill.json、coin_skill.json、card_level_up.json、dice_multiplier.json）。
+  关键 autoload：Current（全局状态）、SceneManager、SceneTransition、Tools、EventBus、Telemetry、
+  CursorManager、BuffSystem、SaveManager、EffectManager、TooltipManager、GameSettings、AudioManager。
+  特效纪律：运行时特效统一经 EffectManager；addons/fx 为声明式特效库（插件停用态保留），
+  游戏代码不得直接调用外部特效库入口。
+  UI 文案：源文本即翻译 KEY，全部经 tr() 查表；数据型 tooltip 用 TooltipManager 动态绑定
+  （悬停时刻才做翻译与格式化）。
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  specs:
+    - 变更归档前必须先 sync：把 delta 的需求并入对应主 spec（openspec sync），归档不得跳过
+    - bug 修复写进既有能力的主 spec（修改既有 Requirement/Scenario），不新建能力
+    - 流程/工程规范不进 specs/（spec 只描述产品的外部可验证行为）
+    - 数据条目（buff/debuff/fx/卡牌/技能等）不逐条立需求：契约化数据目录结构，仅特殊机制个例单列
+    - 与代码冲突的旧描述以当前代码为准；代码中无支撑的描述直接丢弃（宁缺勿错）
