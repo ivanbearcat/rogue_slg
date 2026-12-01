@@ -24,7 +24,7 @@
 
 ## 4. 收尾（旧库退役）
 
-- [ ] 4.1 完整性核对：11 域全绿后，对照 design D1 终表确认 128 个旧 spec 无一漏收编（残片与健康的都算数），输出核对结论。
+- [x] 4.1 完整性核对：11 域全绿后，对照 design D1 终表确认 128 个旧 spec 无一漏收编（残片与健康的都算数），输出核对结论。
 - [ ] 4.2 删库：确认 `splash-setting-esc-close` 已归档（未归档则顺延本任务），一次性删除旧 `openspec/specs/` 与 `changes/archive/`，git commit。
 - [ ] 4.3 重 init 与防复发：`openspec init` 校验结构；`openspec/config.yaml` 写入 context（项目背景：Godot 4.7 SLG、关键 autoload、config 目录约定）与 rules（归档前必须 sync；bug 修复写既有能力不建新能力；流程/工程规范不进 specs/）。
 - [ ] 4.4 终态验证与收口：`openspec validate --specs` 0 失败、`openspec list --specs` ≈11 个、全库文件数 ≤ ~30；git log 确认逐域提交链完整。
