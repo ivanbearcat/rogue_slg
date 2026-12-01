@@ -35,8 +35,7 @@ desktop.ini
 # kilo
 .kilo/
 
-# openspec
-openspec/
+# openspec（spec 库纳入版本控制：蒸馏项目的前置保护）
 *.spec
 
 # oh-my-opencode
@@ -46,6 +45,8 @@ openspec/
 # 文档
 docs/
 *.md
+# 例外：openspec spec 库需要版本控制（蒸馏项目前置保护）
+!openspec/**/*.md
 
 # 其他
 *.log
