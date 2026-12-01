@@ -15,7 +15,7 @@
 
 ## 3. 大域（内容最多，最后攻坚）
 
-- [ ] 3.1 `scoring-and-dice`：计分核心（随机基础分/加成/倍率/飘字/火纹/区域视觉/pattern-kill/four-color/color-brand/elite-gate 修正）+ 骰型系统（mastery/gate/level-display/coin-reward/disable/adjust）。核验：`ScoringAlgorithm`、Current 计分变量、骰型逻辑。
+- [x] 3.1 `scoring-and-dice`：计分核心（随机基础分/加成/倍率/飘字/火纹/区域视觉/pattern-kill/four-color/color-brand/elite-gate 修正）+ 骰型系统（mastery/gate/level-display/coin-reward/disable/adjust）。核验：`ScoringAlgorithm`、Current 计分变量、骰型逻辑。
 - [ ] 3.2 `buffs`（最大域）：数据目录收口为主——buff.json 结构/家族/生命周期/价格 schema 一条目录契约；单列特殊机制（overlord 族主、resonance 三系、vitality/last-stand/stand-guard/swarm-call/tax-collector/pre-attack/evolution/chromatic/scorched-earth、float-icon、debug-panel、data-driven-pipeline、run-cleanup、effect-fixes-v2 与 bug-fixes 中仍存活的契约）。核验：`scripts/buff_system.gd`、`config/buff.json`、buff 脚本目录。
 - [ ] 3.3 `debuffs`：debuff.json 目录契约 + severity 分级、pool-no-repeat、texture-scene、stage-debuff、seal-debuff-expansion。核验：`config/debuff.json`、debuff 脚本目录。
 - [ ] 3.4 `fx-library`：引擎/层级/profile/效果 spec 与目录契约/预览/addon-isolation。核验：`shaders/`、fx 脚本与效果配置。
