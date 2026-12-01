@@ -8,7 +8,7 @@
 
 ## 2. 中等域（结构清晰，快速铺开）
 
-- [ ] 2.1 `tooltips`：bbcode-tooltip 与 bbcode-tooltip-system 合并为一份（组件 + 触发 + 位置对齐 + 颜色规则 + 各挂接点），其余 tooltip 旧 spec 收编。核验：TooltipManager autoload、tooltip_popup 场景、`config/hero_skill.json` 的 soldier 过滤。
+- [x] 2.1 `tooltips`：bbcode-tooltip 与 bbcode-tooltip-system 合并为一份（组件 + 触发 + 位置对齐 + 颜色规则 + 各挂接点），其余 tooltip 旧 spec 收编。核验：TooltipManager autoload、tooltip_popup 场景、`config/hero_skill.json` 的 soldier 过滤。
 - [ ] 2.2 `combat-and-turns`：回合流转、回合按钮安全锁、late-turn-danger、undo-move、defense 机制与血条 UI。核验：`scripts/game_manager.gd` 回合函数、`scripts/hero_state/move.gd`、defense 相关 buff/飘字。
 - [ ] 2.3 `slimes-and-bosses`：生成/同帧生成/移动/死亡时序/分裂/潮汐/HUD 预览/过关复位/击杀赋能 + boss 三家（boss-slime、differentiation、fixed-curse）与 elite。核验：`_pre_create_slime`/`_create_slime`/`_spawn_threat_slime`、slime 脚本目录、boss/elite 分支。
 - [ ] 2.4 `drops-and-levelup`：掉落槽（含 consumed-tracking、panel-row）、选择 UI、类型/倍率加成 + 升级三件套（cards/select-ui/hp）与 card-effect-fluctuation。核验：掉落与升级流程、升级卡配置。
