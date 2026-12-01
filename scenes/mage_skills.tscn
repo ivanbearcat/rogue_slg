@@ -1,0 +1,429 @@
+[gd_scene format=3 uid="uid://c7mw2xq4nthje"]
+
+[ext_resource type="Shader" uid="uid://bvwarcrhlc6ea" path="res://shaders/high_light.gdshader" id="1_78qh4"]
+[ext_resource type="Texture2D" uid="uid://bkcg7r3k23uwa" path="res://images/ui/GUI.png" id="1_vlmwk"]
+[ext_resource type="Script" uid="uid://mb8vecn28h10" path="res://scripts/ui/skill_1_ui.gd" id="3_71tpo"]
+[ext_resource type="Shader" uid="uid://dji4fqms4hwsg" path="res://shaders/electricity.gdshader" id="4_q6aow"]
+[ext_resource type="LabelSettings" uid="uid://cluhn5stgbt1d" path="res://resources/label_setting_small.tres" id="4_rqeci"]
+[ext_resource type="Texture2D" uid="uid://c3rdthe31eav6" path="res://images/character/Mage-Cyan.png" id="5_cwbpb"]
+[ext_resource type="Script" uid="uid://b1g80k6amnbch" path="res://scripts/ui/skill_2_ui.gd" id="6_ojpdg"]
+[ext_resource type="Script" uid="uid://cf0vyp174rum0" path="res://scripts/ui/skill_3_ui.gd" id="7_3khon"]
+[ext_resource type="Texture2D" uid="uid://dwtnrc2k82jus" path="res://images/ui_icon/green_button.png" id="7_cwbpb"]
+[ext_resource type="Material" uid="uid://ibjahw08itr5" path="res://shaders/fire_outline.tres" id="8_qf8i0"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mokjr"]
+shader = ExtResource("1_78qh4")
+shader_parameter/width = 0.77
+shader_parameter/outline_color = Color(1, 1, 1, 1)
+shader_parameter/is_high_light = false
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0onc4"]
+atlas = ExtResource("1_vlmwk")
+region = Rect2(113, 113, 30, 14)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_q6aow"]
+seed = 38
+frequency = 0.1
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_qf8i0"]
+width = 192
+height = 64
+noise = SubResource("FastNoiseLite_q6aow")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7kdkw"]
+shader = ExtResource("4_q6aow")
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_qf8i0")
+shader_parameter/noise_speed = 0.3
+shader_parameter/noise_size = 0.2
+shader_parameter/edge_color = Color(1, 0.574052, 0.12776, 1)
+shader_parameter/enable = false
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_buw5v"]
+atlas = ExtResource("5_cwbpb")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0x8es"]
+atlas = ExtResource("1_vlmwk")
+region = Rect2(165, 191, 3, 6)
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_cwbpb"]
+allow_unpress = true
+
+[sub_resource type="InputEventKey" id="InputEventKey_cwbpb"]
+alt_pressed = true
+keycode = 49
+
+[sub_resource type="Shortcut" id="Shortcut_7kdkw"]
+events = [SubResource("InputEventKey_cwbpb")]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cwbpb"]
+atlas = ExtResource("7_cwbpb")
+region = Rect2(4, 4, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_foqgk"]
+atlas = ExtResource("7_cwbpb")
+region = Rect2(36, 4, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7kdkw"]
+atlas = ExtResource("7_cwbpb")
+region = Rect2(19, 3, 10, 10)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ag2gv"]
+shader = ExtResource("1_78qh4")
+shader_parameter/width = 0.77
+shader_parameter/outline_color = Color(1, 1, 1, 1)
+shader_parameter/is_high_light = false
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w0ofj"]
+atlas = ExtResource("5_cwbpb")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nj68k"]
+atlas = ExtResource("1_vlmwk")
+region = Rect2(170, 191, 3, 6)
+
+[sub_resource type="InputEventKey" id="InputEventKey_7kdkw"]
+device = -1
+alt_pressed = true
+keycode = 50
+
+[sub_resource type="Shortcut" id="Shortcut_foqgk"]
+events = [SubResource("InputEventKey_7kdkw")]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_epqtw"]
+shader = ExtResource("1_78qh4")
+shader_parameter/width = 0.77
+shader_parameter/outline_color = Color(1, 1, 1, 1)
+shader_parameter/is_high_light = false
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_foqgk"]
+seed = 6
+frequency = 0.0248
+offset = Vector3(86.96, 130.43, 347.82)
+fractal_octaves = 4
+domain_warp_enabled = true
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_xdb1j"]
+width = 128
+height = 128
+noise = SubResource("FastNoiseLite_foqgk")
+seamless = true
+as_normal_map = true
+seamless_blend_skirt = 0.182
+bump_strength = 6.9
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cwbpb"]
+shader = ExtResource("4_q6aow")
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_xdb1j")
+shader_parameter/noise_speed = 0.05
+shader_parameter/noise_size = 0.04
+shader_parameter/edge_color = Color(1, 0.574052, 0.12776, 1)
+shader_parameter/enable = false
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a2s2q"]
+atlas = ExtResource("5_cwbpb")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2wqdr"]
+atlas = ExtResource("1_vlmwk")
+region = Rect2(175, 191, 3, 6)
+
+[sub_resource type="InputEventKey" id="InputEventKey_xdb1j"]
+device = -1
+alt_pressed = true
+keycode = 51
+
+[sub_resource type="Shortcut" id="Shortcut_qjn3n"]
+events = [SubResource("InputEventKey_xdb1j")]
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -1.0000002
+offset_top = -0.9999998
+offset_right = -1.0000002
+offset_bottom = -0.9999998
+scale = Vector2(0.87, 0.87)
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 0.7652637
+offset_top = 0.56685275
+offset_right = 111.19383
+offset_bottom = 45.28113
+theme_override_constants/separation = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="skill_1" type="MarginContainer" parent="HBoxContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/margin_left = 1
+theme_override_constants/margin_top = 1
+theme_override_constants/margin_right = 1
+theme_override_constants/margin_bottom = 1
+script = ExtResource("3_71tpo")
+
+[node name="NinePatchRect" type="NinePatchRect" parent="HBoxContainer/VBoxContainer/skill_1"]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_mokjr")
+layout_mode = 2
+mouse_filter = 0
+texture = SubResource("AtlasTexture_0onc4")
+region_rect = Rect2(0, 0, 30, 14)
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+
+[node name="hero_ui_1" type="TextureRect" parent="HBoxContainer/VBoxContainer/skill_1"]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_7kdkw")
+layout_mode = 2
+texture = SubResource("AtlasTexture_buw5v")
+
+[node name="ColorRect" type="ColorRect" parent="HBoxContainer/VBoxContainer/skill_1/hero_ui_1"]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 1.0
+offset_right = 31.0
+offset_bottom = 8.0
+color = Color(0.77, 0.768075, 0.7623, 1)
+
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer/skill_1/hero_ui_1/ColorRect"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 5.0
+offset_bottom = 6.0
+texture = SubResource("AtlasTexture_0x8es")
+expand_mode = 1
+
+[node name="mask1" type="ColorRect" parent="HBoxContainer/VBoxContainer/skill_1/hero_ui_1"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+color = Color(0, 0, 0, 0.87058824)
+
+[node name="Label" type="Label" parent="HBoxContainer/VBoxContainer/skill_1/hero_ui_1/mask1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -20.954016
+offset_top = -16.999996
+offset_right = 37.045982
+offset_bottom = 5.000004
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.35, 0.35)
+pivot_offset = Vector2(32, 36)
+text = "右键取消"
+label_settings = ExtResource("4_rqeci")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="skill_1_button" type="TextureButton" parent="HBoxContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "使用能量"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_cwbpb")
+shortcut = SubResource("Shortcut_7kdkw")
+texture_normal = SubResource("AtlasTexture_cwbpb")
+texture_pressed = SubResource("AtlasTexture_foqgk")
+texture_hover = SubResource("AtlasTexture_7kdkw")
+stretch_mode = 3
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="skill_2" type="MarginContainer" parent="HBoxContainer/VBoxContainer2"]
+layout_mode = 2
+theme_override_constants/margin_left = 1
+theme_override_constants/margin_top = 1
+theme_override_constants/margin_right = 1
+theme_override_constants/margin_bottom = 1
+script = ExtResource("6_ojpdg")
+
+[node name="NinePatchRect2" type="NinePatchRect" parent="HBoxContainer/VBoxContainer2/skill_2"]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_ag2gv")
+layout_mode = 2
+texture = SubResource("AtlasTexture_0onc4")
+region_rect = Rect2(0, 0, 30, 14)
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+
+[node name="hero_ui_2" type="TextureRect" parent="HBoxContainer/VBoxContainer2/skill_2"]
+unique_name_in_owner = true
+z_index = 1
+material = ExtResource("8_qf8i0")
+layout_mode = 2
+texture = SubResource("AtlasTexture_w0ofj")
+
+[node name="ColorRect2" type="ColorRect" parent="HBoxContainer/VBoxContainer2/skill_2/hero_ui_2"]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 1.0
+offset_right = 31.0
+offset_bottom = 8.0
+color = Color(0.77, 0.768075, 0.7623, 1)
+
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer2/skill_2/hero_ui_2/ColorRect2"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 5.0
+offset_bottom = 6.0
+texture = SubResource("AtlasTexture_nj68k")
+expand_mode = 1
+
+[node name="mask2" type="ColorRect" parent="HBoxContainer/VBoxContainer2/skill_2/hero_ui_2"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+color = Color(0, 0, 0, 0.87058824)
+
+[node name="Label" type="Label" parent="HBoxContainer/VBoxContainer2/skill_2/hero_ui_2/mask2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -20.954016
+offset_top = -16.999996
+offset_right = 37.045982
+offset_bottom = 5.000004
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.35, 0.35)
+pivot_offset = Vector2(32, 36)
+text = "右键取消"
+label_settings = ExtResource("4_rqeci")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="skill_2_button" type="TextureButton" parent="HBoxContainer/VBoxContainer2"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "使用能量"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_cwbpb")
+shortcut = SubResource("Shortcut_foqgk")
+texture_normal = SubResource("AtlasTexture_cwbpb")
+texture_pressed = SubResource("AtlasTexture_foqgk")
+texture_hover = SubResource("AtlasTexture_7kdkw")
+stretch_mode = 3
+
+[node name="VBoxContainer3" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="skill_3" type="MarginContainer" parent="HBoxContainer/VBoxContainer3"]
+layout_mode = 2
+theme_override_constants/margin_left = 1
+theme_override_constants/margin_top = 1
+theme_override_constants/margin_right = 1
+theme_override_constants/margin_bottom = 1
+script = ExtResource("7_3khon")
+
+[node name="NinePatchRect3" type="NinePatchRect" parent="HBoxContainer/VBoxContainer3/skill_3"]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_epqtw")
+layout_mode = 2
+texture = SubResource("AtlasTexture_0onc4")
+region_rect = Rect2(0, 0, 30, 14)
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+
+[node name="hero_ui_3" type="TextureRect" parent="HBoxContainer/VBoxContainer3/skill_3"]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_cwbpb")
+layout_mode = 2
+texture = SubResource("AtlasTexture_a2s2q")
+
+[node name="ColorRect3" type="ColorRect" parent="HBoxContainer/VBoxContainer3/skill_3/hero_ui_3"]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 1.0
+offset_right = 31.0
+offset_bottom = 8.0
+color = Color(0.77, 0.768075, 0.7623, 1)
+
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer3/skill_3/hero_ui_3/ColorRect3"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 5.0
+offset_bottom = 6.0
+texture = SubResource("AtlasTexture_2wqdr")
+expand_mode = 1
+
+[node name="mask3" type="ColorRect" parent="HBoxContainer/VBoxContainer3/skill_3/hero_ui_3"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.87058824)
+
+[node name="Label" type="Label" parent="HBoxContainer/VBoxContainer3/skill_3/hero_ui_3/mask3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -20.954016
+offset_top = -16.999996
+offset_right = 37.045982
+offset_bottom = 5.000004
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.35, 0.35)
+pivot_offset = Vector2(32, 36)
+text = "右键取消"
+label_settings = ExtResource("4_rqeci")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="mask4" type="ColorRect" parent="HBoxContainer/VBoxContainer3/skill_3/hero_ui_3"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.87058824)
+
+[node name="skill_3_button" type="TextureButton" parent="HBoxContainer/VBoxContainer3"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "使用能量"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_cwbpb")
+shortcut = SubResource("Shortcut_qjn3n")
+texture_normal = SubResource("AtlasTexture_cwbpb")
+texture_pressed = SubResource("AtlasTexture_foqgk")
+texture_hover = SubResource("AtlasTexture_7kdkw")
+stretch_mode = 3
+
+[connection signal="mouse_entered" from="HBoxContainer/VBoxContainer/skill_1" to="HBoxContainer/VBoxContainer/skill_1" method="_on_mouse_entered"]
+[connection signal="mouse_exited" from="HBoxContainer/VBoxContainer/skill_1" to="HBoxContainer/VBoxContainer/skill_1" method="_on_mouse_exited"]
+[connection signal="pressed" from="HBoxContainer/VBoxContainer/skill_1_button" to="HBoxContainer/VBoxContainer/skill_1" method="_on_skill_1_button_pressed"]
+[connection signal="mouse_entered" from="HBoxContainer/VBoxContainer2/skill_2" to="HBoxContainer/VBoxContainer2/skill_2" method="_on_mouse_entered"]
+[connection signal="mouse_exited" from="HBoxContainer/VBoxContainer2/skill_2" to="HBoxContainer/VBoxContainer2/skill_2" method="_on_mouse_exited"]
+[connection signal="pressed" from="HBoxContainer/VBoxContainer2/skill_2_button" to="HBoxContainer/VBoxContainer/skill_1" method="_on_skill_2_button_pressed"]
+[connection signal="mouse_entered" from="HBoxContainer/VBoxContainer3/skill_3" to="HBoxContainer/VBoxContainer3/skill_3" method="_on_mouse_entered"]
+[connection signal="mouse_exited" from="HBoxContainer/VBoxContainer3/skill_3" to="HBoxContainer/VBoxContainer3/skill_3" method="_on_mouse_exited"]
+[connection signal="pressed" from="HBoxContainer/VBoxContainer3/skill_3_button" to="HBoxContainer/VBoxContainer/skill_1" method="_on_skill_3_button_pressed"]

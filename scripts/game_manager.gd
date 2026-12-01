@@ -4,8 +4,8 @@ signal slime_reroll_finished
 
 const hero_property = {
 	"soldier": {"name": "soldier", "movement": 3, "init_vec": Vector2(3, 3), "class_icon": "res://images/ui_icon/soldier_icon.png"},
-	"archer": {"name": "archer", "movement": 2, "init_vec": Vector2(3, 2)},
-	"mage": {"name": "mage", "movement": 2, "init_vec": Vector2(2, 2)}
+	"archer": {"name": "archer", "movement": 2, "init_vec": Vector2(3, 2), "class_icon": "res://images/character/Archer-Green.png"},
+	"mage": {"name": "mage", "movement": 2, "init_vec": Vector2(2, 2), "class_icon": "res://images/character/Mage-Cyan.png"}
 	}
 
 @onready var tile_map_layer: TileMapLayer = $TileMapLayer

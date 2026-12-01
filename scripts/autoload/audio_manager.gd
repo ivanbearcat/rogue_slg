@@ -10,7 +10,7 @@ var _sfx_last_played_ms: Dictionary = {}
 const SFX_POOL_SIZE := 24         # 最多 24 个音效同时响（过关 coin 按数值可叠 20 声）
 const SFX_DIR := "res://audio/sfx/"
 const SOUNDS := {
-	"attack": preload("res://audio/sfx/attack.ogg"),
+	"attack": preload("res://audio/sfx/sword_attack.ogg"),
 	"slime_die": preload("res://audio/sfx/slime_die.ogg"),
 	"footstep": preload("res://audio/sfx/footstep_grass_002.ogg"),
 	"button_hover": preload("res://audio/sfx/button_hover.ogg"),

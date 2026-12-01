@@ -1,9 +1,46 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cff4mdjcbqvum"]
 
 [ext_resource type="Script" uid="uid://cm1ub1ca4jtlu" path="res://scripts/ui/hero_select.gd" id="1_select"]
+[ext_resource type="FontFile" uid="uid://dg6u74skflecd" path="res://fonts/fusion-pixel-12px-monospaced-zh_hans.otf" id="2_4g1ig"]
 [ext_resource type="Texture2D" uid="uid://ch87nkad34egr" path="res://images/ui_icon/soldier_icon.png" id="2_icon"]
 
-[node name="HeroSelect" type="Control"]
+[sub_resource type="LabelSettings" id="LabelSettings_md1b2"]
+font = ExtResource("2_4g1ig")
+font_size = 48
+outline_size = 8
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1by0b"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(0, 0, 0, 1)
+expand_margin_left = 8.0
+expand_margin_top = 8.0
+expand_margin_right = 8.0
+expand_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_green"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(0, 1, 0, 1)
+expand_margin_left = 8.0
+expand_margin_top = 8.0
+expand_margin_right = 8.0
+expand_margin_bottom = 8.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_4g1ig"]
+font = ExtResource("2_4g1ig")
+font_size = 48
+outline_size = 24
+outline_color = Color(0, 0, 0, 1)
+
+[node name="HeroSelect" type="Control" unique_id=328322313]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,8 +48,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_select")
+style_box_green = SubResource("StyleBoxFlat_green")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1094139381]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,47 +59,117 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.08, 0.1, 0.14, 1)
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="." unique_id=1770140453]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -300.0
-offset_top = 60.0
+offset_top = 78.0
 offset_right = 300.0
-offset_bottom = 120.0
+offset_bottom = 152.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 40
 text = "选择英雄"
+label_settings = SubResource("LabelSettings_md1b2")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="CenterContainer" type="HBoxContainer" parent="." unique_id=1291373994]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 111.0
+offset_top = 270.0
+offset_right = 905.0
+offset_bottom = -171.0
 grow_horizontal = 2
 grow_vertical = 2
+scale = Vector2(0.5, 0.5)
+theme_override_constants/separation = 32
+alignment = 1
 
-[node name="HeroCard" type="VBoxContainer" parent="CenterContainer"]
+[node name="HeroCard" type="VBoxContainer" parent="CenterContainer" unique_id=1956492707]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="hero_icon" type="TextureRect" parent="CenterContainer/HeroCard"]
+[node name="Panel" type="PanelContainer" parent="CenterContainer/HeroCard" unique_id=1291608349]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_1by0b")
+
+[node name="hero_icon" type="TextureRect" parent="CenterContainer/HeroCard/Panel" unique_id=1892020579]
 custom_minimum_size = Vector2(160, 160)
 layout_mode = 2
+mouse_filter = 2
 texture = ExtResource("2_icon")
-expand_mode = 1
+expand_mode = 2
 stretch_mode = 5
 
-[node name="hero_name" type="Label" parent="CenterContainer/HeroCard"]
+[node name="hero_name" type="Label" parent="CenterContainer/HeroCard" unique_id=999322583]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "士兵"
+label_settings = SubResource("LabelSettings_4g1ig")
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="confirm_button" type="Button" parent="CenterContainer/HeroCard"]
-custom_minimum_size = Vector2(220, 48)
+[node name="HeroCard2" type="VBoxContainer" parent="CenterContainer" unique_id=593550052]
 layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer/HeroCard2" unique_id=757007215]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_1by0b")
+
+[node name="hero_icon" type="TextureRect" parent="CenterContainer/HeroCard2/Panel" unique_id=1505406527]
+custom_minimum_size = Vector2(160, 160)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_icon")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="hero_name" type="Label" parent="CenterContainer/HeroCard2" unique_id=541305554]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "法师"
+label_settings = SubResource("LabelSettings_4g1ig")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HeroCard3" type="VBoxContainer" parent="CenterContainer" unique_id=1878713164]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer/HeroCard3" unique_id=1483731384]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_1by0b")
+
+[node name="hero_icon" type="TextureRect" parent="CenterContainer/HeroCard3/Panel" unique_id=46752189]
+custom_minimum_size = Vector2(160, 160)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_icon")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="hero_name" type="Label" parent="CenterContainer/HeroCard3" unique_id=366314856]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "弓箭手"
+label_settings = SubResource("LabelSettings_4g1ig")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="confirm_button" type="Button" parent="." unique_id=174640223]
+layout_mode = 0
+disabled = true
+offset_left = 561.0
+offset_top = 589.0
+offset_right = 709.0
+offset_bottom = 637.0
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("2_4g1ig")
+theme_override_font_sizes/font_size = 24
 text = "选择出征"

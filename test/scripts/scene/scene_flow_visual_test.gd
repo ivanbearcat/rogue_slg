@@ -7,6 +7,9 @@ extends Node
 const OUT_DIR := "res://test/scripts/scene/out"
 
 func _ready() -> void:
+	## 挂具自保（同 scene_flow_test）：change_scene 会释放原生 current_scene，
+	## 摘掉 current_scene 职责让驱动节点由 root 直接持有（仅挂具修复，不改任何断言）
+	get_tree().current_scene = null
 	DirAccess.open("res://").make_dir_recursive("test/scripts/scene/out")
 	_run_visual_flow_test()
 

@@ -153,10 +153,9 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 14.0
-offset_top = 2.25
-offset_right = 29.254242
-offset_bottom = 20.25
+offset_top = 0.5
+offset_right = 132.25424
+offset_bottom = 27.5
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(0.25, 0.25)
@@ -182,10 +181,10 @@ patch_margin_bottom = 2
 
 [node name="Label" type="Label" parent="NinePatchRect/NinePatchRect2" unique_id=1827474171]
 layout_mode = 0
-offset_left = 2.25
+offset_left = 0.5
 offset_top = 0.5
-offset_right = 50.25
-offset_bottom = 25.5
+offset_right = 60.5
+offset_bottom = 27.5
 scale = Vector2(0.25, 0.25)
 text = "音乐"
 label_settings = SubResource("LabelSettings_iu153")
@@ -204,6 +203,7 @@ offset_transform_enabled = true
 text = "主音量"
 label_settings = SubResource("LabelSettings_iu153")
 vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="Label3" type="Label" parent="NinePatchRect/NinePatchRect2" unique_id=563242482]
 layout_mode = 0
@@ -217,6 +217,7 @@ offset_transform_scale = Vector2(0.25, 0.25)
 text = "音乐音量"
 label_settings = SubResource("LabelSettings_iu153")
 vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="Label4" type="Label" parent="NinePatchRect/NinePatchRect2" unique_id=876630021]
 layout_mode = 0
@@ -230,6 +231,7 @@ offset_transform_scale = Vector2(0.25, 0.25)
 text = "音效音量"
 label_settings = SubResource("LabelSettings_iu153")
 vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="main_volume_progress" type="TextureProgressBar" parent="NinePatchRect/NinePatchRect2" unique_id=1045835703]
 unique_name_in_owner = true
@@ -422,10 +424,10 @@ patch_margin_bottom = 2
 
 [node name="Label" type="Label" parent="NinePatchRect/NinePatchRect3" unique_id=1810441126]
 layout_mode = 0
-offset_left = 2.25
+offset_left = 0.5
 offset_top = 0.5
-offset_right = 50.25
-offset_bottom = 25.5
+offset_right = 60.5
+offset_bottom = 27.5
 scale = Vector2(0.25, 0.25)
 text = "显示"
 label_settings = SubResource("LabelSettings_iu153")
@@ -444,6 +446,7 @@ offset_transform_enabled = true
 text = "全屏"
 label_settings = SubResource("LabelSettings_iu153")
 vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="fullscreen_check" type="CheckBox" parent="NinePatchRect/NinePatchRect3" unique_id=658418455]
 layout_mode = 1
@@ -471,10 +474,10 @@ patch_margin_bottom = 2
 
 [node name="Label" type="Label" parent="NinePatchRect/NinePatchRect4" unique_id=1946553149]
 layout_mode = 0
-offset_left = 2.25
+offset_left = 0.5
 offset_top = 0.5
-offset_right = 50.25
-offset_bottom = 25.5
+offset_right = 60.5
+offset_bottom = 27.5
 scale = Vector2(0.25, 0.25)
 text = "游戏"
 label_settings = SubResource("LabelSettings_iu153")
@@ -493,6 +496,7 @@ offset_transform_enabled = true
 text = "屏幕震动"
 label_settings = SubResource("LabelSettings_iu153")
 vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="Label3" type="Label" parent="NinePatchRect/NinePatchRect4" unique_id=1635760331]
 layout_mode = 0
@@ -506,6 +510,7 @@ offset_transform_enabled = true
 text = "语言"
 label_settings = SubResource("LabelSettings_iu153")
 vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="CheckBox" type="CheckBox" parent="NinePatchRect/NinePatchRect4" unique_id=303026910]
 layout_mode = 1
@@ -548,9 +553,9 @@ script = ExtResource("3_atdek")
 [node name="Label" type="Label" parent="NinePatchRect/TextureButton" unique_id=10864807]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 8.214264
+offset_left = 0.35714436
 offset_top = 2.1428528
-offset_right = 48.214264
+offset_right = 85.051056
 offset_bottom = 25.142853
 scale = Vector2(0.35, 0.35)
 text = "关闭"

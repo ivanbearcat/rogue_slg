@@ -4,6 +4,10 @@ extends Node
 ## 用法: godot --headless --path . res://test/scripts/scene/scene_flow_test.tscn
 
 func _ready() -> void:
+	## 挂具自保：070e816 起 change_scene 会 queue_free 原生 current_scene（含以本测试
+	## 场景作主场景启动时的 runner），协程在首个 await 后随节点释放而中断挂死。
+	## 摘掉 current_scene 职责、让驱动节点由 root 直接持有（仅挂具修复，不改任何断言）
+	get_tree().current_scene = null
 	_run_flow_test()
 
 func _run_flow_test() -> void:
