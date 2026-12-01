@@ -17,7 +17,7 @@
 
 - [x] 3.1 `scoring-and-dice`：计分核心（随机基础分/加成/倍率/飘字/火纹/区域视觉/pattern-kill/four-color/color-brand/elite-gate 修正）+ 骰型系统（mastery/gate/level-display/coin-reward/disable/adjust）。核验：`ScoringAlgorithm`、Current 计分变量、骰型逻辑。
 - [x] 3.2 `buffs`（最大域）：数据目录收口为主——buff.json 结构/家族/生命周期/价格 schema 一条目录契约；单列特殊机制（overlord 族主、resonance 三系、vitality/last-stand/stand-guard/swarm-call/tax-collector/pre-attack/evolution/chromatic/scorched-earth、float-icon、debug-panel、data-driven-pipeline、run-cleanup、effect-fixes-v2 与 bug-fixes 中仍存活的契约）。核验：`scripts/buff_system.gd`、`config/buff.json`、buff 脚本目录。
-- [ ] 3.3 `debuffs`：debuff.json 目录契约 + severity 分级、pool-no-repeat、texture-scene、stage-debuff、seal-debuff-expansion。核验：`config/debuff.json`、debuff 脚本目录。
+- [x] 3.3 `debuffs`：debuff.json 目录契约 + severity 分级、pool-no-repeat、texture-scene、stage-debuff、seal-debuff-expansion。核验：`config/debuff.json`、debuff 脚本目录。
 - [ ] 3.4 `fx-library`：引擎/层级/profile/效果 spec 与目录契约/预览/addon-isolation。核验：`shaders/`、fx 脚本与效果配置。
 - [ ] 3.5 `economy-and-shop`：金币、技能商店（shop/usage/swap）、buff 商店（lock/purchase/refresh/price-discount）、药水系统。核验：商店 UI 脚本、金币与能量流程。
 - [ ] 3.6 `platform-meta`：save-system、telemetry-jsonl、end-settlement-ui、scene-transition-intro-performance、data-driven-stage-type、三组音效（global/impact/progression）、ui-alert-bubble、grid-hover-highlight、window-shake、click-position-grid-resolve、i18n-hot-switch。核验：SaveManager、EventBus 遥测、SceneTransition/EffectManager。
