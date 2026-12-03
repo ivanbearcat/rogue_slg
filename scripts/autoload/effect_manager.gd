@@ -148,6 +148,91 @@ func score_board_float_effect(property: String, delta: int) -> void:
 	fx.velocity *= inv
 	fx.gravity *= inv
 
+## ============================================================
+## 血瓶获得特效（potion-gain-fx）
+## ============================================================
+## 获得血瓶的三重视觉信号统一收口（design D5 单入口，fire-and-forget）：
+## 1) 血瓶图标弹跳 2) 回血进度条白闪 3) 带血瓶图标的绿色 "+N" 数量飘字
+## 调用方 = game_manager 两处发放点（得分累计回血 / 战场补给）；
+## 满瓶、读档恢复、开局赠瓶不经发放点，天然不触发（design D1）。
+## ⚠️ 弹跳目标：round_process_bar/scale_wrapper 内层 TextureRect（默认 scale=1，
+## big_flow_effect 结束归 1 即复原）；不可弹 scale=0.27 的 wrapper 本身（design D2）。
+
+## 血瓶图标贴图（HUD 图标同款，飘字 icon_texture 注入用）
+const POTION_ICON_TEXTURE_PATH := "res://images/ui_icon/blood_bottle2.png"
+## 图标弹跳峰值 scale（图标实际仅 ~11px，约 2 才有观感；试听定稿入口）
+const POTION_ICON_SCALE_SIZE := 2.0
+## 飘字挂载偏移（round_process_bar 本地坐标，血瓶图标上方居中；试听定稿入口）
+const POTION_FLOAT_OFFSET := Vector2(65, -2)
+## 飘字字号档（24 = 计分板同款小档，HUD 内不抢戏；试听定稿入口）
+const POTION_FLOAT_FONT_SIZE := 24
+## 飘字运动：固定垂直匀速上飘、无随机横漂（与计分板飘字同构；试听定稿入口）
+const POTION_FLOAT_VELOCITY_Y := -10.0
+const POTION_FLOAT_GRAVITY := Vector2(0, 0)
+
+## 获得血瓶特效（count = 本波发放数，静默守卫 count <= 0；不 await，不阻塞结算演出）
+func potion_gain_effect(count: int) -> void:
+	if count <= 0:
+		return
+	var gm = game_manager
+	if gm == null:
+		## 无战局 HUD：无演出可播，仍解除发放流的进度冻结（防抑制窗口泄漏）
+		Current.score_heal_ui_muted = false
+		return
+	## 1) 图标弹跳：只弹内层 TextureRect（默认 scale=1，归 1 即复原，design D2）；
+	## 以中心为放大基点（弹跳期间视觉中心不动，见 _potion_icon_pop_centered）
+	var icon_rect = gm.get_node_or_null("round_process_bar/scale_wrapper/TextureRect2")
+	if icon_rect != null:
+		_potion_icon_pop_centered(icon_rect)
+	## 2) 进度条白闪：纯 modulate 闪烁，把「清空」读作「兑换成功」（design D3）。
+	## 白闪期间进度显示冻结在发放前满值（Current.score_heal_ui_muted，试听反馈
+	## 「满值→白闪→再归零」），闪后解除冻结并按真实值一次刷新落定；
+	## 无进度条节点（理论路径）立即解除冻结，防抑制窗口泄漏
+	var progress_bar = gm.get_node_or_null("round_process_bar/blood_bottle_progress")
+	if progress_bar != null:
+		_potion_progress_flash_settle(progress_bar)
+	else:
+		Current.score_heal_ui_muted = false
+		Current._update_score_heal_ui()
+	## 3) "+N" 数量飘字：固定垂直上飘，淡出后自毁（父节点整局存活，防堆积）
+	var float_root = gm.get_node_or_null("round_process_bar")
+	if float_root == null:
+		return
+	var fx = float_number_effect(
+		count, "green", POTION_FLOAT_GRAVITY,
+		Vector2(0, POTION_FLOAT_VELOCITY_Y), "", POTION_FLOAT_FONT_SIZE, true
+	)
+	if fx == null:
+		return
+	## 直接注入图标，不经 float_context_buff（血瓶飘字与 buff 执行窗口无关，design D4）
+	fx.icon_texture = load(POTION_ICON_TEXTURE_PATH)
+	float_root.add_child(fx)
+	fx.position = POTION_FLOAT_OFFSET
+
+## 血瓶图标居中弹跳（试听反馈修正：放大基点 = 图标中心，非左上角）。
+## big_flow_effect 的缩放基点是 pivot_offset 零点（左上），且因 HFlowContainer
+## 浮空 BUG 全局禁改 pivot（见其头注释）；血瓶 icon 是 scale_wrapper（普通
+## Control，无自动布局）的手动偏移子节点，不在容器内，设 pivot 无布局风险。
+## 做法：弹跳前置 pivot=中心（scale=1 时改 pivot 零视觉位移），结束 scale 归 1
+## 后复原基点，节点状态保持干净。fire-and-forget，不阻塞调用方。
+func _potion_icon_pop_centered(icon_rect: TextureRect) -> void:
+	var pivot := icon_rect.pivot_offset
+	icon_rect.pivot_offset = icon_rect.size / 2
+	await big_flow_effect(icon_rect, 0, POTION_ICON_SCALE_SIZE)
+	## scale 已归 1，复原基点（零视觉影响）；场景切换致节点释放时静默退出
+	if is_instance_valid(icon_rect):
+		icon_rect.pivot_offset = pivot
+
+## 进度条白闪 + 冻结落定（试听反馈「血瓶经验满值→白闪→再归零」）：
+## 发放循环内 setter 链的进度刷新被 Current.score_heal_ui_muted 抑制，
+## 白闪期间进度条保持发放前满值（「凑齐→兑换成功」的读感），闪后解除抑制
+## 并按真实值一次刷新落定。白闪全程约 0.25s，await 后落定，不阻塞调用方。
+## （战场补给路径无冻结窗口，解除为幂等空操作；两发放路径时刻互斥不叠窗）
+func _potion_progress_flash_settle(progress_bar) -> void:
+	await buff_pop_effect(progress_bar)
+	Current.score_heal_ui_muted = false
+	Current._update_score_heal_ui()
+
 ## 过关金币滚动音效参数：每单位一声，最多 20 声（大数值防爆音）
 const COIN_ROLL_MAX_SFX := 20
 const COIN_ROLL_PITCH := 1.5
@@ -190,18 +275,42 @@ func _label_num_rolling_update_text_with_coin(value, state: Dictionary) -> void:
 		state["played"] = next_index
 
 ## 打字机效果
-func typewriter_effect(object, content, duration, sync=1):
+## key_sfx=true 时逐字配音：每显现一个新字符同刻播一声 keypress（音量由 key_volume_db
+## 传入,复用 label_num_rolling 的阈值发声模式;进度跳变的快进帧一次最多补一声）；
+## 默认 false 全静音（未启用的打字机演出不变,如终局结算标题）
+func typewriter_effect(object, content, duration, sync=1, key_sfx=false, key_volume_db=0.0):
 	_object = object
 	_content = content
 	_object.text = ""
 	var tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tween.tween_method(_typewriter_update_text, 0.0, 1.0, duration)
+	if key_sfx:
+		var state := {
+			"total": content.length(),
+			"volume": key_volume_db,
+			"played": 0,
+		}
+		tween.tween_method(_typewriter_update_text_with_key.bind(state), 0.0, 1.0, duration)
+	else:
+		tween.tween_method(_typewriter_update_text, 0.0, 1.0, duration)
 	if sync:
 		await tween.finished
 func _typewriter_update_text(progress: float):
 	var total_chars = _content.length()
 	var visible_chars = int(total_chars * progress)
 	_object.text = _content.substr(0, visible_chars)
+
+## 打字机逐字配音更新：文本照常显现；显示字符数每越过已发声阈值播一声
+## （shown > played 时第 played+1 个字符刚成为可见 → 同刻发声；快进帧 shown
+## 跨多个字符也只推进一次,防连响）
+func _typewriter_update_text_with_key(progress: float, state: Dictionary) -> void:
+	_typewriter_update_text(progress)
+	var total: int = state["total"]
+	if total <= 0:
+		return
+	var shown: int = int(total * progress)
+	if shown > int(state["played"]):
+		state["played"] = shown
+		AudioManager.play_sfx("keypress", 0.0, 0.0, state["volume"])
 
 ## 淡入效果
 func fade_in_effect(object, duration, sync=1):

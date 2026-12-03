@@ -329,9 +329,9 @@ stretch_mode = 0
 
 [node name="Label" type="Label" parent="Panel/paper_texture/again_button" unique_id=488691875]
 layout_mode = 0
-offset_left = 19.0
+offset_left = 6.0
 offset_top = 16.0
-offset_right = 97.0
+offset_right = 110.0
 offset_bottom = 40.0
 text = " 再玩一次"
 label_settings = SubResource("LabelSettings_kliar")
@@ -353,9 +353,9 @@ stretch_mode = 0
 
 [node name="Label" type="Label" parent="Panel/paper_texture/end_button" unique_id=2131567098]
 layout_mode = 0
-offset_left = 20.0
+offset_left = 6.0
 offset_top = 16.0
-offset_right = 97.0
+offset_right = 110.0
 offset_bottom = 40.0
 text = "返回主菜单"
 label_settings = SubResource("LabelSettings_kliar")

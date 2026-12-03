@@ -1,5 +1,8 @@
 extends Buff
 
+## 掉血按次音量（sfx-feedback-hookup：空攻惩罚扣血挂点,试听后回写定稿值）
+const DAMAGE_TAKEN_VOLUME_DB := 0.0
+
 func set_buff():
 	var texture = load(buff_meta["buff_icon"])
 	buff_texture = SceneManager.create_scene("buff_texture")
@@ -19,6 +22,8 @@ func process_buff():
 	## 空攻惩罚：本次攻击得分为0时扣1HP
 	if Current.once_total_score == 0:
 		Current.player_hp -= 1
+		## 掉血音效：debuff 直写扣血同口径发声（读档灌入不经 process_buff 天然无声）
+		AudioManager.play_sfx("damage_taken", 0.0, 0.0, DAMAGE_TAKEN_VOLUME_DB)
 
 func clear_buff():
 	pass

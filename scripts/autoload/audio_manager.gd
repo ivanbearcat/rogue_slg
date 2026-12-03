@@ -3,6 +3,11 @@ extends Node
 
 var _bgm_player: AudioStreamPlayer
 var _sfx_pool: Array[AudioStreamPlayer] = []
+## 循环音效专用播放器（Effect 总线）：独立于一次性音效池，
+## 池满抢槽不中断循环音（platform-meta「池满不抢循环」）
+var _loop_sfx_player: AudioStreamPlayer
+## 循环音效当前键（"" = 无在播）：play_loop_sfx 幂等与 stop_loop_sfx 反查依据
+var _loop_sfx_key := ""
 ## 与 _sfx_pool 一一对应：记录每个播放器当前载入的音效键（stop_sfx 反查用）
 var _sfx_playing_key: Array[String] = []
 ## 各音效键最近一次实际播放的时间戳(ms),配合 play_sfx 的去重窗口使用
@@ -35,6 +40,15 @@ const SOUNDS := {
 	"match_8": preload("res://audio/sfx/match_xylophone_8.ogg"),
 	"match_9": preload("res://audio/sfx/match_xylophone_9.ogg"),
 	"match_10": preload("res://audio/sfx/match_xylophone_10_MAX.ogg"),
+	## 战局反馈音效家族（sfx-feedback-hookup）：格式统一全部 .ogg（源 wav/mp3 已删）
+	## 语义键与文件名对照：potion_gain=bubble、potion_use=human_gulp_2,其余同名
+	"damage_taken": preload("res://audio/sfx/damage_taken.ogg"),
+	"potion_gain": preload("res://audio/sfx/bubble.ogg"),
+	"potion_use": preload("res://audio/sfx/human_gulp_2.ogg"),
+	"torch_loop": preload("res://audio/sfx/torch_loop.ogg"),
+	"gameover": preload("res://audio/sfx/gameover.ogg"),
+	"victory": preload("res://audio/sfx/victory.ogg"),
+	"keypress": preload("res://audio/sfx/keypress.ogg"),
 }
 ## 骰子波回声常量（试听后可调，不改规格语义）
 const DICE_WAVE_ECHO_DELAYS: Array[float] = [0.06, 0.12]
@@ -54,6 +68,10 @@ func _ready() -> void:
 		add_child(p)
 		_sfx_pool.append(p)
 		_sfx_playing_key.append("")
+	# 循环音效专用播放器,走 Effect 总线（同键幂等、跨键替换,不入一次性音效池）
+	_loop_sfx_player = AudioStreamPlayer.new()
+	_loop_sfx_player.bus = &"Effect"
+	add_child(_loop_sfx_player)
 	## 按钮音效中央挂钩：场景静态按钮与代码动态生成的按钮同样覆盖
 	get_tree().node_added.connect(_on_node_added)
 	## 兜底：启动时已在树内的按钮（主场景可能先于本 autoload 的 _ready 装配）
@@ -69,6 +87,9 @@ func play_bgm(path: String) -> void:
 
 func stop_bgm() -> void:
 	_bgm_player.stop()
+	## 同步清空 stream 引用：play_bgm 的"同 stream"早退判据只拦截重入同一首在播 BGM,
+	## 保留 stream 会让"停止后同路径再启动"被误判早退 → 结算停 BGM 后新战局全程无声
+	_bgm_player.stream = null
 
 ## 用法:AudioManager.play_sfx("attack")
 ## 可选参数:pitch_jitter 音高随机抖动幅度(默认0=不抖,标准音高播放);dedup_window 同键去重窗口秒数(默认0=不去重)
@@ -107,6 +128,31 @@ func stop_sfx(key: String) -> void:
 		if _sfx_playing_key[i] == key and _sfx_pool[i].playing:
 			_sfx_pool[i].stop()
 			_sfx_playing_key[i] = ""
+
+## 循环音效专用通道（不入一次性音效池,池满抢槽不中断循环）：
+## 启动后持续循环至显式停止/场景更替/终局结算弹出；
+## 同键在播幂等（不叠加实例）,跨键新启动直接替换；
+## volume_db 本次启动音量（默认 0dB,循环音量常量由调用方传入）
+func play_loop_sfx(key: String, volume_db := 0.0) -> void:
+	var stream: AudioStream = SOUNDS.get(key)
+	if stream == null:
+		push_warning("音效 key 不存在: %s" % key)
+		return
+	if _loop_sfx_key == key and _loop_sfx_player.playing:
+		return
+	_loop_sfx_player.stream = stream
+	_loop_sfx_player.volume_db = volume_db
+	_loop_sfx_player.play()
+	_loop_sfx_key = key
+
+## 停止循环音效：key 与在播键一致时停止；key 传 "" 时停当前在播的任意循环
+## （场景更替/结算收口的全停保险用）；无循环在播时无影响
+func stop_loop_sfx(key: String = "") -> void:
+	if _loop_sfx_key == "" or (key != "" and _loop_sfx_key != key):
+		return
+	_loop_sfx_player.stop()
+	_loop_sfx_player.stream = null
+	_loop_sfx_key = ""
 
 ## 延迟触发：delay_sec 秒后走常规 play_sfx（回声层用）
 func play_sfx_delayed(key: String, delay_sec: float, pitch_jitter := 0.0, dedup_window := 0.0, volume_db := 0.0, base_pitch := 1.0) -> void:

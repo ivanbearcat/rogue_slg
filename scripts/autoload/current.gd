@@ -206,6 +206,7 @@ func reset_run_state() -> void:
 	_max_hp = 5
 	player_defense = 2
 	_score_heal_accumulated = 0
+	score_heal_ui_muted = false  ## 防跨战局残留抑制窗口（白闪冻结未落定即切场景的兜底）
 	_potion_count = 1
 	_potion_max = 3
 	iron_stomach_reduction = 0
@@ -776,6 +777,12 @@ var score_heal_accumulated: int:
 		_update_score_heal_ui()
 	get:
 		return _score_heal_accumulated
+## 得分回血进度条 UI 冻结窗口（potion-gain-fx 试听反馈：获得血瓶时进度条保持
+## 发放前满值到白闪结束再落定真实值，避免「瞬间清空→再白闪空条」的奇怪读感）。
+## 置位方 = game_manager._apply_score_heal 发放循环前；解除方 = EffectManager
+## 进度条白闪结束（无白闪路径各自立即解除），解除后显式刷新一次。
+## 与 score_board_float_muted 同款惯例（Current 持有 UI 演出抑制标志）。
+var score_heal_ui_muted := false
 ## 得分累计回血：当前阈值
 var _score_heal_threshold: int = 20
 var score_heal_threshold: int:
@@ -822,7 +829,11 @@ var swarm_call_pending: int = 0
 
 
 ## 更新得分回血进度UI（血瓶进度条）
+## score_heal_ui_muted 冻结窗口内跳过（获得血瓶时进度保持满值到白闪结束，
+## 由解除方显式刷新落定，见变量注释）
 func _update_score_heal_ui():
+	if score_heal_ui_muted:
+		return
 	if game_manager and game_manager.blood_bottle_progress:
 		game_manager.blood_bottle_progress.max_value = float(_score_heal_threshold)
 		game_manager.blood_bottle_progress.value = float(_score_heal_accumulated)

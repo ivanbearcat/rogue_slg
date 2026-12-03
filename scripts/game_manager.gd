@@ -86,6 +86,16 @@ var _level_up_ui_hidden := false
 ## stage_clear 按次音量（progression-sfx 任务 4.1 试听校准入口：默认 0dB 起步，
 ## 若长音盖过打字机行则下调；定稿值回写于此，参照编排器目测定稿注释先例）
 const STAGE_CLEAR_VOLUME_DB := 0.0
+## 掉血按次音量（sfx-feedback-hookup：默认 0dB 起步，试听后回写定稿值）
+const DAMAGE_TAKEN_VOLUME_DB := 0.0
+## 获得血瓶按次音量（sfx-feedback-hookup：试听后回写定稿值）
+const POTION_GAIN_VOLUME_DB := 0.0
+## 获得血瓶短去重窗（秒）：单波多瓶/同波补给叠放只响一声
+const POTION_GAIN_DEDUP_WINDOW := 0.3
+## 吃血瓶按次音量（与按钮 hover/press 音叠放，浑浊时下调；试听后回写定稿值）
+const POTION_USE_VOLUME_DB := 0.0
+## 过关纸面逐字音按次音量（sfx-feedback-hookup：试听后回写定稿值）
+const TYPEWRITER_KEY_VOLUME_DB := 0.0
 ## 过关界面
 @onready var clear_stage_ui: ClearStageUI = $clear_stage_ui
 @onready var clear_stage_label: Label = clear_stage_ui.clear_stage_label
@@ -1719,6 +1729,8 @@ func _apply_hp_damage():
 	var damage: int = _get_pending_hp_damage()
 	if damage > 0:
 		Current.player_hp -= damage
+		## 掉血音效：实际扣血发生时一声（无扣血不发声；读档灌入不经此函数天然无声）
+		AudioManager.play_sfx("damage_taken", 0.0, 0.0, DAMAGE_TAKEN_VOLUME_DB)
 		## HP扣减视觉反馈
 		if has_node("round_process_bar/hp_bar"):
 			var hp_bar = get_node("round_process_bar/hp_bar")
@@ -1742,6 +1754,13 @@ func _apply_score_heal() -> void:
 	Current.score_heal_accumulated += Current.once_total_score
 	## 有效阈值（不再受嗜血战意或逆境翻盘降低）
 	var effective_threshold := Current.score_heal_threshold
+	## 本波发放数：单波多瓶合并为一次获得特效，数量口径与音效单波一声一致
+	var granted := 0
+	## 进度条显示冻结（试听反馈「血瓶经验满值→白闪→再归零」）：抑制 setter 链
+	## 即时进度刷新，满值保持到白闪结束，由 potion_gain_effect 闪后落定；
+	## 无发放分支（如满瓶储备）立即解除。置位在累计加分刷新之后（凑齐过程的
+	## 填条保持实时，只冻结发放时刻的清零/缩水）
+	Current.score_heal_ui_muted = true
 	## 循环检查阈值获得血瓶
 	while Current.score_heal_accumulated >= effective_threshold and Current.potion_count < Current.potion_max:
 		## 有嗜血战意时溢出保留，无时清零
@@ -1751,10 +1770,23 @@ func _apply_score_heal() -> void:
 			Current.score_heal_accumulated = 0
 		## 获得血瓶
 		Current.potion_count += 1
+		granted += 1
+		## 获得血瓶音：发放分支同刻一声；单波多瓶经短去重窗只响一声
+		AudioManager.play_sfx("potion_gain", 0.0, POTION_GAIN_DEDUP_WINDOW, POTION_GAIN_VOLUME_DB)
 		## 基础阈值上涨（不受修正影响）
 		Current.score_heal_threshold += Current.score_heal_threshold_increase
 		## 重新计算有效阈值（阈值已上涨）
 		effective_threshold = Current.score_heal_threshold
+	## 本波获得特效：循环结束后按本波发放数调用一次（potion-gain-fx design D1：
+	## 收口在发放点而非 potion_count setter——单波多瓶合并一次演出，避免 setter
+	## 方案同帧对同一图标叠加多个 scale tween）；fire-and-forget 不阻塞结算演出。
+	## 白闪结束后由特效侧解除进度冻结并落定真实值
+	if granted > 0:
+		EffectManager.potion_gain_effect(granted)
+	else:
+		## 无发放（如满瓶储备）：无白闪演出，立即解除冻结并按真实值刷新
+		Current.score_heal_ui_muted = false
+		Current._update_score_heal_ui()
 	## 嗜血战意溢出封顶：血瓶已满时accumulated不超过effective_threshold
 	if BuffSystem.is_buff_registered("blood_fury") and Current.potion_count >= Current.potion_max:
 		if Current.score_heal_accumulated > effective_threshold:
@@ -1887,21 +1919,21 @@ func _do_stage_clear_effect(stage_add_coin, hp_add_coin, dice_type_add_coin):
 	await EffectManager.top_to_bottom_effect(paper_texture, 0.5)
 	## 标题
 	clear_stage_label.show()
-	## 第一行
+	## 第一行（逐字配音：每字符显现同刻一声，音量试听校准见 TYPEWRITER_KEY_VOLUME_DB）
 	stage_clear_label_1.show()
-	await EffectManager.typewriter_effect(stage_clear_label_1, stage_clear_label_1.text, 0.5)
+	await EffectManager.typewriter_effect(stage_clear_label_1, stage_clear_label_1.text, 0.5, 1, true, TYPEWRITER_KEY_VOLUME_DB)
 	stage_coin_rlabel_1.show()
 	stage_coin_label_1.show()
 	await EffectManager.label_num_rolling_effect(stage_coin_label_1, stage_add_coin, 1, true)
 	## 第二行
 	stage_clear_label_2.show()
-	await EffectManager.typewriter_effect(stage_clear_label_2, stage_clear_label_2.text, 0.5)
+	await EffectManager.typewriter_effect(stage_clear_label_2, stage_clear_label_2.text, 0.5, 1, true, TYPEWRITER_KEY_VOLUME_DB)
 	stage_coin_rlabel_2.show()
 	stage_coin_label_2.show()
 	await EffectManager.label_num_rolling_effect(stage_coin_label_2, hp_add_coin, 1, true)
 	## 第三行
 	stage_clear_label_3.show()
-	await EffectManager.typewriter_effect(stage_clear_label_3, stage_clear_label_3.text, 0.5)
+	await EffectManager.typewriter_effect(stage_clear_label_3, stage_clear_label_3.text, 0.5, 1, true, TYPEWRITER_KEY_VOLUME_DB)
 	stage_coin_rlabel_3.show()
 	stage_coin_label_3.show()
 	await EffectManager.label_num_rolling_effect(stage_coin_label_3, dice_type_add_coin, 1, true)
@@ -2403,6 +2435,8 @@ func _on_stage_clear_button_pressed() -> void:
 func _on_potion_button_pressed() -> void:
 	if Current.potion_count <= 0 or Current.player_hp >= Current.max_hp:
 		return
+	## 吃血瓶音：过守卫后实际消耗时一声（无效按压无声；与按钮 hover/press 音叠放）
+	AudioManager.play_sfx("potion_use", 0.0, 0.0, POTION_USE_VOLUME_DB)
 	var heal_amount := 1
 	## 逆境翻盘：HP=1时血瓶恢复量+1
 	if BuffSystem.is_buff_registered("comeback_king") and Current.player_hp == 1:
@@ -2572,6 +2606,10 @@ func _apply_war_supply_heal() -> void:
 		return
 	if Current.potion_count < Current.potion_max:
 		Current.potion_count += 1
+		## 获得血瓶音：同键短去重窗，与得分发放同波叠放只响一声
+		AudioManager.play_sfx("potion_gain", 0.0, POTION_GAIN_DEDUP_WINDOW, POTION_GAIN_VOLUME_DB)
+		## 获得特效：与得分发放同款三重信号（战场补给恒 1 瓶，N=1）
+		EffectManager.potion_gain_effect(1)
 
 func _on_buff_shop_button_1_pressed() -> void:
 	var _actual_price = maxi(0, shop_buff_1["buff_price"] - Current.buff_price_discount)

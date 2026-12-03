@@ -1180,6 +1180,8 @@ size_flags_horizontal = 3
 size_flags_stretch_ratio = 3.0
 text = "倍率"
 label_settings = SubResource("LabelSettings_vchkt")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="HBoxContainer" type="HBoxContainer" parent="score_panal/NinePatchRect/MarginContainer/VBoxContainer" unique_id=374093606]
 layout_mode = 2
@@ -1436,7 +1438,7 @@ expand_mode = 2
 stretch_mode = 5
 
 [node name="Label" type="Label" parent="score_panal/NinePatchRect/MarginContainer/VBoxContainer/HBoxContainer/NinePatchRect3/MarginContainer2/VBoxContainer2/duizi_percent_frame/HBoxContainer2" unique_id=480469561]
-custom_minimum_size = Vector2(70, 0)
+custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_stretch_ratio = 2.0
 text = "对子"
@@ -1491,7 +1493,7 @@ expand_mode = 2
 stretch_mode = 5
 
 [node name="Label" type="Label" parent="score_panal/NinePatchRect/MarginContainer/VBoxContainer/HBoxContainer/NinePatchRect3/MarginContainer2/VBoxContainer2/shunzi_percent_frame/HBoxContainer3" unique_id=781324669]
-custom_minimum_size = Vector2(70, 0)
+custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_stretch_ratio = 2.0
 text = "顺子"
@@ -1546,7 +1548,7 @@ expand_mode = 2
 stretch_mode = 5
 
 [node name="Label" type="Label" parent="score_panal/NinePatchRect/MarginContainer/VBoxContainer/HBoxContainer/NinePatchRect3/MarginContainer2/VBoxContainer2/tongse_percent_frame/HBoxContainer4" unique_id=1007154528]
-custom_minimum_size = Vector2(70, 0)
+custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_stretch_ratio = 2.0
 text = "同色"
@@ -1601,7 +1603,7 @@ expand_mode = 2
 stretch_mode = 5
 
 [node name="Label" type="Label" parent="score_panal/NinePatchRect/MarginContainer/VBoxContainer/HBoxContainer/NinePatchRect3/MarginContainer2/VBoxContainer2/tongdui_percent_frame/HBoxContainer5" unique_id=1275172182]
-custom_minimum_size = Vector2(70, 0)
+custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_stretch_ratio = 2.0
 text = "同对"
@@ -1656,7 +1658,7 @@ expand_mode = 2
 stretch_mode = 5
 
 [node name="Label" type="Label" parent="score_panal/NinePatchRect/MarginContainer/VBoxContainer/HBoxContainer/NinePatchRect3/MarginContainer2/VBoxContainer2/tongshun_percent_frame/HBoxContainer6" unique_id=1771939835]
-custom_minimum_size = Vector2(70, 0)
+custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_stretch_ratio = 2.0
 text = "同顺"

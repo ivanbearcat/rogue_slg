@@ -1,5 +1,8 @@
 extends Buff
 
+## 掉血按次音量（sfx-feedback-hookup：焦土 pre_hero_turn 扣血挂点,试听后回写定稿值）
+const DAMAGE_TAKEN_VOLUME_DB := 0.0
+
 ## 每回合瞬态标记（pre_hero_turn 激活、下回合开始回退）：
 ## _active_this_turn 明确不入存档快照——读档后默认 false，与"回合刚重置"语义等价
 var _active_this_turn := false
@@ -27,6 +30,8 @@ func _do_pre_hero_turn():
 	## HP>2时扣1HP并激活本回合+35%得分加成
 	if Current.player_hp > 2:
 		Current.player_hp -= 1
+		## 掉血音效：debuff 直写扣血同口径发声（读档灌入不经 process_buff 天然无声）
+		AudioManager.play_sfx("damage_taken", 0.0, 0.0, DAMAGE_TAKEN_VOLUME_DB)
 		Current.scorched_earth_bonus = 0.35
 		_active_this_turn = true
 		EffectManager.buff_pop_effect(buff_texture)

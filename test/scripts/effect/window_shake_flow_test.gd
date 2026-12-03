@@ -7,10 +7,13 @@ extends Node
 ##  1. 负向——初版接线经观感试听定稿移除的九类时刻（被扣血、掷骰波、精英/BOSS
 ##     落位、升级、过关、灼烧之地扣血、BOSS 出现、绝境免死、游戏结束）逐一触发，
 ##     断言零位移（spec「既有时刻明确不抖」）；
-##  2. 负向——血瓶获得/使用零位移（spec 同上）；
+##  2. 负向——血瓶获得/使用零位移（spec 同上）+ 获得特效三重信号（potion-gain-fx）；
 ##  3. 正向——得分爆档驻留抖动全生命周期：进入 1000+ 起持续、预览收起/离开爆档止、
 ##     复位零漂移、非爆档不起（spec「得分爆档持续抖动」）；
 ##  4. 源码扫描——击杀挂点时序、点击攻击即停位置、接线面恰好两处无散落。
+##  5. 血瓶获得特效（potion-gain-fx）——得分发放恰一次三重信号（图标弹跳 D2 /
+##     进度条白闪 D3 / "+N" 飘字 D4，放大以中心为基点）、单波多瓶合并一次演出、
+##     非发放路径（满瓶/读档直写/开局赠瓶）零触发、战场补给 N=1 触发一次。
 ##
 ## ⚠️ GDScript 协程陷阱三条：
 ##   1) 异步 helper 调用一律 await（不 await 的异步调用会挂起后立刻返回，
@@ -83,6 +86,9 @@ func _run_all_tests() -> void:
 	## ---- 正向：得分爆档驻留抖动全生命周期 ----
 	await _pos_sustained_score_zone()
 
+	## ---- 正向：血瓶获得特效（potion-gain-fx）：单波多瓶合并 + 非发放路径零触发 ----
+	await _fx_potion_gain()
+
 	## ---- 负向：游戏结束（最后执行：置 paused + 弹结算）----
 	await _neg_game_over()
 
@@ -117,14 +123,48 @@ func _neg_hp_damage() -> void:
 		and await _await_settle())
 	Current.player_defense = saved_defense
 
-## 负向：血瓶获得 / 使用不抖
+## 负向：血瓶获得 / 使用不抖 + 获得特效三重信号（potion-gain-fx task 3.2）
 func _neg_potion() -> void:
 	Current.potion_count = 0
 	Current.potion_max = maxi(Current.potion_max, 3)
 	Current.score_heal_accumulated = 0
 	Current.once_total_score = Current.score_heal_threshold
 	_start_probe(0.6)
+	## 特效观察前置：白闪基准色 + 弹跳基点基准 + 飘字快照（diff 口径防跨用例残留计数污染）
+	var progress: TextureProgressBar = _gm.get_node("round_process_bar/blood_bottle_progress")
+	var progress_orig: Color = progress.modulate
+	var icon_rect: TextureRect = _gm.get_node("round_process_bar/scale_wrapper/TextureRect2")
+	var pivot_before: Vector2 = icon_rect.pivot_offset
+	var floats_before := _floats_snapshot()
 	_gm._apply_score_heal()
+	## 得分发放触发获得特效恰一次（发放同帧恰新增 1 个数量飘字）
+	var new_floats := _floats_new_since(floats_before)
+	_check("得分发放：获得特效恰一次（同帧恰新增 1 个数量飘字）",
+		Current.potion_count == 1 and new_floats.size() == 1)
+	## 数量飘字参数（D4，创建后立即断言——飘字 0.6s 生涯自毁，不可在探针窗后读取）：
+	## +1 文本 / 血瓶图标注入 / 淡出自毁 / 固定垂直上飘
+	if new_floats.size() == 1:
+		var fx: Node = new_floats[0]
+		var fx_label: Label = fx.get_node_or_null("Label")
+		_check("数量飘字：+1 文本带血瓶图标注入且淡出自毁",
+			fx_label != null and fx_label.text == "+1"
+			and fx.get("icon_texture") != null and fx.get("auto_free") == true)
+		_check("数量飘字：固定垂直上飘（无随机横漂、零重力）",
+			fx.get("velocity") is Vector2 and fx.velocity.x == 0 and fx.velocity.y < 0
+			and fx.get("gravity") == Vector2.ZERO)
+	## 采样窗内抓弹跳峰值/白闪峰值/中心漂移/进度落定时刻（与位移探针并发；
+	## 0.35s 覆盖 pop 0.12s / 白闪 0.25s / 冻结落定点）
+	var peak: Dictionary = await _sample_potion_fx(icon_rect, progress, 0.35)
+	_check("图标弹跳（D2）：内层 TextureRect 弹起后归 1 复原",
+		peak["icon_max_scale"] > 1.4 and icon_rect.scale == Vector2.ONE)
+	_check("图标弹跳以中心为基点：放大期间视觉中心不动、基点复原",
+		peak["center_max_drift"] < 1.0 and icon_rect.pivot_offset == pivot_before)
+	_check("进度满值冻结：发放填满后保持满值（value=max）到白闪结束（≈0.25s）",
+		peak["frozen_value"] > 0 and peak["frozen_value"] == peak["frozen_max"]
+		and peak["settle_at"] >= 0.2)
+	_check("进度冻结落定：闪后落定真实值（0/新阈值）",
+		absf(progress.value - 0.0) < 0.001 and absf(progress.max_value - Current.score_heal_threshold) < 0.001)
+	_check("进度条白闪（D3）：亮白后复原", peak["flash_max_r"] > 1.5 and progress.modulate == progress_orig)
 	var granted: Dictionary = await _join_probe()
 	_check("血瓶获得不抖（得分回血达阈值）",
 		Current.potion_count == 1 and not granted["moved"] and await _await_settle())
@@ -136,6 +176,8 @@ func _neg_potion() -> void:
 	_check("血瓶使用不抖（恢复 HP）",
 		Current.potion_count == 0 and Current.player_hp == hp_before + 1
 		and not used["moved"] and await _await_settle())
+	## 等首个飘字淡出自毁（0.6s 生涯 + 余量），防后续用例快照计数污染
+	await _wait(0.9)
 
 ## 负向：灼烧之地 pre_hero_turn 扣血不抖
 func _neg_scorched_earth() -> void:
@@ -354,6 +396,152 @@ func _source_scan_negatives() -> void:
 	var se_body := _extract_func_body(se_src, "_do_pre_hero_turn")
 	_check("scorched_earth 负向源码扫描：pre_hero_turn 扣血零接线",
 		se_body != "" and not se_body.contains("window_shake"))
+
+## ============================================================
+## 血瓶获得特效（potion-gain-fx）：单波多瓶合并 + 非发放路径零触发
+## ============================================================
+func _fx_potion_gain() -> void:
+	## ---- 单波多瓶合并演出（task 3.2）：一次跨 2 阈值 → 恰一次特效、"+2" ----
+	## 无溢出保留 buff 时溢出丢弃、单波只发 1 瓶——多瓶合并的前提是
+	## 嗜血战意（blood_fury）在册，按真实 buff 行注册（set_pre_hero... 产线路径）
+	var threshold_before: int = Current.score_heal_threshold
+	var fury_buff: Node2D = _register_buff("blood_fury")
+	Current.potion_count = 0
+	Current.potion_max = maxi(Current.potion_max, 3)
+	Current.score_heal_accumulated = 0
+	var floats_before := _floats_snapshot()
+	Current.once_total_score = threshold_before * 2 + Current.score_heal_threshold_increase
+	_gm._apply_score_heal()
+	var new_floats := _floats_new_since(floats_before)
+	_check("单波多瓶：一次跨 2 阈值获得 2 瓶、阈值 +30",
+		Current.potion_count == 2
+		and Current.score_heal_threshold == threshold_before + 2 * Current.score_heal_threshold_increase)
+	_check("单波多瓶合并：获得特效恰触发一次且数量飘字 +2",
+		new_floats.size() == 1 and new_floats[0].get_node("Label").text == "+2")
+	var icon_rect: TextureRect = _gm.get_node("round_process_bar/scale_wrapper/TextureRect2")
+	_check("单波多瓶合并：图标弹跳归 1 复原（D2）",
+		await _await_icon_settle(icon_rect))
+	_cleanup_registered_buff(fury_buff)
+	## 飘字生涯 0.6s + 余量，自毁后再进入边界用例（快照口径）
+	await _wait(0.9)
+
+	## ---- 血瓶已满不触发（task 3.3）----
+	Current.potion_count = Current.potion_max
+	Current.score_heal_accumulated = 0
+	floats_before = _floats_snapshot()
+	Current.once_total_score = Current.score_heal_threshold
+	_gm._apply_score_heal()
+	_check("血瓶已满不触发：无发放、无获得特效",
+		Current.potion_count == Current.potion_max and _floats_new_since(floats_before).is_empty())
+	## 满瓶分支会把累计值保留储备在阈值之上，显式清零防跨用例污染
+	Current.score_heal_accumulated = 0
+	Current.once_total_score = 0
+
+	## ---- 读档恢复（_potion_count 直写）不触发（task 3.3）----
+	Current.potion_count = 1
+	floats_before = _floats_snapshot()
+	Current._potion_count = 2  ## apply_run_state 同款直写恢复
+	_check("读档恢复直写不触发：数量生效但无获得特效",
+		Current._potion_count == 2 and _floats_new_since(floats_before).is_empty())
+
+	## ---- 开局赠瓶（reset_run_state 内部直写）不触发（task 3.3）----
+	floats_before = _floats_snapshot()
+	Current.reset_run_state()
+	_check("开局赠瓶不触发：_potion_count 直写 1 无获得特效",
+		Current._potion_count == 1 and _floats_new_since(floats_before).is_empty())
+
+	## ---- 战场补给触发获得特效一次（N=1，task 3.3）----
+	var war_buff: Node2D = _register_buff("war_supply")
+	Current.potion_count = 1
+	floats_before = _floats_snapshot()
+	_gm._apply_war_supply_heal()
+	new_floats = _floats_new_since(floats_before)
+	_check("战场补给：获得特效恰一次（+1）且发放 1 瓶",
+		Current.potion_count == 2 and new_floats.size() == 1
+		and new_floats[0].get_node("Label").text == "+1")
+	_cleanup_registered_buff(war_buff)
+	await _wait(0.9)
+
+## ============================================================
+## 血瓶特效观察工具
+## ============================================================
+## 按真实 buff 行注册进 BuffSystem 管线（game_manager._set_buff 同款产线路径）
+func _register_buff(buff_id: String) -> Node2D:
+	var row: Dictionary = {}
+	for r in _load_json("res://config/buff.json"):
+		if r.get("buff_id", "") == buff_id:
+			row = r
+			break
+	if row.is_empty():
+		_check("buff 元数据可加载: " + buff_id, false)
+		return null
+	var buff: Node2D = load(str(row["buff_res"])).new(row, _gm)
+	BuffSystem.callv("set_" + str(row["buff_type"]), [buff, BuffSystem.buff_type.ALWAYS])
+	return buff
+
+## 撤销管线注册并回收 buff 实例与其图标（test 隔离清理）
+func _cleanup_registered_buff(buff: Node2D) -> void:
+	if buff == null:
+		return
+	for timing in BuffSystem.TIMINGS:
+		for key in BuffSystem.LIFECYCLE_KEYS:
+			BuffSystem.pipelines[timing][key].erase(buff)
+	if buff.buff_texture != null and is_instance_valid(buff.buff_texture):
+		buff.buff_texture.queue_free()
+	buff.queue_free()
+
+## 飘字实例快照（round_process_bar 下 float_number 脚本实例；auto_free 淡出自毁后消失）
+func _floats_snapshot() -> Array:
+	var out: Array = []
+	for child in _gm.get_node("round_process_bar").get_children():
+		var s = child.get_script()
+		if s != null and s.resource_path.ends_with("float_number.gd"):
+			out.append(child)
+	return out
+
+## 快照差分：新增的飘字实例（potion-gain-fx 触发计数口径）
+func _floats_new_since(before: Array) -> Array:
+	var out: Array = []
+	for child in _floats_snapshot():
+		if not before.has(child):
+			out.append(child)
+	return out
+
+## 特效采样窗：采样窗内抓图标弹跳峰值、进度条白闪峰值、图标视觉中心漂移
+## 与进度显示落定时刻（试听反馈「满值→白闪→再归零」的回归观测面）：
+## - 中心漂移 = 弹跳放大期间图标几何中心的全局位移（以中心为基点时恒为 ~0）
+## - 冻结基准 = 首个采样（发放+填条同帧完成，首样即冻结满值态 value=max），
+##   此后首次偏离即落定时刻（应 ≈ 白闪结束 0.25s 而非发放同帧）
+func _sample_potion_fx(icon_rect: TextureRect, progress: TextureProgressBar, window: float) -> Dictionary:
+	var icon_max := icon_rect.scale.x
+	var flash_max := progress.modulate.r
+	var center0: Vector2 = icon_rect.get_global_transform() * (icon_rect.size / 2)
+	var center_max_drift := 0.0
+	var frozen_value := progress.value
+	var frozen_max := progress.max_value
+	var settle_at := -1.0
+	var elapsed := 0.0
+	const STEP := 0.02
+	while elapsed < window:
+		await _wait(STEP)
+		elapsed += STEP
+		icon_max = maxf(icon_max, icon_rect.scale.x)
+		flash_max = maxf(flash_max, progress.modulate.r)
+		var drift: Vector2 = icon_rect.get_global_transform() * (icon_rect.size / 2) - center0
+		center_max_drift = maxf(center_max_drift, drift.length())
+		if settle_at < 0 and (progress.value != frozen_value or progress.max_value != frozen_max):
+			settle_at = elapsed
+	return {
+		"icon_max_scale": icon_max, "flash_max_r": flash_max,
+		"center_max_drift": center_max_drift,
+		"frozen_value": frozen_value, "frozen_max": frozen_max,
+		"settle_at": settle_at,
+	}
+
+## 等图标弹跳 tween 走完并断言复原（pop 全程 0.12s + 余量）
+func _await_icon_settle(icon_rect: TextureRect) -> bool:
+	await _wait(0.2)
+	return icon_rect.scale == Vector2.ONE
 
 ## ============================================================
 ## 工具函数

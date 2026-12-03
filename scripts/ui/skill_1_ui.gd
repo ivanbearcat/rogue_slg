@@ -1,5 +1,10 @@
 extends MarginContainer
 
+## 赋能火把循环音量（sfx-feedback-hookup：默认 0dB 起步，试听后回写定稿值）
+const TORCH_LOOP_VOLUME_DB := 0.0
+## 赋能火把循环键（AudioManager 专用循环通道收口键）
+const TORCH_LOOP_KEY := "torch_loop"
+
 @onready var nine_patch_rect: NinePatchRect = %NinePatchRect
 @onready var nine_patch_rect_2: NinePatchRect = %NinePatchRect2
 @onready var nine_patch_rect_3: NinePatchRect = %NinePatchRect3
@@ -133,6 +138,8 @@ func _skill_power_up(skill_num: int) -> void:
 	## 有能量且该技能的能量按钮处于按下态（点击/快捷键切换）才占用赋能
 	if Current.power > 0 and press_wanted:
 		Current.power_skill = skill_num
+		## 赋能火把循环：能量注入瞬间开启（循环通道同键幂等,不叠加实例）
+		AudioManager.play_loop_sfx(TORCH_LOOP_KEY, TORCH_LOOP_VOLUME_DB)
 	_sync_power_ui()
 
 ## 赋能 UI 单点同步（design D2）：以 Current.power_skill 为唯一真相，
@@ -149,6 +156,9 @@ func _sync_power_ui() -> void:
 
 func _on_skill_power_reset() -> void:
 	Current.power_skill = 0
+	## 施放耗能复位/取消赋能/切换均汇入此处：火把循环停止
+	## （读档恢复赋能态直写裸变量不经此函数,循环不复燃）
+	AudioManager.stop_loop_sfx(TORCH_LOOP_KEY)
 	_sync_power_ui()
 
 func _on_skill_button_reset() -> void:

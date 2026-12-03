@@ -64,10 +64,20 @@ func setup(result: String, stats: Dictionary) -> void:
 ## 显示与动效（全程 TWEEN_PAUSE_PROCESS，暂停中播放）
 ## ============================================================
 
+## 结算音效按次音量（sfx-feedback-hookup：胜利/失败共用一档,试听后回写定稿值）
+const END_SETTLEMENT_VOLUME_DB := 0.0
+
+
 func _setup_and_show(data: Dictionary) -> void:
 	## 打开时确认暂停（失败路径已 paused；胜利路径此处暂停收口流程）
 	get_tree().paused = true
 	var result: String = data.get("result", "fail")
+	## 结算收口（sfx-feedback-hookup）：弹层第一时刻按 result 分支播胜利/失败音，
+	## 同刻停 BGM 与赋能火把循环（战斗已结束,火把不烧进结算；
+	## 纸落下即响先例：结算音先于动效,AudioManager 暂停态照常播完,不阻塞节奏）
+	AudioManager.stop_bgm()
+	AudioManager.stop_loop_sfx("torch_loop")
+	AudioManager.play_sfx("victory" if result == "win" else "gameover", 0.0, 0.0, END_SETTLEMENT_VOLUME_DB)
 	var stats: Dictionary = data.get("stats", data)
 	## 两态标题
 	end_title_label.text = tr(TITLE_WIN) if result == "win" else tr(TITLE_FAIL)

@@ -55,6 +55,9 @@ func transition_to(view_name: StringName, ready_event: StringName = &"") -> Node
 	visible = true
 	var cover_tween := create_tween()
 	AudioManager.play_sfx("change_scene")
+	## 转场保险停循环通道：覆盖暂停菜单退出/结算退出等一切换路径
+	## （循环音不泄漏到战斗外；与终局结算收口停构成双保险）
+	AudioManager.stop_loop_sfx()
 	cover_tween.tween_method(_set_amount, 0.0, 1.0, COVER_TIME) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await cover_tween.finished

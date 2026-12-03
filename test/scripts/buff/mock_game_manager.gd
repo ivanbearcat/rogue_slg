@@ -44,3 +44,8 @@ class MockLabel extends RefCounted:
 	## total_score setter 的 big_flow_effect 脉冲可观测面（探针断言用；
 	## 真实路径作用于 Label.scale，mock 对齐该属性名）
 	var scale: Vector2 = Vector2.ONE
+	## 血瓶按钮启停面（potion-gain-fx mock 环境完整性）：Current 的
+	## _update_potion_button_state / total_coins setter 直写 potion_button.disabled，
+	## 缺该属性会使 reset_current_to_defaults 的 player_hp 赋值链中断、
+	## 级联出 9 个既有失败用例（真实路径作用于 TextureButton.disabled）
+	var disabled: bool = false
