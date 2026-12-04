@@ -227,6 +227,7 @@ text = "右键取消"
 label_settings = ExtResource("4_rqeci")
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="skill_1_button" type="TextureButton" parent="HBoxContainer/VBoxContainer" unique_id=1310225865]
 unique_name_in_owner = true
@@ -312,6 +313,7 @@ text = "右键取消"
 label_settings = ExtResource("4_rqeci")
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="skill_2_button" type="TextureButton" parent="HBoxContainer/VBoxContainer2" unique_id=1477722400]
 unique_name_in_owner = true
@@ -397,6 +399,7 @@ text = "右键取消"
 label_settings = ExtResource("4_rqeci")
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="mask4" type="ColorRect" parent="HBoxContainer/VBoxContainer3/skill_3/hero_ui_3" unique_id=1154764213]
 unique_name_in_owner = true

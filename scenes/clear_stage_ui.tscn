@@ -261,8 +261,9 @@ offset_left = 27.0
 offset_top = 11.0
 offset_right = 81.0
 offset_bottom = 34.0
-text = "  确定"
+text = "确定"
 label_settings = SubResource("LabelSettings_lrmhe")
+horizontal_alignment = 1
 
 [node name="stage_coin_rlabel_4" type="RichTextLabel" parent="Panel/paper_texture" unique_id=1692160212]
 unique_name_in_owner = true
