@@ -71,6 +71,9 @@ const END_SETTLEMENT_VOLUME_DB := 0.0
 func _setup_and_show(data: Dictionary) -> void:
 	## 打开时确认暂停（失败路径已 paused；胜利路径此处暂停收口流程）
 	get_tree().paused = true
+	## 公共锁登记（pause_ui 的 ESC 守卫只认 public_lock_array）：终局结算期间禁止 ESC
+	## 切暂停；否则关暂停把 paused 拍回 false，WHEN_PAUSED 的本层收不到输入（两收口按钮失活）
+	Current.public_lock_array.append("end_settlement")
 	var result: String = data.get("result", "fail")
 	## 结算收口（sfx-feedback-hookup）：弹层第一时刻按 result 分支播胜利/失败音，
 	## 同刻停 BGM 与赋能火把循环（战斗已结束,火把不烧进结算；
@@ -160,6 +163,8 @@ func _on_again_pressed() -> void:
 	## run 结束清档（task 6.1）：跳转处理开头同步删除存档槽，
 	## 保证其后的新 run 与旧档隔离（不依赖退出路径）
 	SaveManager.delete_save()
+	## 释放终局结算锁（与 _setup_and_show 的登记对称，避免泄漏阻塞后续 ESC 暂停）
+	Current.public_lock_array.erase("end_settlement")
 	_is_showing = false
 	hide()
 	## 先恢复运行再切场景，避免暂停树阻塞场景切换
@@ -171,6 +176,8 @@ func _on_again_pressed() -> void:
 func _on_end_button_pressed() -> void:
 	## run 结束清档（task 6.1）：同上，两个出口都必须清档
 	SaveManager.delete_save()
+	## 释放终局结算锁（与 _setup_and_show 的登记对称，避免泄漏阻塞后续 ESC 暂停）
+	Current.public_lock_array.erase("end_settlement")
 	_is_showing = false
 	hide()
 	get_tree().paused = false

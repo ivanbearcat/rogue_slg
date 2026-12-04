@@ -1909,6 +1909,9 @@ func _do_stage_clear_effect(stage_add_coin, hp_add_coin, dice_type_add_coin):
 	while get_tree().paused:
 		await Tools.time_sleep(0.05)
 	get_tree().paused = true
+	## 公共锁登记（pause_ui 的 ESC 守卫只认 public_lock_array）：结算金币画面期间禁止 ESC
+	## 切暂停；否则关暂停把 paused 拍回 false，WHEN_PAUSED 的本面板收不到输入（确定按钮失活）
+	Current.public_lock_array.append("stage_clear")
 	## 纸
 	clear_stage_ui.show()
 	## 过关音效：纸面铺下动画开始的第一时刻一声（progression-sfx「纸落下即响」，
@@ -2373,12 +2376,17 @@ func _on_stage_clear_button_pressed() -> void:
 		## 不再进入商店/下一关流程
 		print("胜利")
 		## 遥测:run 结束(胜利)
+		## 交棒终局结算：先释放金币画面锁，run_end 弹出终局结算即换 end_settlement 锁接管
+		## （此刻 stage_transition 仍持有，pause_ui 的 ESC 守卫全程不断档）
+		Current.public_lock_array.erase("stage_clear")
 		EventBus.event_emit("run_end", ["win"])
 		## 释放关卡切换锁（胜利流程终止，无后续切换）
 		Current.public_lock_array.erase("stage_transition")
 		return
 	## 隐藏结算显示内容
 	_hide_all_clear_stage_ui()
+	## 释放金币画面锁：后续商店流程由 stage_transition→shop_ui 锁接力守卫
+	Current.public_lock_array.erase("stage_clear")
 	## 设置商店buff和价格UI
 	_set_shop_buff()
 	## 设置商店金币技能
