@@ -1924,19 +1924,21 @@ func _do_stage_clear_effect(stage_add_coin, hp_add_coin, dice_type_add_coin):
 	clear_stage_label.show()
 	## 第一行（逐字配音：每字符显现同刻一声，音量试听校准见 TYPEWRITER_KEY_VOLUME_DB）
 	stage_clear_label_1.show()
-	await EffectManager.typewriter_effect(stage_clear_label_1, stage_clear_label_1.text, 0.5, 1, true, TYPEWRITER_KEY_VOLUME_DB)
+	## 打字机逐字前缀赋值会让每个前缀都重新过翻译查表（前缀无键 → 中文现形，打满才翻面）；
+	## 先 tr 成整句再喂打字机，全程显示译文（键以场景原始中文为准，_hide_all 每次复位）
+	await EffectManager.typewriter_effect(stage_clear_label_1, tr(stage_clear_label_1.text), 0.5, 1, true, TYPEWRITER_KEY_VOLUME_DB)
 	stage_coin_rlabel_1.show()
 	stage_coin_label_1.show()
 	await EffectManager.label_num_rolling_effect(stage_coin_label_1, stage_add_coin, 1, true)
 	## 第二行
 	stage_clear_label_2.show()
-	await EffectManager.typewriter_effect(stage_clear_label_2, stage_clear_label_2.text, 0.5, 1, true, TYPEWRITER_KEY_VOLUME_DB)
+	await EffectManager.typewriter_effect(stage_clear_label_2, tr(stage_clear_label_2.text), 0.5, 1, true, TYPEWRITER_KEY_VOLUME_DB)
 	stage_coin_rlabel_2.show()
 	stage_coin_label_2.show()
 	await EffectManager.label_num_rolling_effect(stage_coin_label_2, hp_add_coin, 1, true)
 	## 第三行
 	stage_clear_label_3.show()
-	await EffectManager.typewriter_effect(stage_clear_label_3, stage_clear_label_3.text, 0.5, 1, true, TYPEWRITER_KEY_VOLUME_DB)
+	await EffectManager.typewriter_effect(stage_clear_label_3, tr(stage_clear_label_3.text), 0.5, 1, true, TYPEWRITER_KEY_VOLUME_DB)
 	stage_coin_rlabel_3.show()
 	stage_coin_label_3.show()
 	await EffectManager.label_num_rolling_effect(stage_coin_label_3, dice_type_add_coin, 1, true)
@@ -2138,17 +2140,19 @@ func _kill_card_hover_tween(card: TextureButton) -> void:
 func _hide_all_clear_stage_ui():
 	clear_stage_label.hide()
 	stage_clear_label_1.hide()
+	## 复位场景原始键文本：打字机会把 label.text 写成上次译文，复位保证
+	## 下一次结算（可能已切语言）仍从中文键重新 tr，不拿旧译文当键
+	stage_clear_label_1.text = "通过奖励"
 	stage_coin_rlabel_1.hide()
 	stage_coin_label_1.hide()
 	stage_coin_label_1.text = ""
 	stage_clear_label_2.hide()
+	stage_clear_label_2.text = "剩余生命奖励"
 	stage_coin_rlabel_2.hide()
 	stage_coin_label_2.hide()
 	stage_coin_label_2.text = ""
 	stage_clear_label_3.hide()
-	stage_coin_rlabel_3.hide()
-	stage_coin_label_3.hide()
-	stage_coin_label_3.text = ""
+	stage_clear_label_3.text = "骰型等级奖励"
 	stage_coin_rlabel_4.hide()
 	stage_coin_label_4.hide()
 	stage_coin_label_4.text = ""
