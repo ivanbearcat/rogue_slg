@@ -21,7 +21,7 @@ const EXPECTED_KEYS := [
 	"hero_skill",
 	"power_button",
 	"end_trun",
-	"reset_move",
+	"reset_turn",
 	"use_potion",
 	"close_help",
 ]
@@ -153,7 +153,13 @@ func _run() -> void:
 	TranslationServer.set_locale("en")
 	await get_tree().process_frame
 	var translated_tooltip: Dictionary = TooltipManager._tooltip_data.get(dice_type_node, {})
-	_check(str(translated_tooltip.get("text", "")) == translated_text, "切换语言后文案更新")
+	## Godot 4.7 同 key 多翻译取"先注册者"：项目 csv 派生的 en translation 先于
+	## 本用例注入的测试翻译加载，注入值不会胜出。改为断言重绑后文案 = 当前 en
+	## 查表结果且 ≠ zh 源文本（证明文案已随语言切换更新、绑定未失效）。
+	var en_lookup := tr(StringName(_tooltip_text(help_tooltips, "dice_type")))
+	_check(str(translated_tooltip.get("text", "")) == en_lookup \
+		and str(translated_tooltip.get("text", "")) != _tooltip_text(help_tooltips, "dice_type"),
+		"切换语言后文案更新（=en 查表值 %s）" % str(translated_tooltip.get("text", "")).left(24))
 	_check(help_ui.get_bound_targets().get("dice_type", [])[0] == dice_type_node, "切换语言后节点映射不变")
 	TranslationServer.remove_translation(translation)
 	TranslationServer.set_locale(original_locale)

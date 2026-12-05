@@ -419,7 +419,11 @@ func _ready() -> void:
 	_pre_create_slime()
 	## 回合处理
 	await _turn_process()
-	## 敌人回合结束，启用回合结束按钮
+	## 回合边界成对时序（b1，design D2）：回合前 buff 执行 → 等待完成 → 拍快照 →
+	## 启用回合按钮，使回合边界快照恰为玩家真实可操作那一刻的状态
+	## （重置回合与退出保存共用该快照，不会冲掉移动力加成等回合前 buff 效果）
+	EventBus.event_emit("do_pre_hero_turn_buff")
+	await wait_for_buff_finish()
 	_capture_turn_boundary()
 	_set_turn_button_disabled(false)
 	## 悬停追踪器：渲染帧数学换算鼠标所在格子，替代 Area2D 物理拾取（子节点随战局销毁）
@@ -450,8 +454,9 @@ func _ready() -> void:
 ## 存档：回合边界快照点（task 3.1）
 ## ============================================================
 
-## 回合边界统一快照入口：调用点固定在"敌方回合完全结束（_turn_process 返回、
-## pre_hero_turn 时序尚未执行）、回合按钮重新启用之前"。
+## 回合边界统一快照入口：调用点固定在"我方回合前 buff 执行完毕并等待其完成后、
+## 回合按钮重新启用之前"（b1 成对时序，design D2；共 5 处：首进战局 _ready、
+## 攻击结算路径及过关分支、跳过回合路径及过关分支）。
 ## 该时刻 Current.action_lock 必为 false 且 public_lock_array 为空
 ## （headless 回归断言见 test/scripts/save）。
 func _capture_turn_boundary() -> void:
@@ -466,32 +471,64 @@ func _capture_turn_boundary() -> void:
 ## 灌入纪律（design D4 硬约定）：全程不触发 Current 副作用 setter；
 ## 次序上 buff 重建先于 apply（set_buff 的 Current 数值副作用被 apply 覆盖中和），
 ## 商店数据恢复先于 apply（金币批刷读取货架数据）。
-func _restore_run_from_save(data: Dictionary) -> void:
+## from_reset=true：重置回合复用本链路（design D1——恢复逻辑只有一份，读档=重置共用）。
+## 差异：战场已在场，棋盘/英雄/buff 图标做破坏性清理而非新建；快照已含本回合
+## pre_hero_turn 时序效果（b1），不再重放该时序（重放会对 slime_tide 等无守卫
+## 的累加型 buff 二次生效）；不补拍快照（锚定原快照）、不收口恢复标记/遥测。
+func _restore_run_from_save(data: Dictionary, from_reset := false) -> void:
 	## 与正常路径一致的回链锁：转场帘子拉开前锁定回合按钮
 	_set_turn_button_disabled(true)
-	## 1) 网格 + 英雄 + AStar + 边缘地块（与正常路径相同的装配）
-	_build_grids()
-	var hero_instantiate = SceneManager.create_scene("hero")
-	_set_hero_properties(hero_instantiate, hero_property[Current.selected_hero])
-	heros.add_child(hero_instantiate)
-	_set_hero_skill_scripts(hero_instantiate)
-	_setup_astar()
-	_compute_margin_grids()
-	## 2) 棋盘实体重建：在场史莱姆 / 预生成史莱姆 / 本回合新生成标记
 	var board: Dictionary = data.get("board", {})
 	var hero_row: Dictionary = board.get("hero", {})
-	## 英雄位置由快照恢复（hero_grid_index 为 position 的派生 getter，只写 position）
-	hero_instantiate.position = grid_index_to_position(
-		_arr_to_vec2(hero_row.get("hero_grid_index", [3, 3])))
-	## 移动力由快照恢复（rush 系 buff 的 _move_granted 恢复为 true 后不再重复叠加）
-	hero_instantiate.hero_movement = int(hero_row.get("hero_movement",
-		hero_property[Current.selected_hero]["movement"]))
+	if from_reset:
+		## —— 重置回合分支：战场已在场，先做破坏性清理 ——
+		## 旧史莱姆全部移除（回合内可能已被击杀/位移，按快照重建才能回到回合开始阵容）
+		for slime in enemys.get_children():
+			slime.queue_free()
+		Current.slime = null
+		## 旧 buff/debuff 图标移除（管线重建会重新挂图标，防重复）
+		for icon in buff_container.get_children() + debuff_container.get_children():
+			icon.queue_free()
+		## 购买 buff 时被移出 buff_json_data 的货架行回填：管线重建按 id 查配置需要；
+		## 随后 _restore_shop_from_data 的镜像购买逻辑会再次移除，维持池一致性
+		for shop_row in (data.get("shop", {}).get("buff_rows", []) as Array):
+			if shop_row is Dictionary and not shop_row.is_empty() \
+			and not buff_json_data.has(shop_row):
+				buff_json_data.append(shop_row)
+		## 英雄节点复用：只恢复回合开始位置与移动力（不重建，避免 skills_root/hero_cmd
+		## 重复装配；位置直写后 hero_grid_index 派生 getter 自动跟随）
+		Current.hero.position = grid_index_to_position(
+			_arr_to_vec2(hero_row.get("hero_grid_index", [3, 3])))
+		Current.hero.hero_movement = int(hero_row.get("hero_movement",
+			hero_property[Current.selected_hero]["movement"]))
+		## 收起技能选择态与移动范围（回合边界处二者均为收起态）
+		hide_move_range()
+		EventBus.event_emit("hide_all_skills")
+	else:
+		## —— 读档分支：全新场景装配 ——
+		## 1) 网格 + 英雄 + AStar + 边缘地块（与正常路径相同的装配）
+		_build_grids()
+		var hero_instantiate = SceneManager.create_scene("hero")
+		_set_hero_properties(hero_instantiate, hero_property[Current.selected_hero])
+		heros.add_child(hero_instantiate)
+		_set_hero_skill_scripts(hero_instantiate)
+		_setup_astar()
+		_compute_margin_grids()
+		## 英雄位置由快照恢复（hero_grid_index 为 position 的派生 getter，只写 position）
+		hero_instantiate.position = grid_index_to_position(
+			_arr_to_vec2(hero_row.get("hero_grid_index", [3, 3])))
+		## 移动力由快照恢复（rush 系 buff 的 _move_granted 恢复为 true 后不再重复叠加）
+		hero_instantiate.hero_movement = int(hero_row.get("hero_movement",
+			hero_property[Current.selected_hero]["movement"]))
+	## 2) 棋盘实体重建：在场史莱姆 / 预生成史莱姆 / 本回合新生成标记
 	var board_slimes: Array = _rebuild_slimes_from_data(board.get("slimes", []), true)
 	## 预生成史莱姆恢复为本回合待生成队列：下一回合敌人回合照常掷骰入场；
 	## 并按快照位置点亮出生告警（与 _pre_create_slime 的展示口径一致）。
 	## 注意不可丢弃返回值——_slime_create_array 同时被 _create_slime（入场）
 	## 与 slime_move_ai（出生点占位阻挡）消费，为空会导致读档后本回合不生成史莱姆
 	_slime_create_array = _rebuild_slimes_from_data(board.get("pending", []), false)
+	for grid in grids.get_children():
+		grid.warning.visible = false
 	for slime in _slime_create_array:
 		if all_grid_dict.has(slime.enemy_grid_index):
 			all_grid_dict[slime.enemy_grid_index].warning.visible = true
@@ -502,6 +539,10 @@ func _restore_run_from_save(data: Dictionary) -> void:
 	for slime in board_slimes:
 		if last_created_grids.has(slime.enemy_grid_index):
 			Current.last_slime_create_array.append(slime)
+	## 重置后棋盘位置整体回滚，按恢复后的阵型重算不可移动地块（读档分支的
+	## AStar 为新建实例，无需重算）
+	if from_reset:
+		reset_astar_solid()
 	## 3) buff 管线重建（set_buff 副作用随后被 apply 覆盖中和，见 BuffSystem 审计注释）
 	BuffSystem.rebuild_from_save(data.get("buffs", {}).get("rows", []))
 	## 4) 商店数据与货架 UI 恢复（不随机；金币批刷统一在 refresh_all_ui）
@@ -510,11 +551,13 @@ func _restore_run_from_save(data: Dictionary) -> void:
 	SaveManager.apply(data)
 	## 6) 关卡派生 UI（目标分/难度图标；由 stage 配置按 count_stage 确定）
 	_write_stage_derived_ui()
-	## 7) 重放本回合 pre_hero_turn 时序：快照点位于该时序执行之后，读档补跑一次，
-	##    与"不中断的连续时间线"保持一致（首局 boot 快照无 buff 时为空操作）
-	EventBus.event_emit("do_pre_hero_turn_buff")
-	## 8) 悬停追踪器（与正常路径一致）
-	add_child(preload("res://scripts/hover_tracker.gd").new())
+	## 7) （b1 起不再重放 pre_hero_turn 时序）快照时点已移到"回合前 buff 执行完毕
+	##    并等待其完成之后"，时序效果随 run_state/board/buff 行整体灌入；
+	##    重放会对 slime_tide 等无守卫累加型 buff 与随机型 buff 二次生效
+	## 8) 悬停追踪器：读档路径挂新实例（与正常路径一致）；
+	##    重置路径复用既有实例（战场已挂载，避免双实例双写悬停状态）
+	if not from_reset:
+		add_child(preload("res://scripts/hover_tracker.gd").new())
 	## 9) 恢复收口：重置鼠标、补英雄自动选中、刷赋能 UI、刷新预告 HUD、停在"我方回合可操作"、清理恢复标记
 	CursorManager.reset_cursor()
 	## 补英雄自动选中（design D1）：与新开局面板经 _pre_hero_turn_begin 的同款循环同构，
@@ -527,7 +570,14 @@ func _restore_run_from_save(data: Dictionary) -> void:
 	hero_skill_ui._sync_power_ui()
 	## 读档恢复的 HUD 预告显式刷新（覆盖读档路径：徽章/预告心即时按恢复后的场况显示）
 	_refresh_hud_preview()
+	## 读档路径补拍回合边界内存快照（b1）：快照时点位于 pre_hero_turn 时序之后，
+	## 灌入数据即"玩家可操作那一刻"的完整状态——补拍后退出保存/重置回合立即可用，
+	## 无需先完成一个回合；重置路径锚定原快照不补拍（重复重置不放大重建漂移）
+	if not from_reset:
+		_capture_turn_boundary()
 	_set_turn_button_disabled(false)
+	if from_reset:
+		return
 	SaveManager.finish_restore()
 	print("[SaveManager] 战局恢复完成：关卡 %d · 回合 %d" % [Current._count_stage, Current._count_round])
 	## 转场层就绪信号（恢复路径不播开场演出链，装配完成即就绪）
@@ -1424,18 +1474,6 @@ func hero_move(event: InputEvent = null):
 	or Current.all_hero_grid_index_array.has(target_grid_index) \
 	or Current.all_enemy_grid_index_array.has(target_grid_index):
 		return
-	## 保存移动前的位置、格子索引和总分（用于撤回移动）
-	Current.pre_move_position = hero.position
-	Current.pre_move_grid_index = hero.hero_grid_index
-	Current.pre_move_total_score = Current.total_score
-	## 配对快照：撤回移动需把毛收入累计器同步回滚到移动前值（undo-move 规格——
-	## 撤回的加分不算"已获得"），与 pre_move_total_score 同点赋值防止两份快照被拆散维护
-	Current._pre_move_score_earned = Current._run_score_earned
-	## 全量快照：英雄 + 全部在场史莱姆（撤回时全量恢复）
-	Current.undo_snapshot = [{"node": hero, "position": hero.position, "grid_index": hero.hero_grid_index}]
-	for slime in Current.all_enemy_array:
-		if is_instance_valid(slime):
-			Current.undo_snapshot.append({"node": slime, "position": slime.position, "grid_index": slime.enemy_grid_index})
 	Current.id_path = astar.get_id_path(hero.hero_grid_index, target_grid_index)
 	Current.grids_moved_this_turn = Current.id_path.size() - 1
 	print(Current.id_path)
@@ -1542,17 +1580,21 @@ func skill_attack():
 	## 过关后不再扣血，但需要执行敌人回合（生成新关卡史莱姆、设置玩家回合）
 	if stage_cleared:
 		await _turn_process()
-		_capture_turn_boundary()
+		## 回合边界成对时序（b1）：回合前 buff 执行 → 等待完成 → 快照 → 启用按钮
 		EventBus.event_emit("do_pre_hero_turn_buff")
+		await wait_for_buff_finish()
+		_capture_turn_boundary()
 		_set_turn_button_disabled(false)
 		return
 	## 攻击结算后，基于当前场上残留史莱姆扣血
 	_apply_hp_damage()
 	## 敌人回合
 	await _turn_process()
-	_capture_turn_boundary()
 	## 执行玩家回合前buff
 	EventBus.event_emit("do_pre_hero_turn_buff")
+	## 等待buff处理完成（b1：快照收口在回合前 buff 完成之后、启用按钮之前）
+	await wait_for_buff_finish()
+	_capture_turn_boundary()
 	_set_turn_button_disabled(false)
 
 ##等待buff执行完成
@@ -1603,8 +1645,10 @@ func _on_turn_button_pressed() -> void:
 	## 过关后不再扣血，但需要执行敌人回合（生成新关卡史莱姆、设置玩家回合）
 	if stage_cleared:
 		await _turn_process()
-		_capture_turn_boundary()
+		## 回合边界成对时序（b1）：回合前 buff 执行 → 等待完成 → 快照 → 启用按钮
 		EventBus.event_emit("do_pre_hero_turn_buff")
+		await wait_for_buff_finish()
+		_capture_turn_boundary()
 		_set_turn_button_disabled(false)
 		return
 	## 跳过回合不攻击，不触发得分回血（once_total_score为0）
@@ -1612,9 +1656,11 @@ func _on_turn_button_pressed() -> void:
 	_apply_hp_damage()
 	## 回合处理
 	await _turn_process()
-	_capture_turn_boundary()
 	## 执行玩家回合前buff
 	EventBus.event_emit("do_pre_hero_turn_buff")
+	## 等待buff处理完成（b1：快照收口在回合前 buff 完成之后、启用按钮之前）
+	await wait_for_buff_finish()
+	_capture_turn_boundary()
 	_set_turn_button_disabled(false)
 	## 测试
 
@@ -1639,55 +1685,24 @@ func _on_turn_button_button_up() -> void:
 	_turn_button_visual_pressed = false
 	_sync_turn_button_content_offset()
 
-## 撤回移动按钮按下动画
-func _on_undo_move_button_button_down() -> void:
-	if has_node("coin_skill_trun_button/HBoxContainer/undo_move_button/undo_move_button_label"):
-		var label = get_node("coin_skill_trun_button/HBoxContainer/undo_move_button/undo_move_button_label")
-		label.position += Vector2(0, 1)
+## ============================================================
+## 重置回合按钮（原"撤回移动"，design D1/D3）
+## ============================================================
 
-## 撤回移动按钮回弹动画
-func _on_undo_move_button_button_up() -> void:
-	if has_node("coin_skill_trun_button/HBoxContainer/undo_move_button/undo_move_button_label"):
-		var label = get_node("coin_skill_trun_button/HBoxContainer/undo_move_button/undo_move_button_label")
-		label.position += Vector2(0, -1)
-
-## 撤回移动按钮按下
-func _on_undo_move_button_pressed() -> void:
-	## 撤回条件检查：必须已移动且未攻击且在英雄回合
-	if not Current.is_moved or Current.is_attacked or Current.turn != "hero_turn":
+## 重置回合按钮按下（快捷键 R）：把回合边界内存快照整体恢复到战场。
+## 门控（design D3）：处于玩家回合 && 未攻击 && 锁外（action_lock=false 且
+## public_lock_array 为空）；门控不满足或无可用快照时按下无任何状态变化
+## （与既有按钮守卫惯例一致）。门控满足时不做脏标记检测——本回合无变化时
+## 按下即恢复到相同状态（无可感知变化），次数不限。
+func _on_reset_turn_button_pressed() -> void:
+	if Current.turn != "hero_turn" or Current.is_attacked:
 		return
-	var hero = Current.clicked_hero
-	if not hero:
+	if Current.action_lock or not Current.public_lock_array.is_empty():
 		return
-	## 全量恢复英雄与史莱姆位置/格子索引
-	for item in Current.undo_snapshot:
-		if is_instance_valid(item["node"]):
-			item["node"].position = item["position"]
-			var node = item["node"]
-			if node is Hero:
-				node.hero_grid_index = item["grid_index"]
-			else:
-				node.enemy_grid_index = item["grid_index"]
-	## 回滚buff分数差值
-	Current.total_score = Current.pre_move_total_score
-	## 配对回滚毛收入累计器：把 _run_score_earned 恢复到移动前快照值，
-	## 保证被回滚的分数增量不被计入毛收入（多次撤回/重移循环数值不漂移）。
-	## 置于 total_score 赋值之后直写 _ 前缀（绕过 setter，避免回滚值被当正增量二次累计）
-	Current._run_score_earned = Current._pre_move_score_earned
-	## 清空移动路径
-	Current.id_path = []
-	## 英雄状态机回到idle
-	hero.hero_state_machine.transition_to("idle")
-	## 重置已移动标记（会触发setter自动禁用撤回按钮）
-	Current.is_moved = false
-	## 重置本回合移动格数
-	Current.grids_moved_this_turn = 0
-	## 重置A*路径点
-	reset_astar_solid()
-	## 清空保存的移动前数据
-	Current.pre_move_position = Vector2.ZERO
-	Current.pre_move_grid_index = Vector2.ZERO
-	Current.undo_snapshot = []
+	var snapshot: Dictionary = SaveManager.get_last_snapshot()
+	if snapshot.is_empty():
+		return
+	_restore_run_from_save(snapshot, true)
 
 ## 回合的清理工作
 func _turn_clean():
@@ -1832,19 +1847,14 @@ func _pre_hero_turn_begin():
 	Current.is_attacked = false
 	## 重置本回合移动格数
 	Current.grids_moved_this_turn = 0
-	## 撤回按钮重置为disabled（新回合开始时）
-	if has_node("coin_skill_trun_button/HBoxContainer/undo_move_button"):
-		var undo_button = get_node("coin_skill_trun_button/HBoxContainer/undo_move_button")
-		undo_button.disabled = true
-		## 清空撤回快照，防止跨回合 stale 恢复
-		Current.undo_snapshot = []
-		if undo_button.has_node("undo_move_button_label"):
-			undo_button.get_node("undo_move_button_label").modulate = Color(1.0, 1.0, 1.0, 0.302)
 	## 恢复鼠标
 	CursorManager.reset_cursor()
 	EventBus.event_emit("hide_all_skills")
 	## 下回合开始
 	Current.turn = "hero_turn"
+	## 重置回合按钮按门控收口刷新（design D3）：turn/is_attacked 直写不触发
+	## 按钮联动，回合开始处显式刷一次，保证"玩家回合且未攻击时始终可用"
+	Current._update_reset_turn_button_state()
 
 func reset_astar_solid() -> void:
 	## 重新计算不可移动地块

@@ -2516,11 +2516,11 @@ texture = ExtResource("28_5he1u")
 expand_mode = 2
 stretch_mode = 5
 
-[node name="undo_move_button" type="TextureButton" parent="coin_skill_trun_button/HBoxContainer" unique_id=81501653]
+[node name="reset_turn_button" type="TextureButton" parent="coin_skill_trun_button/HBoxContainer" unique_id=81501653]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 2
-tooltip_text = "重置移动"
+tooltip_text = "重置回合"
 theme = ExtResource("17_qkpxi")
 disabled = true
 shortcut = SubResource("Shortcut_o7ddy")
@@ -2530,7 +2530,7 @@ texture_hover = SubResource("AtlasTexture_vtx2l")
 texture_disabled = SubResource("AtlasTexture_63lxy")
 stretch_mode = 5
 
-[node name="scale_wrapper2" type="Control" parent="coin_skill_trun_button/HBoxContainer/undo_move_button" unique_id=1258114120]
+[node name="scale_wrapper2" type="Control" parent="coin_skill_trun_button/HBoxContainer/reset_turn_button" unique_id=1258114120]
 unique_name_in_owner = true
 modulate = Color(1, 1, 1, 0.302)
 layout_mode = 1
@@ -2544,7 +2544,7 @@ grow_vertical = 2
 scale = Vector2(0.27, 0.27)
 mouse_filter = 1
 
-[node name="TextureRect" type="TextureRect" parent="coin_skill_trun_button/HBoxContainer/undo_move_button/scale_wrapper2" unique_id=1618886326]
+[node name="TextureRect" type="TextureRect" parent="coin_skill_trun_button/HBoxContainer/reset_turn_button/scale_wrapper2" unique_id=1618886326]
 layout_mode = 0
 offset_left = 24.074005
 offset_top = 7.0370483
@@ -3534,7 +3534,7 @@ label_settings = SubResource("LabelSettings_xaipn")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="reset_move" type="NinePatchRect" parent="help_ui/Panel" unique_id=2117768262]
+[node name="reset_turn" type="NinePatchRect" parent="help_ui/Panel" unique_id=2117768262]
 layout_mode = 1
 anchors_preset = -1
 offset_left = 261.0
@@ -3547,14 +3547,14 @@ patch_margin_top = 2
 patch_margin_right = 2
 patch_margin_bottom = 2
 
-[node name="Label" type="Label" parent="help_ui/Panel/reset_move" unique_id=1315912725]
+[node name="Label" type="Label" parent="help_ui/Panel/reset_turn" unique_id=1315912725]
 layout_mode = 0
 offset_left = 1.0000014
 offset_top = 3.0
 offset_right = 129.57141
 offset_bottom = 27.0
 scale = Vector2(0.21, 0.21)
-text = "重置移动"
+text = "重置回合"
 label_settings = SubResource("LabelSettings_xaipn")
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -3641,7 +3641,7 @@ text = "[img=30]res://images/ui_icon/esc.tres[/img]		暂停/菜单
 [img=30]res://images/ui_icon/1.tres[/img]		第一个额外技能
 [img=30]res://images/ui_icon/2.tres[/img]		第二个额外技能
 [img=30]res://images/ui_icon/3.tres[/img]		第三个额外技能
-[img=30]res://images/ui_icon/r.tres[/img]		重置移动
+[img=30]res://images/ui_icon/r.tres[/img]		重置回合
 [img=30]res://images/ui_icon/f.tres[/img]		使用血瓶
 [img=30]res://images/ui_icon/space.tres[/img]		回合结束
 [img=30]res://images/ui_icon/h.tres[/img]		帮助/教学"
@@ -4681,9 +4681,7 @@ script = ExtResource("34_dgi5k")
 [connection signal="pressed" from="bottom_ui/level_gold_power/pause_button" to="." method="_on_pause_button_pressed"]
 [connection signal="pressed" from="bottom_ui/level_gold_power/help_button" to="." method="_on_help_button_pressed"]
 [connection signal="pressed" from="coin_skill_trun_button/HBoxContainer/potion_button" to="." method="_on_potion_button_pressed"]
-[connection signal="button_down" from="coin_skill_trun_button/HBoxContainer/undo_move_button" to="." method="_on_undo_move_button_button_down"]
-[connection signal="button_up" from="coin_skill_trun_button/HBoxContainer/undo_move_button" to="." method="_on_undo_move_button_button_up"]
-[connection signal="pressed" from="coin_skill_trun_button/HBoxContainer/undo_move_button" to="." method="_on_undo_move_button_pressed"]
+[connection signal="pressed" from="coin_skill_trun_button/HBoxContainer/reset_turn_button" to="." method="_on_reset_turn_button_pressed"]
 [connection signal="button_down" from="coin_skill_trun_button/HBoxContainer/turn_button" to="." method="_on_turn_button_button_down"]
 [connection signal="button_up" from="coin_skill_trun_button/HBoxContainer/turn_button" to="." method="_on_turn_button_button_up"]
 [connection signal="pressed" from="coin_skill_trun_button/HBoxContainer/turn_button" to="." method="_on_turn_button_pressed"]

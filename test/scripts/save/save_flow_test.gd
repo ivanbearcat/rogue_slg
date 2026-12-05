@@ -9,6 +9,7 @@ extends Node
 ##   2.3 棋盘实体展平 roundtrip                   —— phase1/2
 ##   2.4 apply 直写灌入等价 + 零演出副作用        —— phase2
 ##   3.1 回合边界快照点无锁                       —— phase1
+##   b1   快照时点：回合前 buff 效果入快照（reset-turn-restore，design D2）—— phase1
 ##   3.2 buff 实例本地状态存取（rush granted/防御基准/品牌/共鸣链/护盾/疾跑领主）—— phase1/2
 ##   3.3 管线重建结构与图标数量一致               —— phase2
 ##   3.4 resonance_ramp 恢复                      —— phase2
@@ -240,9 +241,8 @@ func _run_phase1() -> void:
 	_check("2.1 resonance_ramp 一致", float(snap.resonance_ramp) == BuffSystem.resonance_ramp)
 	## ---- 毛收入累计器与金币余额入快照（fix-settlement-run-totals）----
 	_check("2.1 金币余额入快照（读档归 0 bug 回归）", int(rs.total_coins) == Current._total_coins)
-	_check("2.1 毛收入累计器与配对快照入快照", int(rs.run_coins_earned) == Current._run_coins_earned \
-		and int(rs.run_score_earned) == Current._run_score_earned \
-		and int(rs.pre_move_score_earned) == Current._pre_move_score_earned)
+	_check("2.1 毛收入累计器入快照", int(rs.run_coins_earned) == Current._run_coins_earned \
+		and int(rs.run_score_earned) == Current._run_score_earned)
 	_check("2.1 起始金币已计入毛收入（开局=15）", Current._run_coins_earned == 15)
 	## ---- 2.3 棋盘实体与运行时一致 ----
 	var slimes: Array = gm.enemys.get_children()
@@ -275,6 +275,11 @@ func _run_phase1() -> void:
 				pending_ok = false
 				print("    pending 位置不符 ", i, ": ", prow.grid, " != ", live.enemy_grid_index)
 	_check("2.3 pending 位置与运行时一致", pending_ok)
+	## ---- b1 快照时点素材：注入回合前时序 buff（design D2）----
+	## slime_tide 在每次 pre_hero_turn 时序为下回合 +1 待生成数——效果只落在 emit
+	## 之后，旧时点（capture 在 emit 之前）该值恒拍 0，可判定快照拍到回合前效果
+	Current._player_hp = 5  ## slime_tide 前置：HP>50%
+	_inject("slime_tide", "pre_hero_turn", BuffSystem.buff_type.ALWAYS, {})
 	## ---- 推进 3 回合（含 4.1 回合中段 flush）----
 	var last_round := 1
 	for press_i in 3:
@@ -300,6 +305,10 @@ func _run_phase1() -> void:
 			return not gm.turn_button.disabled \
 				and int(SaveManager.get_last_snapshot().meta.round) > round_before, 40.0)
 		_check("回合%d推进完成（边界快照刷新）" % (press_i + 1), boundary_ready)
+		if press_i == 0:
+			## ---- b1 新增用例：回合前 buff 改变本回合起始状态后，快照包含该效果 ----
+			_check("b1 回合前 buff 效果入快照（slime_tide pending=1）",
+				int(SaveManager.get_last_snapshot().run_state.slime_tide_pending) == 1)
 		last_round = int(SaveManager.get_last_snapshot().meta.round)
 		_check("3.1 第%d次回合边界快照无锁" % (press_i + 1),
 			not bool(SaveManager.get_last_snapshot().run_state.action_lock)
@@ -311,6 +320,10 @@ func _run_phase1() -> void:
 	if enemies.size() == 0:
 		return
 	enemies[0].is_elite = true
+	## 门槛随精英标记一并注入（与 _spawn_elite_slime 生成规则一致）：空门槛会被
+	## _rebuild_slimes_from_data 的兜底重掷，读档重建后逐实体等价断言将随机失配
+	enemies[0].gate_type = Current.ELITE_GATE_TYPES.pick_random()
+	enemies[0].gate_count = Current.ELITE_GATE_COUNTS[enemies[0].gate_type]
 	## ---- 毛收入累计器收口行为注入（fix-settlement-run-totals）：仅经 setter 的正增量计入 ----
 	var coins_earned_before := Current._run_coins_earned
 	var score_earned_before := Current._run_score_earned
@@ -356,17 +369,17 @@ func _run_phase1() -> void:
 	_check("注入余额/毛收入累计器已入快照",
 		int(snap2.run_state.total_coins) == Current._total_coins
 		and int(snap2.run_state.run_coins_earned) == Current._run_coins_earned
-		and int(snap2.run_state.run_score_earned) == Current._run_score_earned
-		and int(snap2.run_state.pre_move_score_earned) == Current._pre_move_score_earned)
+		and int(snap2.run_state.run_score_earned) == Current._run_score_earned)
 	_check("注入 resonance_ramp 已入快照", float(snap2.resonance_ramp) == BuffSystem.resonance_ramp)
 	_check("注入移动力（base+4）已入快照", int(snap2.board.hero.hero_movement) == _mv_base + 4)
 	_check("赋能注入已入快照（power_skill=3 / power=1）",
 		int(snap2.run_state.power_skill) == 3 and int(snap2.run_state.power) == 1)
-	## ---- 3.2 行形状（id/lifecycle/timing/local_state）----
+	## 3.2 行形状（id/lifecycle/timing/local_state）——行数含 b1 注入的 slime_tide
 	var rows: Array = snap2.buffs.rows
 	_stage1_inject_rows_count = rows.size()
 	_check("3.3 快照 buff 行数与注入实例数一致", rows.size() == _injected.size() \
-		and rows.size() == RUSH_BUFF_IDS.size() + LOCAL_STATE_BUFFS.size() + LOCAL_STATE_DEBUFFS.size())
+		and rows.size() == RUSH_BUFF_IDS.size() + LOCAL_STATE_BUFFS.size() \
+			+ LOCAL_STATE_DEBUFFS.size() + 1)
 	for row in rows:
 		var row_id := str(row.id)
 		if row_id in RUSH_BUFF_IDS:
@@ -469,10 +482,9 @@ func _run_phase2() -> void:
 	## ---- 2.4 金币余额与毛收入累计器恢复（fix-settlement-run-totals 读档归 0 bug 回归）----
 	_check("2.4 金币余额恢复且非 0", int(Current._total_coins) == int(data.run_state.total_coins) \
 		and int(Current._total_coins) > 0)
-	_check("2.4 毛收入累计器与配对快照恢复等价",
+	_check("2.4 毛收入累计器恢复等价",
 		int(Current._run_coins_earned) == int(data.run_state.run_coins_earned) \
-		and int(Current._run_score_earned) == int(data.run_state.run_score_earned) \
-		and int(Current._pre_move_score_earned) == int(data.run_state.pre_move_score_earned))
+		and int(Current._run_score_earned) == int(data.run_state.run_score_earned))
 	## ---- 2.4 HUD 等价（label 直写）----
 	_check("2.4 HUD total_score 与快照一致", String(gm.total_score.text) == str(old_score))
 	_check("2.4 HUD hp 与快照一致", Current._player_hp == int(data.run_state.player_hp))

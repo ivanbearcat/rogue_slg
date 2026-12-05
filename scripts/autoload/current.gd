@@ -69,33 +69,22 @@ var has_move_slime: bool:
 			if _slime.target_position != Vector2.ZERO:
 				return true
 		return false
-## 是否移动过
+## 是否移动过（运行时标记保留：疾风系计分等仍在用；不再参与重置回合门控）
 var _is_moved: bool = false
 var is_moved: bool:
 	set(v):
 		_is_moved = v
-		_update_undo_move_button_state()
+		_update_reset_turn_button_state()
 	get:
 		return _is_moved
-## 是否攻击过
+## 是否攻击过（重置回合门控的禁用分支：已攻击后不可重置）
 var _is_attacked: bool = false
 var is_attacked: bool:
 	set(v):
 		_is_attacked = v
-		_update_undo_move_button_state()
+		_update_reset_turn_button_state()
 	get:
 		return _is_attacked
-## 移动前的英雄位置（用于撤回移动）
-var pre_move_position: Vector2 = Vector2.ZERO
-## 移动前的英雄格子索引（用于撤回移动）
-var pre_move_grid_index: Vector2 = Vector2.ZERO
-## 移动前的总分（用于buff回滚）
-var pre_move_total_score: int = 0
-## 移动前的毛收入得分累计器快照（撤回移动时与 pre_move_total_score 同点赋值/同点直写回滚，
-## 语义见 undo-move 规格"配对回滚毛收入累计器"；物理同点放置防止两份快照被拆散维护）
-var _pre_move_score_earned: int = 0
-## 移动前的全量位置快照（[0]为英雄，其余为史莱姆；用于撤回移动）
-var undo_snapshot: Array = []
 ## 本回合已移动格数
 var grids_moved_this_turn: int = 0
 ## 选中的技能编号
@@ -149,7 +138,8 @@ var max_once_score: int = 0
 ## 语义见 save-system 规格"毛收入累计器随存档持久化"需求。
 ## 记账规则：total_score / total_coins 两个 setter 内的正增量计入毛收入
 ## （setter 是全项目唯一的收入收口点）；负向变化（商店花销、减分 debuff、
-## 过关清零）不扣减毛收入；撤回移动经 _pre_move_score_earned 配对回滚。
+## 过关清零）不扣减毛收入；回合内回滚走重置回合（读档路径直写 _ 前缀，
+## 绕过 setter 不会二次累计）。
 ## ============================================================
 ## 本局累计获得金币（毛收入：含起始 15 金币与关卡奖励/获币 buff；花销不扣减）
 var _run_coins_earned: int = 0
@@ -261,11 +251,6 @@ func reset_run_state() -> void:
 	_is_moved = false
 	_is_attacked = false
 	grids_moved_this_turn = 0
-	pre_move_position = Vector2.ZERO
-	pre_move_grid_index = Vector2.ZERO
-	pre_move_total_score = 0
-	_pre_move_score_earned = 0
-	undo_snapshot = []
 	id_path = []
 	movable_grid_index_array = []
 	skill_num = ""
@@ -855,22 +840,27 @@ func _update_potion_button_state():
 	else:
 		game_manager.potion_button.disabled = true
 
-## 更新撤回移动按钮的启用/禁用状态
-func _update_undo_move_button_state():
+## 更新重置回合按钮的启用/禁用状态（原 _update_undo_move_button_state 重写，design D3）：
+## 门控 = 玩家回合 && 未攻击；is_moved 不再参与（"只嘲讽未移动"也可重置）。
+## 锁定状态（action_lock/public_lock_array）不入本函数——锁内按下由
+## game_manager._on_reset_turn_button_pressed 守卫（无状态变化）。
+## 状态随 is_attacked setter 自动刷新；回合归属切换由 _pre_hero_turn_begin /
+## refresh_all_ui（读档/重置路径）收口刷新。
+func _update_reset_turn_button_state():
 	if not game_manager:
 		return
-	if not game_manager.has_node("coin_skill_trun_button/HBoxContainer/undo_move_button"):
+	if not game_manager.has_node("coin_skill_trun_button/HBoxContainer/reset_turn_button"):
 		return
-	var undo_button = game_manager.get_node("coin_skill_trun_button/HBoxContainer/undo_move_button")
-	var undo_label = game_manager.get_node("coin_skill_trun_button/HBoxContainer/undo_move_button/scale_wrapper2") if undo_button else null
-	if _is_moved == true and _is_attacked == false and turn == "hero_turn":
-		undo_button.disabled = false
-		if undo_label:
-			undo_label.modulate = Color(1, 1, 1, 1)
+	var reset_button = game_manager.get_node("coin_skill_trun_button/HBoxContainer/reset_turn_button")
+	var reset_label = game_manager.get_node("coin_skill_trun_button/HBoxContainer/reset_turn_button/scale_wrapper2") if reset_button else null
+	if _is_attacked == false and turn == "hero_turn":
+		reset_button.disabled = false
+		if reset_label:
+			reset_label.modulate = Color(1, 1, 1, 1)
 	else:
-		undo_button.disabled = true
-		if undo_label:
-			undo_label.modulate = Color(1.0, 1.0, 1.0, 0.302)
+		reset_button.disabled = true
+		if reset_label:
+			reset_label.modulate = Color(1.0, 1.0, 1.0, 0.302)
 
 ## 更新HP心形血条UI
 func _update_hp_ui():
@@ -976,10 +966,6 @@ func export_run_state() -> Dictionary:
 		"is_moved": _is_moved,
 		"is_attacked": _is_attacked,
 		"grids_moved_this_turn": grids_moved_this_turn,
-		"pre_move_position": [pre_move_position.x, pre_move_position.y],
-		"pre_move_grid_index": [pre_move_grid_index.x, pre_move_grid_index.y],
-		"pre_move_total_score": pre_move_total_score,
-		"pre_move_score_earned": _pre_move_score_earned,
 		"id_path": id_path.duplicate(),
 		"movable_grid_index_array": movable_grid_index_array.duplicate(),
 		"skill_num": skill_num,
@@ -1086,10 +1072,6 @@ func apply_run_state(data: Dictionary) -> void:
 	_is_moved = bool(data.get("is_moved", false))
 	_is_attacked = bool(data.get("is_attacked", false))
 	grids_moved_this_turn = int(data.get("grids_moved_this_turn", 0))
-	pre_move_position = _arr_to_vec2(data.get("pre_move_position", [0, 0]))
-	pre_move_grid_index = _arr_to_vec2(data.get("pre_move_grid_index", [0, 0]))
-	pre_move_total_score = int(data.get("pre_move_total_score", 0))
-	_pre_move_score_earned = int(data.get("pre_move_score_earned", 0))
 	id_path = _as_array(data.get("id_path", []))
 	movable_grid_index_array = _as_array(data.get("movable_grid_index_array", []))
 	skill_num = str(data.get("skill_num", ""))
@@ -1123,7 +1105,7 @@ func refresh_all_ui() -> void:
 	_update_defense_ui()
 	_update_score_heal_ui()
 	_update_drop_slot_ui()
-	_update_undo_move_button_state()
+	_update_reset_turn_button_state()
 	## —— 分数板直写（绕过 setter，避免 big_flow_effect 飘字）——
 	game_manager.total_score.text = str(_total_score)
 	game_manager.one_score.text = str(_one_score)
@@ -1200,9 +1182,3 @@ func _notification(what: int) -> void:
 	## 语言切换后关卡横幅立即随语言（装配收口后的单点）
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refresh_stage_banner()
-
-## [x, y] 数组 → Vector2（JSON 往返后元素为 float，显式 float() 收敛）
-func _arr_to_vec2(arr: Variant) -> Vector2:
-	if arr is Array and arr.size() >= 2:
-		return Vector2(float(arr[0]), float(arr[1]))
-	return Vector2.ZERO

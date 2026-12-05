@@ -1336,50 +1336,50 @@ Abre mão deste ataque e encerra o turno, ganhando um dado de cor aleatória e d
 Rinuncia a questo attacco e termina il turno, ottenendo un dado di colore casuale e da 1 a 6 punti.
 [color=#42A5F5]Se la tasca ha già un dado, bisogna sceglierne uno dei due da tenere.[/color]
 [color=#FFD700]Scorciatoia: Spazio[/color]"
-"[color=#FFD700][font_size=20]重置移动[/font_size][/color]
+"[color=#FFD700][font_size=20]重置回合[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
-恢复英雄与场上史莱姆到移动前的位置，并回滚移动产生的分数。
-[color=#FFB74D]只有尚未攻击时才能撤回。[/color]
-[color=#FFD700]快捷键：R[/color]","[color=#FFD700][font_size=20]重置移动[/font_size][/color]
+把战场恢复到回合开始时的全量状态：英雄与史莱姆的位置、能量与赋能、金币与金币技能、血瓶与生命、骰面与颜色、得分与毛收入等全部回滚。
+[color=#FFB74D]只有尚未攻击时才能重置；本回合无变化时按下无任何改变。[/color]
+[color=#FFD700]快捷键：R[/color]","[color=#FFD700][font_size=20]重置回合[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
-恢复英雄与场上史莱姆到移动前的位置，并回滚移动产生的分数。
-[color=#FFB74D]只有尚未攻击时才能撤回。[/color]
-[color=#FFD700]快捷键：R[/color]","[color=#FFD700][font_size=20]Reset Move[/font_size][/color]
+把战场恢复到回合开始时的全量状态：英雄与史莱姆的位置、能量与赋能、金币与金币技能、血瓶与生命、骰面与颜色、得分与毛收入等全部回滚。
+[color=#FFB74D]只有尚未攻击时才能重置；本回合无变化时按下无任何改变。[/color]
+[color=#FFD700]快捷键：R[/color]","[color=#FFD700][font_size=20]Reset Turn[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
-Restores the hero and the Slimes on the field to their pre-move positions and rolls back the score gained from the move.
-[color=#FFB74D]You can only undo before attacking.[/color]
-[color=#FFD700]Shortcut: R[/color]","[color=#FFD700][font_size=20]移動リセット[/font_size][/color]
+Restores the battlefield to its full state at the start of the turn: hero and Slime positions, Energy and empowerment, coins and coin skills, potions and HP, dice faces and colors, score and gross income are all rolled back.
+[color=#FFB74D]You can only reset before attacking; pressing with no changes this turn causes no change.[/color]
+[color=#FFD700]Shortcut: R[/color]","[color=#FFD700][font_size=20]ターンリセット[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
-英雄と場上のスライムを移動前の位置に戻し、移動で得たスコアをロールバックします。
-[color=#FFB74D]取り消せるのは未攻撃の時だけです。[/color]
-[color=#FFD700]ショートカット：R[/color]","[color=#FFD700][font_size=20]이동 리셋[/font_size][/color]
+戦場をターン開始時の全状態に戻します：英雄とスライムの位置、エネルギーと付与、コインとコインスキル、ポーションとHP、サイコロの目と色、スコアと総収入などをすべてロールバックします。
+[color=#FFB74D]リセットできるのは未攻撃の時だけです。このターンに変化がない場合は押しても何も変わりません。[/color]
+[color=#FFD700]ショートカット：R[/color]","[color=#FFD700][font_size=20]턴 리셋[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
-영웅과 필드의 슬라임을 이동 전 위치로 되돌리고, 이동으로 얻은 점수를 롤백합니다.
-[color=#FFB74D]공격하기 전에만 취소할 수 있습니다.[/color]
-[color=#FFD700]단축키: R[/color]","[color=#FFD700][font_size=20]重置移動[/font_size][/color]
+전장을 턴 시작 시의 전체 상태로 되돌립니다: 영웅과 슬라임 위치, 에너지와 부여, 코인과 코인 스킬, 물약과 HP, 주사위 눈과 색, 점수와 총수익이 모두 롤백됩니다.
+[color=#FFB74D]공격하기 전에만 리셋할 수 있으며, 이번 턴에 변화가 없으면 눌러도 아무 변화가 없습니다.[/color]
+[color=#FFD700]단축키: R[/color]","[color=#FFD700][font_size=20]重置回合[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
-恢復英雄與場上史萊姆到移動前的位置，並回滾移動產生的分數。
-[color=#FFB74D]只有尚未攻擊時才能撤回。[/color]
-[color=#FFD700]快捷鍵：R[/color]","[color=#FFD700][font_size=20]Réinitialiser le déplacement[/font_size][/color]
+把戰場恢復到回合開始時的全量狀態：英雄與史萊姆的位置、能量與賦能、金幣與金幣技能、血瓶與生命、骰面與顏色、得分與毛收入等全部回滾。
+[color=#FFB74D]只有尚未攻擊時才能重置；本回合無變化時按下無任何改變。[/color]
+[color=#FFD700]快捷鍵：R[/color]","[color=#FFD700][font_size=20]Réinitialiser le tour[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
-Restaure le héros et les slimes du terrain à leur position d'avant le déplacement, et annule le score gagné par le déplacement.
-[color=#FFB74D]On ne peut annuler qu'avant d'avoir attaqué.[/color]
-[color=#FFD700]Raccourci : R[/color]","[color=#FFD700][font_size=20]Bewegung zurücksetzen[/font_size][/color]
+Restaure le champ de bataille dans son état complet au début du tour : positions du héros et des slimes, énergie et énergisation, pièces et compétences à pièces, potions et PV, faces et couleurs des dés, score et recettes brutes — tout est annulé.
+[color=#FFB74D]On ne peut réinitialiser qu'avant d'avoir attaqué ; appuyer sans aucun changement ce tour ne modifie rien.[/color]
+[color=#FFD700]Raccourci : R[/color]","[color=#FFD700][font_size=20]Runde zurücksetzen[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
-Stellt Held und Slimes auf dem Feld auf die Positionen vor der Bewegung zurück und rollt die durch die Bewegung gewonnenen Punkte zurück.
-[color=#FFB74D]Nur vor dem Angriff abbrechbar.[/color]
-[color=#FFD700]Tastenkürzel: R[/color]","[color=#FFD700][font_size=20]Reiniciar movimiento[/font_size][/color]
+Stellt das Schlachtfeld auf den vollständigen Zustand bei Rundenbeginn zurück: Positionen von Held und Slimes, Energie und Energisieren, Münzen und Münz-Skills, Tränke und LP, Würfel- und Farben sowie Augen, Punkte und Bruttoeinnahmen werden vollständig zurückgerollt.
+[color=#FFB74D]Nur vor dem Angriff zurücksetzbar; ohne Änderungen in dieser Runde bewirkt das Drücken nichts.[/color]
+[color=#FFD700]Tastenkürzel: R[/color]","[color=#FFD700][font_size=20]Reiniciar turno[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
-Devuelve al héroe y a los slimes del campo a sus posiciones previas al movimiento y revierte la puntuación obtenida por él.
-[color=#FFB74D]Solo se puede deshacer antes de atacar.[/color]
-[color=#FFD700]Atajo: R[/color]","[color=#FFD700][font_size=20]Redefinir movimento[/font_size][/color]
+Restaura el campo de batalla a su estado completo al inicio del turno: posiciones del héroe y los slimes, energía y energización, monedas y habilidades de moneda, pociones y HP, caras y colores de los dados, puntuación e ingresos brutos: todo se revierte.
+[color=#FFB74D]Solo se puede reiniciar antes de atacar; si no hay cambios este turno, pulsarlo no altera nada.[/color]
+[color=#FFD700]Atajo: R[/color]","[color=#FFD700][font_size=20]Redefinir turno[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
-Devolve o herói e os slimes do campo às posições anteriores ao movimento e reverte a pontuação obtida por ele.
-[color=#FFB74D]Só é possível desfazer antes de atacar.[/color]
-[color=#FFD700]Atalho: R[/color]","[color=#FFD700][font_size=20]Reimposta movimento[/font_size][/color]
+Restaura o campo de batalha ao estado completo do início do turno: posições do herói e dos slimes, energia e energização, moedas e habilidades de moeda, poções e HP, faces e cores dos dados, pontuação e receita bruta — tudo é revertido.
+[color=#FFB74D]Só é possível redefinir antes de atacar; sem mudanças no turno, pressionar não altera nada.[/color]
+[color=#FFD700]Atalho: R[/color]","[color=#FFD700][font_size=20]Reimposta turno[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
-Riporta l'eroe e gli slime del campo alle posizioni precedenti al movimento e azzera il punteggio ottenuto con esso.
-[color=#FFB74D]Si può annullare solo prima di aver attaccato.[/color]
+Riporta il campo di battaglia allo stato completo dell'inizio del turno: posizioni di eroe e slime, energia ed energizzazione, monete e abilità-moneta, pozioni e HP, facce e colori dei dadi, punteggio e entrate lorde: tutto viene annullato.
+[color=#FFB74D]Si può reimpostare solo prima di aver attaccato; senza cambiamenti in questo turno, premerlo non altera nulla.[/color]
 [color=#FFD700]Scorciatoia: R[/color]"
 "[color=#FFD700][font_size=20]使用血瓶[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
@@ -1476,7 +1476,7 @@ Chiude la schermata di aiuto e torna alla battaglia.
 暂停/设置,暂停/设置,Pause/Settings,ポーズ/設定,일시정지/설정,暫停/設定,Pause/Paramètres,Pause/Einstellungen,Pausa/Ajustes,Pausa/Ajustes,Pausa/Impostazioni
 帮助,帮助,Help,ヘルプ,도움말,幫助,Aide,Hilfe,Ayuda,Ajuda,Aiuto
 血瓶,血瓶,Potion,ポーション,물약,血瓶,Potion,Trank,Poción,Poção,Pozione
-重置移动,重置移动,Reset Move,移動リセット,이동 리셋,重置移動,Réinit. déplacement,Bewegung zurücksetzen,Reiniciar movimiento,Redefinir movimento,Reimposta movimento
+重置回合,重置回合,Reset Turn,ターンリセット,턴 리셋,重置回合,Réinit. tour,Runde zurücksetzen,Reiniciar turno,Redefinir turno,Reimposta turno
 结束回合,结束回合,End Turn,ターン終了,턴 종료,結束回合,Fin du tour,Runde beenden,Terminar turno,Encerrar turno,Fine turno
 骰型倍率,骰型倍率,Type Multipliers,種類倍率,종류 배수,骰型倍率,Multiplicateurs de Type,Typ-Multiplikatoren,Multiplicadores de Tipo,Multiplicadores de Tipo,Moltiplicatori di Tipo
 骰型组合,骰型组合,Type Combos,種類の組み合わせ,종류 조합,骰型組合,Combos de Types,Typ-Kombinationen,Combinaciones de Tipo,Combinações de Tipo,Combinazioni di Tipo
@@ -1501,7 +1501,7 @@ Debuff栏,Debuff栏,Debuff Bar,Debuff 欄,Debuff 바,Debuff欄,Barre de Debuffs,
 [img=30]res://images/ui_icon/1.tres[/img]		第一个额外技能
 [img=30]res://images/ui_icon/2.tres[/img]		第二个额外技能
 [img=30]res://images/ui_icon/3.tres[/img]		第三个额外技能
-[img=30]res://images/ui_icon/r.tres[/img]		重置移动
+[img=30]res://images/ui_icon/r.tres[/img]		重置回合
 [img=30]res://images/ui_icon/f.tres[/img]		使用血瓶
 [img=30]res://images/ui_icon/space.tres[/img]		回合结束
 [img=30]res://images/ui_icon/h.tres[/img]		帮助/教学","[img=30]res://images/ui_icon/esc.tres[/img]		暂停/菜单
@@ -1511,7 +1511,7 @@ Debuff栏,Debuff栏,Debuff Bar,Debuff 欄,Debuff 바,Debuff欄,Barre de Debuffs,
 [img=30]res://images/ui_icon/1.tres[/img]		第一个额外技能
 [img=30]res://images/ui_icon/2.tres[/img]		第二个额外技能
 [img=30]res://images/ui_icon/3.tres[/img]		第三个额外技能
-[img=30]res://images/ui_icon/r.tres[/img]		重置移动
+[img=30]res://images/ui_icon/r.tres[/img]		重置回合
 [img=30]res://images/ui_icon/f.tres[/img]		使用血瓶
 [img=30]res://images/ui_icon/space.tres[/img]		回合结束
 [img=30]res://images/ui_icon/h.tres[/img]		帮助/教学","[img=30]res://images/ui_icon/esc.tres[/img]		Pause/Menu
@@ -1521,7 +1521,7 @@ Debuff栏,Debuff栏,Debuff Bar,Debuff 欄,Debuff 바,Debuff欄,Barre de Debuffs,
 [img=30]res://images/ui_icon/1.tres[/img]		Extra skill 1
 [img=30]res://images/ui_icon/2.tres[/img]		Extra skill 2
 [img=30]res://images/ui_icon/3.tres[/img]		Extra skill 3
-[img=30]res://images/ui_icon/r.tres[/img]		Reset Move
+[img=30]res://images/ui_icon/r.tres[/img]		Reset Turn
 [img=30]res://images/ui_icon/f.tres[/img]		Use Potion
 [img=30]res://images/ui_icon/space.tres[/img]		End Turn
 [img=30]res://images/ui_icon/h.tres[/img]		Help/Tutorial","[img=30]res://images/ui_icon/esc.tres[/img]		ポーズ/メニュー
@@ -1531,7 +1531,7 @@ Debuff栏,Debuff栏,Debuff Bar,Debuff 欄,Debuff 바,Debuff欄,Barre de Debuffs,
 [img=30]res://images/ui_icon/1.tres[/img]		追加スキル1
 [img=30]res://images/ui_icon/2.tres[/img]		追加スキル2
 [img=30]res://images/ui_icon/3.tres[/img]		追加スキル3
-[img=30]res://images/ui_icon/r.tres[/img]		移動リセット
+[img=30]res://images/ui_icon/r.tres[/img]		ターンリセット
 [img=30]res://images/ui_icon/f.tres[/img]		ポーション使用
 [img=30]res://images/ui_icon/space.tres[/img]		ターン終了
 [img=30]res://images/ui_icon/h.tres[/img]		ヘルプ/チュートリアル","[img=30]res://images/ui_icon/esc.tres[/img]		일시정지/메뉴
@@ -1541,7 +1541,7 @@ Debuff栏,Debuff栏,Debuff Bar,Debuff 欄,Debuff 바,Debuff欄,Barre de Debuffs,
 [img=30]res://images/ui_icon/1.tres[/img]		추가 스킬 1
 [img=30]res://images/ui_icon/2.tres[/img]		추가 스킬 2
 [img=30]res://images/ui_icon/3.tres[/img]		추가 스킬 3
-[img=30]res://images/ui_icon/r.tres[/img]		이동 리셋
+[img=30]res://images/ui_icon/r.tres[/img]		턴 리셋
 [img=30]res://images/ui_icon/f.tres[/img]		물약 사용
 [img=30]res://images/ui_icon/space.tres[/img]		턴 종료
 [img=30]res://images/ui_icon/h.tres[/img]		도움말/튜토리얼","[img=30]res://images/ui_icon/esc.tres[/img]		暫停/選單
@@ -1551,7 +1551,7 @@ Debuff栏,Debuff栏,Debuff Bar,Debuff 欄,Debuff 바,Debuff欄,Barre de Debuffs,
 [img=30]res://images/ui_icon/1.tres[/img]		第一個額外技能
 [img=30]res://images/ui_icon/2.tres[/img]		第二個額外技能
 [img=30]res://images/ui_icon/3.tres[/img]		第三個額外技能
-[img=30]res://images/ui_icon/r.tres[/img]		重置移動
+[img=30]res://images/ui_icon/r.tres[/img]		重置回合
 [img=30]res://images/ui_icon/f.tres[/img]		使用血瓶
 [img=30]res://images/ui_icon/space.tres[/img]		回合結束
 [img=30]res://images/ui_icon/h.tres[/img]		幫助/教學","[img=30]res://images/ui_icon/esc.tres[/img]		Pause/Menu
@@ -1561,7 +1561,7 @@ Debuff栏,Debuff栏,Debuff Bar,Debuff 欄,Debuff 바,Debuff欄,Barre de Debuffs,
 [img=30]res://images/ui_icon/1.tres[/img]		Compétence supp. 1
 [img=30]res://images/ui_icon/2.tres[/img]		Compétence supp. 2
 [img=30]res://images/ui_icon/3.tres[/img]		Compétence supp. 3
-[img=30]res://images/ui_icon/r.tres[/img]		Réinit. déplacement
+[img=30]res://images/ui_icon/r.tres[/img]		Réinit. tour
 [img=30]res://images/ui_icon/f.tres[/img]		Utiliser une potion
 [img=30]res://images/ui_icon/space.tres[/img]		Fin du tour
 [img=30]res://images/ui_icon/h.tres[/img]		Aide/Tutoriel","[img=30]res://images/ui_icon/esc.tres[/img]		Pause/Menü
@@ -1571,7 +1571,7 @@ Debuff栏,Debuff栏,Debuff Bar,Debuff 欄,Debuff 바,Debuff欄,Barre de Debuffs,
 [img=30]res://images/ui_icon/1.tres[/img]		Zusatz-Skill 1
 [img=30]res://images/ui_icon/2.tres[/img]		Zusatz-Skill 2
 [img=30]res://images/ui_icon/3.tres[/img]		Zusatz-Skill 3
-[img=30]res://images/ui_icon/r.tres[/img]		Bewegung zurücksetzen
+[img=30]res://images/ui_icon/r.tres[/img]		Runde zurücksetzen
 [img=30]res://images/ui_icon/f.tres[/img]		Trank verwenden
 [img=30]res://images/ui_icon/space.tres[/img]		Runde beenden
 [img=30]res://images/ui_icon/h.tres[/img]		Hilfe/Tutorial","[img=30]res://images/ui_icon/esc.tres[/img]		Pausa/Menú
@@ -1581,7 +1581,7 @@ Debuff栏,Debuff栏,Debuff Bar,Debuff 欄,Debuff 바,Debuff欄,Barre de Debuffs,
 [img=30]res://images/ui_icon/1.tres[/img]		Habilidad extra 1
 [img=30]res://images/ui_icon/2.tres[/img]		Habilidad extra 2
 [img=30]res://images/ui_icon/3.tres[/img]		Habilidad extra 3
-[img=30]res://images/ui_icon/r.tres[/img]		Reiniciar movimiento
+[img=30]res://images/ui_icon/r.tres[/img]		Reiniciar turno
 [img=30]res://images/ui_icon/f.tres[/img]		Usar poción
 [img=30]res://images/ui_icon/space.tres[/img]		Terminar turno
 [img=30]res://images/ui_icon/h.tres[/img]		Ayuda/Tutorial","[img=30]res://images/ui_icon/esc.tres[/img]		Pausa/Menu
@@ -1591,7 +1591,7 @@ Debuff栏,Debuff栏,Debuff Bar,Debuff 欄,Debuff 바,Debuff欄,Barre de Debuffs,
 [img=30]res://images/ui_icon/1.tres[/img]		Habilidade extra 1
 [img=30]res://images/ui_icon/2.tres[/img]		Habilidade extra 2
 [img=30]res://images/ui_icon/3.tres[/img]		Habilidade extra 3
-[img=30]res://images/ui_icon/r.tres[/img]		Redefinir movimento
+[img=30]res://images/ui_icon/r.tres[/img]		Redefinir turno
 [img=30]res://images/ui_icon/f.tres[/img]		Usar poção
 [img=30]res://images/ui_icon/space.tres[/img]		Encerrar turno
 [img=30]res://images/ui_icon/h.tres[/img]		Ajuda/Tutorial","[img=30]res://images/ui_icon/esc.tres[/img]		Pausa/Menù
@@ -1601,7 +1601,7 @@ Debuff栏,Debuff栏,Debuff Bar,Debuff 欄,Debuff 바,Debuff欄,Barre de Debuffs,
 [img=30]res://images/ui_icon/1.tres[/img]		Abilità extra 1
 [img=30]res://images/ui_icon/2.tres[/img]		Abilità extra 2
 [img=30]res://images/ui_icon/3.tres[/img]		Abilità extra 3
-[img=30]res://images/ui_icon/r.tres[/img]		Reimposta movimento
+[img=30]res://images/ui_icon/r.tres[/img]		Reimposta turno
 [img=30]res://images/ui_icon/f.tres[/img]		Usa pozione
 [img=30]res://images/ui_icon/space.tres[/img]		Fine turno
 [img=30]res://images/ui_icon/h.tres[/img]		Aiuto/Tutorial"

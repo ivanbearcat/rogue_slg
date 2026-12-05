@@ -131,11 +131,11 @@ const HELP_TOOLTIPS := {
 		+ "[color=#42A5F5]口袋已有骰子时，需要二选一保留。[/color]\n"
 		+ "[color=#FFD700]快捷键：空格[/color]"
 	),
-	"reset_move": (
-		"[color=#FFD700][font_size=20]重置移动[/font_size][/color]\n"
+	"reset_turn": (
+		"[color=#FFD700][font_size=20]重置回合[/font_size][/color]\n"
 		+ "[hr color=#777777 height=1 width=100%]\n"
-		+ "恢复英雄与场上史莱姆到移动前的位置，并回滚移动产生的分数。\n"
-		+ "[color=#FFB74D]只有尚未攻击时才能撤回。[/color]\n"
+		+ "把战场恢复到回合开始时的全量状态：英雄与史莱姆的位置、能量与赋能、金币与金币技能、血瓶与生命、骰面与颜色、得分与毛收入等全部回滚。\n"
+		+ "[color=#FFB74D]只有尚未攻击时才能重置；本回合无变化时按下无任何改变。[/color]\n"
 		+ "[color=#FFD700]快捷键：R[/color]"
 	),
 	"use_potion": (

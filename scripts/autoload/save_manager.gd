@@ -3,8 +3,8 @@ extends Node
 ## SaveManager —— 单槽 run 存档 autoload
 ##
 ## 职责（design D1/D3/D4/D6）：
-##   1) 回合边界快照：capture() 由战局流程在"敌方回合完全结束、pre_hero_turn 时序
-##      尚未执行"的干净点调用，只刷新内存快照，不落盘
+##   1) 回合边界快照：capture() 由战局流程在"回合前 buff 执行完毕并等待其完成后、
+##      玩家可操作之前"的干净点调用，只刷新内存快照，不落盘
 ##   2) 退出即保存：flush_to_disk() 只把最近一次内存快照写盘——不拍新快照、不等演出
 ##      （覆盖三个出口：暂停菜单"返回主菜单"/"退出游戏"、窗口关闭按钮 X）
 ##   3) 编解码：JSON → gzip → AES-256-CBC（FileAccess.open_encrypted），
@@ -154,7 +154,8 @@ func _aes_decrypt_bytes(cipher: PackedByteArray) -> PackedByteArray:
 ## ============================================================
 
 ## 回合边界快照：由战局流程在确定位置调用（见 game_manager._capture_turn_boundary）。
-## 快照只进内存不落盘；中途锁定期不会被调用（调用点本身就在锁释放之后）。
+## 快照只进内存不落盘；中途锁定期不会被调用（b1 时序下调用点在回合前 buff
+## 完成等待之后，锁均已释放）。
 func capture() -> void:
 	if not _can_capture():
 		return

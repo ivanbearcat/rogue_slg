@@ -7,9 +7,9 @@ extends Node
 ## 覆盖：
 ##   1.2/1.3  setter 收口：正增量计入毛收入；花销/减分/自刷新不减
 ##   1.4      起始 15 金币经 setter 计入毛收入
-##   2.1/2.2  hero_move 配对快照 + 撤回配对回滚（多次撤回/重移循环不漂移）
-##   3.2/3.3  回合边界快照含 4 键 + apply 灌入往返等价、零二次累计
-##   3.4      旧档兼容（快照无 4 键 → flush/read/apply 正常，不判坏档）
+##   3.2/3.3  回合边界快照含 3 键 + apply 灌入往返等价、零二次累计
+##   3.4      旧档兼容：含已退役 pre_move_* 配对字段的存档读入后多键被忽略、
+##            缺键兜底（reset-turn-restore 字段退役，flush/read/apply 正常不判坏档）
 ##   4.1      胜利态 run_end 快照：总得分=毛收入非 0、总金币=毛收入
 ##   4.2/5.3  失败态 run_end 快照：总金币=毛收入含已花、总得分=全程累计；
 ##            再玩一次新开局累计器从 0 起算
@@ -72,17 +72,6 @@ func _boot_main() -> Node:
 	return SceneManager.current_scene
 
 
-## 为 hero_move 选一个相邻空格作为目标（避开英雄/史莱姆占用格）
-func _find_free_target(hero: Node) -> Vector2:
-	for off in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-		var cand: Vector2 = hero.hero_grid_index + off
-		if Current.all_hero_grid_index_array.has(cand) \
-			or Current.all_enemy_grid_index_array.has(cand):
-			continue
-		return cand
-	return Vector2(-999, -999)
-
-
 func _run_all() -> void:
 	print("=== RunTotals 探针开始 ===")
 	_clean_slot()
@@ -107,30 +96,7 @@ func _run_all() -> void:
 	_check("1.2 clamp 在前不产生负增量", \
 		Current._run_score_earned == score_earned0 + 100 and Current.total_score == 0)
 
-	## ---------- B. 撤回移动配对快照/回滚（2.1 / 2.2）----------
-	var hero: Node = gm.get_node("heros").get_children()[0]
-	Current.clicked_hero = hero
-	for cycle in 3:
-		var target: Vector2 = _find_free_target(hero)
-		Current.movable_grid_index_array = [target]
-		Current.grid_index = target
-		var pre_earned: int = Current._run_score_earned
-		var pre_score: int = Current.total_score
-		gm.hero_move(null)
-		_check("2.1 第%d次移动配对快照=移动前毛收入" % (cycle + 1),
-			Current._pre_move_score_earned == pre_earned)
-		Current.total_score += 50   ## 模拟 post_hero_move 位置 buff 加分（同一 setter 路径）
-		_check("2.1 移动后 buff 加分计入毛收入", Current._run_score_earned == pre_earned + 50)
-		Current.is_moved = true
-		Current.is_attacked = false
-		Current.turn = "hero_turn"
-		gm._on_undo_move_button_pressed()
-		_check("2.2 第%d次撤回后总分回到移动前" % (cycle + 1), Current.total_score == pre_score)
-		_check("2.2 第%d次撤回后毛收入回到移动前" % (cycle + 1),
-			Current._run_score_earned == pre_earned)
-	_check("2.2 三次撤回/重移循环数值不漂移", Current._run_score_earned == score_earned0 + 100)
-
-	## ---------- C. 快照含 4 键 + apply 灌入往返等价（3.2 / 3.3）----------
+	## ---------- C. 快照含 3 键 + apply 灌入往返等价（3.2 / 3.3）----------
 	Current._drop_slot_dice = null
 	gm._capture_turn_boundary()
 	var snap: Dictionary = SaveManager.get_last_snapshot()
@@ -138,33 +104,41 @@ func _run_all() -> void:
 	_check("3.2 快照含 total_coins 键", rs.has("total_coins"))
 	_check("3.2 快照含 run_coins_earned 键", rs.has("run_coins_earned"))
 	_check("3.2 快照含 run_score_earned 键", rs.has("run_score_earned"))
-	_check("3.2 快照含 pre_move_score_earned 键", rs.has("pre_move_score_earned"))
-	_check("3.2 快照 4 键值与 Current 一致",
+	_check("3.2 快照 3 键值与 Current 一致",
 		int(rs.total_coins) == Current._total_coins
 		and int(rs.run_coins_earned) == Current._run_coins_earned
-		and int(rs.run_score_earned) == Current._run_score_earned
-		and int(rs.pre_move_score_earned) == Current._pre_move_score_earned)
+		and int(rs.run_score_earned) == Current._run_score_earned)
+	_check("3.2 已退役 pre_move_* 配对键不再入快照",
+		not rs.has("pre_move_position") and not rs.has("pre_move_grid_index")
+		and not rs.has("pre_move_total_score") and not rs.has("pre_move_score_earned"))
 	## 灌入往返：先经 setter 扰动，再灌回快照值，断言直写零二次累计
 	Current.total_coins += 5
 	Current.total_score += 7
 	Current.apply_run_state(rs)
-	_check("3.3 灌入往返等价（余额/两累计器/配对快照）",
+	_check("3.3 灌入往返等价（余额/两累计器）",
 		Current._total_coins == int(rs.total_coins)
 		and Current._run_coins_earned == int(rs.run_coins_earned)
-		and Current._run_score_earned == int(rs.run_score_earned)
-		and Current._pre_move_score_earned == int(rs.pre_move_score_earned))
+		and Current._run_score_earned == int(rs.run_score_earned))
 	_check("3.3 灌入后重导出与快照一致（零二次累计）", Current.export_run_state() == rs)
 
-	## ---------- D. 旧档兼容：剥离 4 键模拟旧档（3.4）----------
+	## ---------- D. 旧档兼容：注入已退役 pre_move_* 字段 + 剥离累计器键（3.4）----------
+	## 双向兜底：退役字段随旧档残留时读入后被忽略（apply 侧无消费方）；
+	## 累计器/余额键缺失时按当前值起步（缺键兜底），均不判坏档、不报错
 	var old_like: Dictionary = snap.duplicate(true)
-	for key in ["total_coins", "run_coins_earned", "run_score_earned", "pre_move_score_earned"]:
+	(old_like.run_state as Dictionary)["pre_move_position"] = [1.0, 2.0]
+	(old_like.run_state as Dictionary)["pre_move_grid_index"] = [1, 2]
+	(old_like.run_state as Dictionary)["pre_move_total_score"] = 123
+	(old_like.run_state as Dictionary)["pre_move_score_earned"] = 456
+	for key in ["total_coins", "run_coins_earned", "run_score_earned"]:
 		(old_like.run_state as Dictionary).erase(key)
-	_check("3.4 剥离 4 键后 flush 成功（模拟旧档落盘）", SaveManager.flush_to_disk(old_like))
+	_check("3.4 含退役字段/缺累计器键 flush 成功（模拟旧档落盘）", SaveManager.flush_to_disk(old_like))
 	var read_back: Dictionary = SaveManager.read_save_data()
 	_check("3.4 旧档 read_save_data 正常返回（不判坏档）",
-		not read_back.is_empty() and not (read_back.run_state as Dictionary).has("total_coins"))
+		not read_back.is_empty()
+		and (read_back.run_state as Dictionary).has("pre_move_score_earned")
+		and not (read_back.run_state as Dictionary).has("total_coins"))
 	Current.apply_run_state(read_back.run_state)
-	_check("3.4 旧档灌入后累计器/余额保持当前值（默认值兜底）",
+	_check("3.4 旧档灌入后退役字段被忽略、缺键按当前值兜底",
 		Current._total_coins == int(rs.total_coins)
 		and Current._run_coins_earned == int(rs.run_coins_earned)
 		and Current._run_score_earned == int(rs.run_score_earned))

@@ -50,7 +50,6 @@ func _run_all() -> void:
 			"coin_skill_used": [false, true],
 			"killed_slime_colors": ["red", "blue"], "public_lock_array": [],
 			"turn": "hero_turn", "action_lock": false,
-			"pre_move_position": [0.0, 0.0], "pre_move_grid_index": [0, 0],
 			"marker": "STGTESTMARK",
 		},
 		"board": {"hero": {"hero_grid_index": [3, 3], "hero_movement": 3}, "slimes": [], "pending": [], "last_created": []},
