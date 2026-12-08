@@ -1,9 +1,9 @@
 # Godot 引擎自动生成文件
 .godot/
-*.import
 
-# Godot 4.x UID 文件
-*.uid
+# 注意：Godot 4.x 中 *.import 和 *.uid 必须纳入版本控制！
+# 它们记录着资源的 uid 映射，被忽略后换机器克隆会重新生成 uid，
+# 导致按 uid:// 引用的资源解析失败、贴图不显示。
 
 # Godot 临时/备份文件
 *.tmp

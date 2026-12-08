@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://624abd0ntntmn"]
 
-[ext_resource type="Texture2D" uid="uid://bbghnd0vvme2d" path="res://addons/vfx_library/assets/effect/firefly.png" id="1_firefly"]
+[ext_resource type="Texture2D" uid="uid://c6kqjh0j7t020" path="res://addons/fx/assets/effect/firefly.png" id="1_firefly"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_firefly"]
 blend_mode = 1
