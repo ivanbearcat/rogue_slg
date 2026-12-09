@@ -36,8 +36,8 @@ BuffSystem="*res://scripts/autoload/buff_system.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
 EffectManager="*res://scripts/autoload/effect_manager.gd"
 TooltipManager="*res://scripts/autoload/tooltip_manager.gd"
-GameSettings="*uid://wi31s6l3kpft"
-AudioManager="*uid://u7w1wewhcngv"
+GameSettings="*uid://0am1hkbcsygm"
+AudioManager="*uid://bbsawvlwc7xxi"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]

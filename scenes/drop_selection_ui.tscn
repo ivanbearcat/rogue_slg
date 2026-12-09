@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://c7fdniyqqo3t5"]
 
-[ext_resource type="Script" uid="uid://bp1y2cedlg1m3" path="res://scripts/ui/drop_selection_ui.gd" id="1_82mbx"]
+[ext_resource type="Script" uid="uid://dyb1j2p7030q6" path="res://scripts/ui/drop_selection_ui.gd" id="1_82mbx"]
 [ext_resource type="FontFile" uid="uid://dg6u74skflecd" path="res://fonts/fusion-pixel-12px-monospaced-zh_hans.otf" id="2_fv21b"]
-[ext_resource type="Texture2D" uid="uid://d2ur4twufxilo" path="res://images/ui_icon/eye2.png" id="3_eye2"]
+[ext_resource type="Texture2D" uid="uid://cgt0wvpehvm28" path="res://images/ui_icon/eye2.png" id="3_eye2"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_drop_title"]
 line_spacing = 0.0

@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://2m3wfvnigbqe"]
 
-[ext_resource type="Script" uid="uid://btgspr2yoc622" path="res://scripts/setting_ui.gd" id="1_n4b4j"]
-[ext_resource type="Texture2D" uid="uid://bkcg7r3k23uwa" path="res://images/ui/GUI.png" id="1_o04ws"]
-[ext_resource type="Script" uid="uid://bcrajt0j7mvx1" path="res://scripts/lib/button_label.gd" id="3_atdek"]
+[ext_resource type="Script" uid="uid://uot50ehecwcy" path="res://scripts/setting_ui.gd" id="1_n4b4j"]
+[ext_resource type="Texture2D" uid="uid://d4me6sivq0tk7" path="res://images/ui/GUI.png" id="1_o04ws"]
+[ext_resource type="Script" uid="uid://c6ckg6i0ldvm6" path="res://scripts/lib/button_label.gd" id="3_atdek"]
 [ext_resource type="FontFile" uid="uid://dg6u74skflecd" path="res://fonts/fusion-pixel-12px-monospaced-zh_hans.otf" id="3_spqfx"]
-[ext_resource type="Script" uid="uid://p35y78ofapug" path="res://scripts/click_auto_progress.gd" id="3_umhdc"]
+[ext_resource type="Script" uid="uid://bfstbdxrvwsjn" path="res://scripts/click_auto_progress.gd" id="3_umhdc"]
 [ext_resource type="FontFile" uid="uid://cje04ex1osi0c" path="res://fonts/MinimalPixel v2.ttf" id="4_ivms3"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_spqfx"]
@@ -59,7 +59,7 @@ texture = SubResource("AtlasTexture_thujh")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4sf3p"]
 atlas = ExtResource("1_o04ws")
-region = Rect2(33, 81, 14, 13)
+region = Rect2(33, 81, 14, 14)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rw2de"]
 texture = SubResource("AtlasTexture_4sf3p")
@@ -78,25 +78,16 @@ font = ExtResource("4_ivms3")
 outline_size = 8
 outline_color = Color(0, 0, 0, 1)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_umhdc"]
-load_path = "res://.godot/imported/GUI.png-b319808deeacfbf87b936f267735fd9f.ctex"
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_1by0b"]
-atlas = SubResource("CompressedTexture2D_umhdc")
+atlas = ExtResource("1_o04ws")
 region = Rect2(113, 81, 30, 14)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_atdek"]
-load_path = "res://.godot/imported/GUI.png-b319808deeacfbf87b936f267735fd9f.ctex"
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_umhdc"]
-atlas = SubResource("CompressedTexture2D_atdek")
+atlas = ExtResource("1_o04ws")
 region = Rect2(113, 97, 30, 14)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_ivms3"]
-load_path = "res://.godot/imported/GUI.png-b319808deeacfbf87b936f267735fd9f.ctex"
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_spqfx"]
-atlas = SubResource("CompressedTexture2D_ivms3")
+atlas = ExtResource("1_o04ws")
 region = Rect2(113, 113, 30, 14)
 
 [sub_resource type="LabelSettings" id="LabelSettings_cpl7l"]
@@ -449,6 +440,7 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="fullscreen_check" type="CheckBox" parent="NinePatchRect/NinePatchRect3" unique_id=658418455]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 offset_left = 43.5

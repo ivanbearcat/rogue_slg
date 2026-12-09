@@ -7,6 +7,7 @@ extends CanvasLayer
 @onready var music_volume_label: Label = %music_volume_label
 @onready var effect_volume_label: Label = %effect_volume_label
 @onready var language_option: OptionButton = %language_option
+@onready var fullscreen_check: CheckBox = %fullscreen_check
 
 
 func _ready() -> void:
@@ -16,6 +17,8 @@ func _ready() -> void:
 	main_volume_progress.set_value_no_signal(GameSettings.main_volume)
 	music_volume_progress.set_value_no_signal(GameSettings.music_volume)
 	effect_volume_progress.set_value_no_signal(GameSettings.effect_volume)
+	# 全屏框同样回填:否则存档是全屏时窗口全屏但框显示未勾,点击"没反应"造成误解
+	fullscreen_check.set_pressed_no_signal(GameSettings.fullscreen)
 	_refresh_labels()
 	_init_language_option()
 

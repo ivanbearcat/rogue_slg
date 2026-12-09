@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://cendsettleui1"]
 
-[ext_resource type="Texture2D" uid="uid://bd0mpn20yxg3u" path="res://images/ui/shelves_announcements.png" id="1_shelf"]
+[ext_resource type="Texture2D" uid="uid://bmpmwdt58oblf" path="res://images/ui/shelves_announcements.png" id="1_shelf"]
 [ext_resource type="FontFile" uid="uid://dg6u74skflecd" path="res://fonts/fusion-pixel-12px-monospaced-zh_hans.otf" id="2_fusion"]
 [ext_resource type="FontFile" uid="uid://cqpfbqec73olb" path="res://fonts/SourceHanSansCN-Bold.otf" id="3_hanb"]
-[ext_resource type="Texture2D" uid="uid://20shdw5wwxfk" path="res://images/ui/board.png" id="3_i6vy7"]
-[ext_resource type="Script" uid="uid://dla48f3qn48ng" path="res://scripts/end_settlement_ui.gd" id="4_esui"]
-[ext_resource type="Texture2D" uid="uid://5i5yb8m23rea" path="res://images/ui_icon/coin.png" id="6_coin"]
+[ext_resource type="Texture2D" uid="uid://chkbjbrqb83jw" path="res://images/ui/board.png" id="3_i6vy7"]
+[ext_resource type="Script" uid="uid://b0x4fm3c6m7vn" path="res://scripts/end_settlement_ui.gd" id="4_esui"]
+[ext_resource type="Texture2D" uid="uid://0c3ejnnpjqkm" path="res://images/ui_icon/coin.png" id="6_coin"]
 [ext_resource type="FontFile" uid="uid://cje04ex1osi0c" path="res://fonts/MinimalPixel v2.ttf" id="7_ka2fl"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_black"]

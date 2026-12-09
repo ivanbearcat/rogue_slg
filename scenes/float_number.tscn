@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://c1hbdjx1pfv88" path="res://scripts/ui/float_number.gd" id="2_j1ws4"]
 [ext_resource type="FontFile" uid="uid://cje04ex1osi0c" path="res://fonts/MinimalPixel v2.ttf" id="2_o6ttq"]
-[ext_resource type="Texture2D" uid="uid://biv1nd28xbf7c" path="res://images/buff_icon/color_brand.png" id="3_pupef"]
+[ext_resource type="Texture2D" uid="uid://dokhhx42bcwtv" path="res://images/buff_icon/color_brand.png" id="3_pupef"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_hmpp3"]
 resource_local_to_scene = true

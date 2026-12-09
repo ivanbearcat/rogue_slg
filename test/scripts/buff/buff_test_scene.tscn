@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bjfg3h8jj4w4k"]
 
-[ext_resource type="Script" uid="uid://cpvjttypokqu3" path="res://test/scripts/buff/buff_test_runner.gd" id="1_bhoup"]
-[ext_resource type="Script" uid="uid://gjghbijkl4r0" path="res://test/scripts/buff/mock_game_manager.gd" id="2_2dgmx"]
+[ext_resource type="Script" uid="uid://c7g7r4ak8mkh4" path="res://test/scripts/buff/buff_test_runner.gd" id="1_bhoup"]
+[ext_resource type="Script" uid="uid://basa0hjlfa44i" path="res://test/scripts/buff/mock_game_manager.gd" id="2_2dgmx"]
 
 [node name="BuffTestScene" type="Node2D" unique_id=1966797789]
 script = ExtResource("1_bhoup")

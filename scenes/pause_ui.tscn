@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://duscdh7u07ap4"]
 
-[ext_resource type="Texture2D" uid="uid://bkcg7r3k23uwa" path="res://images/ui/GUI.png" id="1_uwb1u"]
-[ext_resource type="Script" uid="uid://ufgw1jc48pih" path="res://scenes/pause_ui.gd" id="1_ypbrs"]
-[ext_resource type="Script" uid="uid://bcrajt0j7mvx1" path="res://scripts/lib/button_label.gd" id="3_vcehk"]
+[ext_resource type="Texture2D" uid="uid://d4me6sivq0tk7" path="res://images/ui/GUI.png" id="1_uwb1u"]
+[ext_resource type="Script" uid="uid://kkod6ovy1e50" path="res://scenes/pause_ui.gd" id="1_ypbrs"]
+[ext_resource type="Script" uid="uid://c6ckg6i0ldvm6" path="res://scripts/lib/button_label.gd" id="3_vcehk"]
 [ext_resource type="FontFile" uid="uid://dg6u74skflecd" path="res://fonts/fusion-pixel-12px-monospaced-zh_hans.otf" id="4_3egln"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1by0b"]

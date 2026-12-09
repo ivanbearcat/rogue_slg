@@ -1,14 +1,14 @@
 [gd_scene format=3 uid="uid://c7mw2xq4nthje"]
 
 [ext_resource type="Shader" uid="uid://bvwarcrhlc6ea" path="res://shaders/high_light.gdshader" id="1_78qh4"]
-[ext_resource type="Texture2D" uid="uid://bkcg7r3k23uwa" path="res://images/ui/GUI.png" id="1_vlmwk"]
+[ext_resource type="Texture2D" uid="uid://d4me6sivq0tk7" path="res://images/ui/GUI.png" id="1_vlmwk"]
 [ext_resource type="Script" uid="uid://mb8vecn28h10" path="res://scripts/ui/skill_1_ui.gd" id="3_71tpo"]
 [ext_resource type="Shader" uid="uid://dji4fqms4hwsg" path="res://shaders/electricity.gdshader" id="4_q6aow"]
 [ext_resource type="LabelSettings" uid="uid://cluhn5stgbt1d" path="res://resources/label_setting_small.tres" id="4_rqeci"]
-[ext_resource type="Texture2D" uid="uid://c3rdthe31eav6" path="res://images/character/Mage-Cyan.png" id="5_cwbpb"]
+[ext_resource type="Texture2D" uid="uid://dw4uh44mtwaqi" path="res://images/character/Mage-Cyan.png" id="5_cwbpb"]
 [ext_resource type="Script" uid="uid://b1g80k6amnbch" path="res://scripts/ui/skill_2_ui.gd" id="6_ojpdg"]
 [ext_resource type="Script" uid="uid://cf0vyp174rum0" path="res://scripts/ui/skill_3_ui.gd" id="7_3khon"]
-[ext_resource type="Texture2D" uid="uid://dwtnrc2k82jus" path="res://images/ui_icon/green_button.png" id="7_cwbpb"]
+[ext_resource type="Texture2D" uid="uid://b512hhaxphkk1" path="res://images/ui_icon/green_button.png" id="7_cwbpb"]
 [ext_resource type="Material" uid="uid://ibjahw08itr5" path="res://shaders/fire_outline.tres" id="8_qf8i0"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mokjr"]

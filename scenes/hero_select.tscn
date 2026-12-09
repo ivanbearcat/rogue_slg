@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://cff4mdjcbqvum"]
 
-[ext_resource type="Script" uid="uid://cm1ub1ca4jtlu" path="res://scripts/ui/hero_select.gd" id="1_select"]
+[ext_resource type="Script" uid="uid://dge8bv8jsv6xc" path="res://scripts/ui/hero_select.gd" id="1_select"]
 [ext_resource type="FontFile" uid="uid://dg6u74skflecd" path="res://fonts/fusion-pixel-12px-monospaced-zh_hans.otf" id="2_4g1ig"]
-[ext_resource type="Texture2D" uid="uid://ch87nkad34egr" path="res://images/ui_icon/soldier_icon.png" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://dvxpnsb2topxb" path="res://images/ui_icon/soldier_icon.png" id="2_icon"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_md1b2"]
 font = ExtResource("2_4g1ig")

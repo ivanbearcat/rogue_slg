@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://beod28pqh4qwe"]
 
-[ext_resource type="Texture2D" uid="uid://bd0mpn20yxg3u" path="res://images/ui/shelves_announcements.png" id="1_qi42r"]
+[ext_resource type="Texture2D" uid="uid://bmpmwdt58oblf" path="res://images/ui/shelves_announcements.png" id="1_qi42r"]
 [ext_resource type="FontFile" uid="uid://dg6u74skflecd" path="res://fonts/fusion-pixel-12px-monospaced-zh_hans.otf" id="2_tyu5o"]
 [ext_resource type="FontFile" uid="uid://cqpfbqec73olb" path="res://fonts/SourceHanSansCN-Bold.otf" id="3_lmnif"]
-[ext_resource type="Script" uid="uid://cfbht3nu07qt3" path="res://scripts/clear_stage_ui.gd" id="4_csui"]
+[ext_resource type="Script" uid="uid://cx6jk0kuvvku0" path="res://scripts/clear_stage_ui.gd" id="4_csui"]
 [ext_resource type="LabelSettings" uid="uid://dhj30d6t7jryv" path="res://resources/pixel_num.tres" id="5_lmnif"]
-[ext_resource type="Script" uid="uid://bcrajt0j7mvx1" path="res://scripts/lib/button_label.gd" id="6_1s7d4"]
+[ext_resource type="Script" uid="uid://c6ckg6i0ldvm6" path="res://scripts/lib/button_label.gd" id="6_1s7d4"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0ld40"]
 bg_color = Color(0, 0, 0, 0.980392)

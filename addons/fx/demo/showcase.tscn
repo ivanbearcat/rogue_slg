@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://b3el3ue0765aa"]
 
-[ext_resource type="Script" uid="uid://c2ki3iuyl26m3" path="res://addons/fx/demo/showcase.gd" id="1_show"]
+[ext_resource type="Script" uid="uid://bysnf0cl45tnv" path="res://addons/fx/demo/showcase.gd" id="1_show"]
 [ext_resource type="Texture2D" uid="uid://hvcsy7txlb5l" path="res://icon.svg" id="2_icon"]
-[ext_resource type="Shader" uid="uid://bmhce2s5q260k" path="res://addons/fx/shaders/outline_glow.gdshader" id="2_n0se2"]
+[ext_resource type="Shader" uid="uid://e53hjv7klqke" path="res://addons/fx/shaders/outline_glow.gdshader" id="2_n0se2"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_64nqd"]
 shader = ExtResource("2_n0se2")

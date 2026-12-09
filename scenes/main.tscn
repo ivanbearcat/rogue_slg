@@ -6,53 +6,53 @@
 [ext_resource type="Script" uid="uid://becu711kgnik1" path="res://scripts/autoload/buff_system.gd" id="4_2wyq8"]
 [ext_resource type="Script" uid="uid://bw7e86ldckpca" path="res://scripts/coin_skill_system.gd" id="4_y6deb"]
 [ext_resource type="Texture2D" uid="uid://ced52aughmndv" path="res://images/ui_icon/direction_icon.png" id="5_og1vs"]
-[ext_resource type="Texture2D" uid="uid://b0un7brtx72se" path="res://images/ui_icon/PixelDice_White.png" id="6_1gmj2"]
-[ext_resource type="Texture2D" uid="uid://bkcg7r3k23uwa" path="res://images/ui/GUI.png" id="6_bkbmf"]
+[ext_resource type="Texture2D" uid="uid://ckqlhxw41sob4" path="res://images/ui_icon/PixelDice_White.png" id="6_1gmj2"]
+[ext_resource type="Texture2D" uid="uid://d4me6sivq0tk7" path="res://images/ui/GUI.png" id="6_bkbmf"]
 [ext_resource type="Texture2D" uid="uid://c17wcqa1otoo2" path="res://images/dice_one.tres" id="6_vreof"]
-[ext_resource type="Texture2D" uid="uid://fio6pvim2jis" path="res://images/ui_icon/dice_type.png" id="8_akto2"]
+[ext_resource type="Texture2D" uid="uid://bf0f6ssk1nd84" path="res://images/ui_icon/dice_type.png" id="8_akto2"]
 [ext_resource type="Texture2D" uid="uid://d2hsly64m27qi" path="res://images/yellow_background.png" id="9_njo2n"]
 [ext_resource type="Texture2D" uid="uid://0nyks62j7ihp" path="res://images/red_background.png" id="10_eplrr"]
 [ext_resource type="Texture2D" uid="uid://dsopuek2hk0wj" path="res://images/puls_times.png" id="11_w4riq"]
 [ext_resource type="LabelSettings" uid="uid://dhj30d6t7jryv" path="res://resources/pixel_num.tres" id="12_yq6so"]
 [ext_resource type="StyleBox" uid="uid://nf1thu8lxm1v" path="res://resources/hover_button.tres" id="15_0ld40"]
-[ext_resource type="Texture2D" uid="uid://bd0mpn20yxg3u" path="res://images/ui/shelves_announcements.png" id="15_jkv2x"]
+[ext_resource type="Texture2D" uid="uid://bmpmwdt58oblf" path="res://images/ui/shelves_announcements.png" id="15_jkv2x"]
 [ext_resource type="Theme" uid="uid://c7fy6qc45ak5d" path="res://resources/tooltip.tres" id="17_qkpxi"]
 [ext_resource type="Texture2D" uid="uid://g5x32nluxcdp" path="res://images/enemy_icon/normal.png" id="18_5q0nq"]
 [ext_resource type="PackedScene" uid="uid://gjm8eu8gnais" path="res://scenes/scale_wrapper_bg.tscn" id="19_kmb1v"]
 [ext_resource type="Material" uid="uid://ibjahw08itr5" path="res://shaders/fire_outline.tres" id="19_vxglm"]
-[ext_resource type="Texture2D" uid="uid://3g8enfkuqc41" path="res://images/ui/sea_process_bar.png" id="20_gqmmt"]
+[ext_resource type="Texture2D" uid="uid://cjsfoage02w3d" path="res://images/ui/sea_process_bar.png" id="20_gqmmt"]
 [ext_resource type="FontFile" uid="uid://cje04ex1osi0c" path="res://fonts/MinimalPixel v2.ttf" id="21_2f3dj"]
-[ext_resource type="Script" uid="uid://cvems1v2e2cv3" path="res://scripts/hp_bar.gd" id="26_j8jky"]
-[ext_resource type="Texture2D" uid="uid://bldic5dub2mqf" path="res://images/ui_icon/blood_bottle2.png" id="28_5he1u"]
+[ext_resource type="Script" uid="uid://kfmius21lujd" path="res://scripts/hp_bar.gd" id="26_j8jky"]
+[ext_resource type="Texture2D" uid="uid://cgnytrbe28a2s" path="res://images/ui_icon/blood_bottle2.png" id="28_5he1u"]
 [ext_resource type="Texture2D" uid="uid://drccwvlcmiao7" path="res://images/ui_icon/redo.png" id="29_c6pm6"]
-[ext_resource type="Texture2D" uid="uid://5q7nw3pj5x07" path="res://images/ui_icon/sand_clock.png" id="30_5he1u"]
+[ext_resource type="Texture2D" uid="uid://dcr6fxiq2ybfj" path="res://images/ui_icon/sand_clock.png" id="30_5he1u"]
 [ext_resource type="FontFile" uid="uid://dg6u74skflecd" path="res://fonts/fusion-pixel-12px-monospaced-zh_hans.otf" id="30_fv21b"]
-[ext_resource type="Texture2D" uid="uid://pvn01k0qlvpj" path="res://images/ui_icon/sword.png" id="30_ty1g6"]
+[ext_resource type="Texture2D" uid="uid://bnaoinq23xxhw" path="res://images/ui_icon/sword.png" id="30_ty1g6"]
 [ext_resource type="PackedScene" uid="uid://beod28pqh4qwe" path="res://scenes/clear_stage_ui.tscn" id="31_pibwh"]
 [ext_resource type="Texture2D" uid="uid://bcsydfshe2xn1" path="res://images/ui_icon/little_slime.png" id="31_ty1g6"]
-[ext_resource type="Texture2D" uid="uid://cgbtibl8phpqh" path="res://images/buff_icon/free_refresh.png" id="32_2cjbq"]
-[ext_resource type="Texture2D" uid="uid://20shdw5wwxfk" path="res://images/ui/board.png" id="32_5he1u"]
-[ext_resource type="Texture2D" uid="uid://rfxwwjikwsrj" path="res://images/ui/process_bar.png" id="32_5poiv"]
+[ext_resource type="Texture2D" uid="uid://cl30qtu3g4ia" path="res://images/buff_icon/free_refresh.png" id="32_2cjbq"]
+[ext_resource type="Texture2D" uid="uid://chkbjbrqb83jw" path="res://images/ui/board.png" id="32_5he1u"]
+[ext_resource type="Texture2D" uid="uid://7pilp4q85jsr" path="res://images/ui/process_bar.png" id="32_5poiv"]
 [ext_resource type="PackedScene" uid="uid://c7fdniyqqo3t5" path="res://scenes/drop_selection_ui.tscn" id="33_5q0nq"]
-[ext_resource type="Script" uid="uid://jp152sj0hi8k" path="res://scripts/slime_count_badge.gd" id="33_badge"]
-[ext_resource type="Script" uid="uid://c75g4vrr8ub2v" path="res://scripts/ui/buff_debug_panel.gd" id="34_dgi5k"]
-[ext_resource type="Texture2D" uid="uid://cda7fkfl5c5ii" path="res://images/buff_icon/old/attack_over_five.png" id="35_txyw0"]
+[ext_resource type="Script" uid="uid://dvw86jno7vb73" path="res://scripts/slime_count_badge.gd" id="33_badge"]
+[ext_resource type="Script" uid="uid://p16dde3c2aw6" path="res://scripts/ui/buff_debug_panel.gd" id="34_dgi5k"]
+[ext_resource type="Texture2D" uid="uid://d3m0vred3uxpt" path="res://images/buff_icon/old/attack_over_five.png" id="35_txyw0"]
 [ext_resource type="LabelSettings" uid="uid://ccp1dqm8hqkda" path="res://fonts/pixel_cn_label_settings.tres" id="36_chjal"]
 [ext_resource type="PackedScene" uid="uid://duscdh7u07ap4" path="res://scenes/pause_ui.tscn" id="37_txyw0"]
-[ext_resource type="Texture2D" uid="uid://8sw7voh1h8j6" path="res://images/card/normal.png" id="38_2cjbq"]
-[ext_resource type="Texture2D" uid="uid://bdv875sbrrsun" path="res://images/buff_icon/old/coin_attack_score_increase.png" id="38_bjg73"]
+[ext_resource type="Texture2D" uid="uid://ca5iineisdp05" path="res://images/card/normal.png" id="38_2cjbq"]
+[ext_resource type="Texture2D" uid="uid://bmyvvicdfaa7i" path="res://images/buff_icon/old/coin_attack_score_increase.png" id="38_bjg73"]
 [ext_resource type="PackedScene" uid="uid://2m3wfvnigbqe" path="res://scenes/setting_ui.tscn" id="38_vc5cj"]
 [ext_resource type="Texture2D" uid="uid://duwomfcwwhpqt" path="res://images/ui_icon/six.tres" id="39_chjal"]
-[ext_resource type="Texture2D" uid="uid://diuliocyqfr02" path="res://images/card/orange.png" id="40_cjqg0"]
+[ext_resource type="Texture2D" uid="uid://dtikn6rmv47lj" path="res://images/card/orange.png" id="40_cjqg0"]
 [ext_resource type="PackedScene" uid="uid://cendsettleui1" path="res://scenes/end_settlement_ui.tscn" id="40_ensui"]
-[ext_resource type="Script" uid="uid://bcrajt0j7mvx1" path="res://scripts/lib/button_label.gd" id="41_bu4jf"]
-[ext_resource type="Texture2D" uid="uid://1mkuadq2183d" path="res://images/card/blue.png" id="41_vchkt"]
+[ext_resource type="Script" uid="uid://c6ckg6i0ldvm6" path="res://scripts/lib/button_label.gd" id="41_bu4jf"]
+[ext_resource type="Texture2D" uid="uid://bl00k80tr64ef" path="res://images/card/blue.png" id="41_vchkt"]
 [ext_resource type="Texture2D" uid="uid://bypnhna66i46c" path="res://images/ui_icon/duizi.tres" id="42_txyw0"]
-[ext_resource type="Texture2D" uid="uid://d2ur4twufxilo" path="res://images/ui_icon/eye2.png" id="43_vchkt"]
-[ext_resource type="Texture2D" uid="uid://57oyou3ef2xv" path="res://images/buff_icon/old/attack_coin_slime_score_increase.png" id="52_bu4jf"]
-[ext_resource type="Script" uid="uid://cyf1geockai2i" path="res://scripts/defense_bar.gd" id="52_defbar"]
-[ext_resource type="Script" uid="uid://br3u3wuroxykx" path="res://scripts/ui/alert_bubble.gd" id="53_alrtp"]
-[ext_resource type="Script" uid="uid://ckkpaait263n7" path="res://scripts/ui/help_ui.gd" id="54_helpui"]
+[ext_resource type="Texture2D" uid="uid://cgt0wvpehvm28" path="res://images/ui_icon/eye2.png" id="43_vchkt"]
+[ext_resource type="Texture2D" uid="uid://638nrjxvj85q" path="res://images/buff_icon/old/attack_coin_slime_score_increase.png" id="52_bu4jf"]
+[ext_resource type="Script" uid="uid://dq0swhp1vagl5" path="res://scripts/defense_bar.gd" id="52_defbar"]
+[ext_resource type="Script" uid="uid://dvcy7utp1eu0a" path="res://scripts/ui/alert_bubble.gd" id="53_alrtp"]
+[ext_resource type="Script" uid="uid://ti6tca4qvd5g" path="res://scripts/ui/help_ui.gd" id="54_helpui"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_og1vs"]
 bg_color = Color(0, 0, 0, 0.9411765)
@@ -663,16 +663,13 @@ region = Rect2(137, 12, 102, 64)
 atlas = ExtResource("32_5he1u")
 region = Rect2(19, 81, 110, 71)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_qkpxi"]
-load_path = "res://.godot/imported/sea_process_bar.png-7e45f3cae0704af80db2f6a76ae32239.ctex"
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_tm6hj"]
-atlas = SubResource("CompressedTexture2D_qkpxi")
+atlas = ExtResource("20_gqmmt")
 region = Rect2(160, 50, 80, 19)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_augu2"]
-atlas = SubResource("CompressedTexture2D_qkpxi")
-region = Rect2(160, 71, 80, 19)
+[sub_resource type="AtlasTexture" id="AtlasTexture_i3iaw"]
+atlas = ExtResource("20_gqmmt")
+region = Rect2(159.89827, 71.02084, 80.10173, 18.979156)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4vhi0"]
 atlas = ExtResource("32_5he1u")
@@ -786,22 +783,16 @@ region = Rect2(72, 212, 16, 18)
 atlas = ExtResource("15_jkv2x")
 region = Rect2(39, 212, 17, 18)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_o7ddy"]
-load_path = "res://.godot/imported/shelves_announcements.png-0e98b761984cefdc57adb62a3099d1ff.ctex"
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_t5ykj"]
-atlas = SubResource("CompressedTexture2D_o7ddy")
+atlas = ExtResource("15_jkv2x")
 region = Rect2(114, 161, 11, 30)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_y57op"]
-atlas = SubResource("CompressedTexture2D_o7ddy")
+atlas = ExtResource("15_jkv2x")
 region = Rect2(114, 161, 11, 30)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_0loja"]
-load_path = "res://.godot/imported/shelves_announcements.png-0e98b761984cefdc57adb62a3099d1ff.ctex"
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_mlv25"]
-atlas = SubResource("CompressedTexture2D_0loja")
+atlas = ExtResource("15_jkv2x")
 region = Rect2(130, 193, 11, 30)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a82wo"]
@@ -816,11 +807,8 @@ region = Rect2(114, 193, 11, 30)
 atlas = ExtResource("15_jkv2x")
 region = Rect2(114, 193, 11, 30)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_bu4jf"]
-load_path = "res://.godot/imported/shelves_announcements.png-0e98b761984cefdc57adb62a3099d1ff.ctex"
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_1epgm"]
-atlas = SubResource("CompressedTexture2D_bu4jf")
+atlas = ExtResource("15_jkv2x")
 region = Rect2(112, 128, 32, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_152kg"]
@@ -1301,17 +1289,17 @@ label_settings = ExtResource("12_yq6so")
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="four_score_frame" type="PanelContainer" parent="score_panal/NinePatchRect/MarginContainer/VBoxContainer/HBoxContainer/NinePatchRect2/MarginContainer/VBoxContainer" unique_id=796277319]
+[node name="four_score_frame" type="PanelContainer" parent="score_panal/NinePatchRect/MarginContainer/VBoxContainer/HBoxContainer/NinePatchRect2/MarginContainer/VBoxContainer" unique_id=139848233]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_tuil3")
 
-[node name="HBoxContainer4" type="HBoxContainer" parent="score_panal/NinePatchRect/MarginContainer/VBoxContainer/HBoxContainer/NinePatchRect2/MarginContainer/VBoxContainer/four_score_frame" unique_id=722499642]
+[node name="HBoxContainer4" type="HBoxContainer" parent="score_panal/NinePatchRect/MarginContainer/VBoxContainer/HBoxContainer/NinePatchRect2/MarginContainer/VBoxContainer/four_score_frame" unique_id=1500826992]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="TextureRect2" type="TextureRect" parent="score_panal/NinePatchRect/MarginContainer/VBoxContainer/HBoxContainer/NinePatchRect2/MarginContainer/VBoxContainer/four_score_frame/HBoxContainer4" unique_id=55883627]
+[node name="TextureRect2" type="TextureRect" parent="score_panal/NinePatchRect/MarginContainer/VBoxContainer/HBoxContainer/NinePatchRect2/MarginContainer/VBoxContainer/four_score_frame/HBoxContainer4" unique_id=759361878]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -1319,7 +1307,7 @@ size_flags_stretch_ratio = 3.0
 texture = SubResource("AtlasTexture_kpq8t")
 stretch_mode = 3
 
-[node name="four_score" type="Label" parent="score_panal/NinePatchRect/MarginContainer/VBoxContainer/HBoxContainer/NinePatchRect2/MarginContainer/VBoxContainer/four_score_frame/HBoxContainer4" unique_id=1806004823]
+[node name="four_score" type="Label" parent="score_panal/NinePatchRect/MarginContainer/VBoxContainer/HBoxContainer/NinePatchRect2/MarginContainer/VBoxContainer/four_score_frame/HBoxContainer4" unique_id=1111359926]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
@@ -1808,9 +1796,9 @@ stretch_mode = 5
 [node name="hero_skill" type="Control" parent="." unique_id=908408492]
 layout_mode = 3
 anchors_preset = 0
-offset_left = -82.0
+offset_left = -83.0
 offset_top = 98.0
-offset_right = 8.0
+offset_right = 7.0
 offset_bottom = 132.0
 
 [node name="scale_wrapper" parent="hero_skill" unique_id=1575915715 instance=ExtResource("19_kmb1v")]
@@ -2986,7 +2974,7 @@ offset_right = 32.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = SubResource("AtlasTexture_augu2")
+texture = SubResource("AtlasTexture_i3iaw")
 
 [node name="MarginContainer" type="MarginContainer" parent="debuff_effect_ui/TextureRect" unique_id=559800180]
 layout_mode = 1
