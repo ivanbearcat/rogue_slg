@@ -101,13 +101,21 @@ func _run_audio_test() -> void:
 	AudioManager.stop_loop_sfx()
 	print("[AUDIO-TEST] OK 4: 池满不抢循环")
 	## 第 5 步：BGM 停止保留恢复能力（stop 清 stream,同路径再启动不被早退误判）
-	var bgm_path := "res://audio/bgm/hauntedcastle.mp3"
+	## 路径修复：原引用 hauntedcastle.mp3 从未入库（PC 迁移后遗失的本地文件），
+	## load 必空导致本步恒失败；改用已入库 BGM 资产，断言语义不变
+	var bgm_path := "res://audio/bgm/商店.ogg"
 	AudioManager.play_bgm(bgm_path)
 	var bgm_player: AudioStreamPlayer = AudioManager._bgm_player
 	if bgm_player.stream == null or not bgm_player.playing:
 		print("[AUDIO-TEST] FAIL 5a: BGM 启动异常")
 		get_tree().quit(1)
 		return
+	## 运行时置循环（add-scene-bgm task 2.3）：播前对加载出的流置 loop=true，不依赖导入参数
+	if not bgm_player.stream.loop:
+		print("[AUDIO-TEST] FAIL 5d: BGM 播前未运行时置循环 loop=true")
+		get_tree().quit(1)
+		return
+	print("[AUDIO-TEST] OK 5d: BGM 运行时置循环")
 	AudioManager.stop_bgm()
 	if bgm_player.stream != null or bgm_player.playing:
 		print("[AUDIO-TEST] FAIL 5b: stop_bgm 未清空 stream/未停止")
@@ -120,5 +128,65 @@ func _run_audio_test() -> void:
 		return
 	AudioManager.stop_bgm()
 	print("[AUDIO-TEST] OK 5: 停 BGM 后新战局恢复")
+	## 第 6 步：环境音通道（add-scene-bgm task 2.1/2.2/2.3）：Music 总线 / 淡入至 -8dB /
+	## 同路径幂等不重播 / 停止清 stream 保留恢复 / 播前运行时置循环
+	## 无头环境听不到声音，用音量曲线鉴别淡入淡出（Tween 随引擎时间推进）
+	var ambient_path := "res://audio/bgm/首页.ogg"
+	AudioManager.play_ambient(ambient_path)
+	var ambient: AudioStreamPlayer = AudioManager._ambient_player
+	if ambient.bus != &"Music" or ambient.stream == null or not ambient.playing:
+		print("[AUDIO-TEST] FAIL 6a: 环境音启动异常 bus=", ambient.bus)
+		get_tree().quit(1)
+		return
+	if not ambient.stream.loop:
+		print("[AUDIO-TEST] FAIL 6a: 环境音播前未运行时置循环 loop=true")
+		get_tree().quit(1)
+		return
+	if not is_equal_approx(AudioManager.AMBIENT_VOLUME_DB, -8.0):
+		print("[AUDIO-TEST] FAIL 6a: 环境音目标音量常量异常 =",
+			AudioManager.AMBIENT_VOLUME_DB)
+		get_tree().quit(1)
+		return
+	print("[AUDIO-TEST] OK 6a: 环境音启动（Music 总线/运行时循环/目标 -8dB）")
+	## 淡入进行中：音量自底部爬升（高于底部、未达目标）
+	await get_tree().create_timer(0.3).timeout
+	var v1: float = ambient.volume_db
+	if v1 <= AudioManager.AMBIENT_FADE_FLOOR_DB or v1 >= AudioManager.AMBIENT_VOLUME_DB:
+		print("[AUDIO-TEST] FAIL 6b: 淡入未渐进 v=", v1)
+		get_tree().quit(1)
+		return
+	## 同路径重复启动幂等：早退不重播 → 音量继续爬升而非回底重启
+	AudioManager.play_ambient(ambient_path)
+	await get_tree().create_timer(0.3).timeout
+	if ambient.volume_db <= v1:
+		print("[AUDIO-TEST] FAIL 6c: 同路径重复 play_ambient 被重播（v=", v1,
+			"→", ambient.volume_db, "）")
+		get_tree().quit(1)
+		return
+	print("[AUDIO-TEST] OK 6b: 淡入渐进 + 同路径幂等不重播")
+	## 淡入完成：稳态音量 = 目标音量
+	await get_tree().create_timer(1.5).timeout
+	if not is_equal_approx(ambient.volume_db, AudioManager.AMBIENT_VOLUME_DB):
+		print("[AUDIO-TEST] FAIL 6d: 淡入未达目标音量 v=", ambient.volume_db)
+		get_tree().quit(1)
+		return
+	print("[AUDIO-TEST] OK 6c: 淡入至目标音量 -8dB")
+	## 停止：淡出至底后静默并清 stream（保留恢复能力，与 stop_bgm 同构）
+	AudioManager.stop_ambient()
+	await get_tree().create_timer(AudioManager.AMBIENT_FADE_OUT_SEC + 0.3).timeout
+	if ambient.playing or ambient.stream != null:
+		print("[AUDIO-TEST] FAIL 6e: stop_ambient 淡出后未静默/未清 stream")
+		get_tree().quit(1)
+		return
+	## 停止后同路径再启动（恢复语义，不被幂等早退误判）
+	AudioManager.play_ambient(ambient_path)
+	if ambient.stream == null or not ambient.playing:
+		print("[AUDIO-TEST] FAIL 6f: 停止后同路径再启动被早退误判（恢复能力缺失）")
+		get_tree().quit(1)
+		return
+	AudioManager.stop_ambient()
+	## 等淡出收尾，避免残留动画影响后续（保持测试无副作用收口）
+	await get_tree().create_timer(AudioManager.AMBIENT_FADE_OUT_SEC + 0.3).timeout
+	print("[AUDIO-TEST] OK 6: 环境音启停/幂等/淡入淡出/停止恢复")
 	print("[AUDIO-TEST] === 音频通道测试全部通过 ===")
 	get_tree().quit(0)

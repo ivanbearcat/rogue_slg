@@ -1,7 +1,7 @@
 [gd_scene format=4 uid="uid://18r2fm65t68x"]
 
 [ext_resource type="Script" uid="uid://diyhy2lncf2ab" path="res://scripts/game_manager.gd" id="1_jbfvy"]
-[ext_resource type="TileSet" uid="uid://4atjfmhoskxb" path="res://resources/map_tile.res" id="2_vc5cj"]
+[ext_resource type="TileSet" uid="uid://d1rg1xmq182ss" path="res://resources/map_tile.res" id="2_vc5cj"]
 [ext_resource type="Script" uid="uid://ce3nrlk8drkh7" path="res://scripts/skill_system.gd" id="3_rragv"]
 [ext_resource type="Script" uid="uid://becu711kgnik1" path="res://scripts/autoload/buff_system.gd" id="4_2wyq8"]
 [ext_resource type="Script" uid="uid://bw7e86ldckpca" path="res://scripts/coin_skill_system.gd" id="4_y6deb"]
@@ -3843,7 +3843,6 @@ visible = false
 [node name="shop_ui" type="CanvasLayer" parent="." unique_id=1499345335]
 unique_name_in_owner = true
 process_mode = 2
-visible = false
 
 [node name="Panel" type="Panel" parent="shop_ui" unique_id=2127136799]
 anchors_preset = 15
@@ -4355,9 +4354,9 @@ stretch_mode = 5
 [node name="buff_refresh_rlabel" type="RichTextLabel" parent="shop_ui/Panel/shop_texture_ui/buff_refresh_button" unique_id=248725557]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 4.0
+offset_left = 5.0
 offset_top = 4.0
-offset_right = 94.0
+offset_right = 101.0
 offset_bottom = 34.0
 mouse_filter = 1
 theme_override_colors/default_color = Color(0, 0, 0, 1)

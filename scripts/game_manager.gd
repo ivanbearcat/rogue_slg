@@ -96,6 +96,12 @@ const POTION_GAIN_DEDUP_WINDOW := 0.3
 const POTION_USE_VOLUME_DB := 0.0
 ## 过关纸面逐字音按次音量（sfx-feedback-hookup：试听后回写定稿值）
 const TYPEWRITER_KEY_VOLUME_DB := 0.0
+## —— 场景 BGM 调度（add-scene-bgm）——
+## 曲目路径常量（调用侧常量先例）：逐字面量标注 NO_TRANSLATE
+const STAGE_BGM_NORMAL_PATH := "res://audio/bgm/常规.ogg" # NO_TRANSLATE 资源路径
+const STAGE_BGM_BOSS_PATH := "res://audio/bgm/精英或小BOSS.ogg" # NO_TRANSLATE 资源路径
+const STAGE_BGM_FINAL_PATH := "res://audio/bgm/最终BOSS.ogg" # NO_TRANSLATE 资源路径
+const SHOP_BGM_PATH := "res://audio/bgm/商店.ogg" # NO_TRANSLATE 资源路径
 ## 过关界面
 @onready var clear_stage_ui: ClearStageUI = $clear_stage_ui
 @onready var clear_stage_label: Label = clear_stage_ui.clear_stage_label
@@ -329,11 +335,65 @@ func _refresh_coin_skill_slot_labels() -> void:
 		if i < Current.coin_skill_array_dict.size() and Current.coin_skill_array_dict[i] is Dictionary:
 			labels[i].text = tr(Current.coin_skill_array_dict[i]["coin_skill_name"])
 
+## 按关卡类型选曲（add-scene-bgm，static 纯函数，便于脱离战局实例单测）。
+## 判定序：最终关（stage_num >= max_stage，配置中最大关卡号）→ BOSS/精英 → 缺省普通。
+## max_stage 由 stage_info_json_data 现查，不引魔法数 12（数据驱动关卡配置口径）。
+static func pick_stage_bgm_path(stage_num: int, stage_type: String, max_stage: int) -> String:
+	if stage_num >= max_stage:
+		return STAGE_BGM_FINAL_PATH
+	if stage_type == "BOSS" or stage_type == "精英":
+		return STAGE_BGM_BOSS_PATH
+	return STAGE_BGM_NORMAL_PATH
+
+## 战局选曲实例包装：按 Current.count_stage 查 stage_info_json_data 行与最大关卡号，
+## 经 AudioManager.play_bgm 播放对应曲目。三条 stage_start 发射点（新开局/读档恢复/
+## 商店后进下一关）紧邻调用；count_stage 就绪时机各不相同，本函数一律现查真值。
+func _apply_stage_bgm() -> void:
+	var stage_num := Current.count_stage
+	var stage_type := "普通"
+	var max_stage := stage_num
+	for row in stage_info_json_data:
+		var row_num := int(row["stage_num"])
+		if row_num > max_stage:
+			max_stage = row_num
+		if row_num == stage_num:
+			stage_type = str(row.get("stage_type", "普通"))
+	AudioManager.play_bgm(pick_stage_bgm_path(stage_num, stage_type, max_stage))
+
+## 在场动态切曲（add-scene-bgm 用户补充需求）：非最终关按战场实况在
+## 精英或小BOSS曲 ↔ 常规曲间切换——精英/非最终 BOSS 在场播精英曲，
+## 全部离场（死亡收口）回常规曲；最终关全程最终BOSS曲，不参与动态切换。
+## 在场口径 = enemys 实树内 is_elite/is_boss 且未进入待删队列的实体
+## （死亡动画收口在 queue_free 前发出回调，排除待删即可即时复核）。
+## 复用 play_bgm 同流幂等早退：状态未变化的重复调用无副作用。
+func _refresh_battle_bgm() -> void:
+	var stage_num := Current.count_stage
+	var max_stage := stage_num
+	for row in stage_info_json_data:
+		var row_num := int(row["stage_num"])
+		if row_num > max_stage:
+			max_stage = row_num
+	if stage_num >= max_stage:
+		return
+	for slime in enemys.get_children():
+		var s := slime as Slime
+		if s != null and not s.is_queued_for_deletion() and (s.is_elite or s.is_boss):
+			AudioManager.play_bgm(STAGE_BGM_BOSS_PATH)
+			return
+	AudioManager.play_bgm(STAGE_BGM_NORMAL_PATH)
+
+## 精英/BOSS 死亡动画收口回调（slime_small 在 queue_free 之后调用，实体已入待删队列）：
+## 即时复核在场情况——最后一只精英/BOSS 离场即切回常规曲
+func on_elite_or_boss_leaving() -> void:
+	_refresh_battle_bgm()
+
 func _ready() -> void:
 	## 自注册：场景切换后 Current.game_manager 引用随新战局自动刷新
 	Current.game_manager = self
-	## 加载bgm
-	AudioManager.play_bgm("res://audio/bgm/吃豆人.mp3") # NO_TRANSLATE 资源路径
+	## 进战局停风声环境层（add-scene-bgm）：吃豆人占位 BGM 已摘除，选曲改由
+	## 三处 stage_start 发射点紧邻的 _apply_stage_bgm 承担；本处覆盖主菜单
+	## "继续"直达战局路径（splash 69 行跳过选人画面）的风声淡出
+	AudioManager.stop_ambient()
 	## 过关按钮信号：子场景化后原场景内 [connection] 丢失，改为代码连接
 	stage_clear_button.pressed.connect(_on_stage_clear_button_pressed)
 	## 升级选卡：点击卡牌直接选择，悬浮/移出弹性缩放
@@ -409,6 +469,8 @@ func _ready() -> void:
 	_set_turn_button_disabled(true)
 	## 遥测:第 1 关起点（战场结构已就绪、开场演出开始前，与中途换关路径口径一致；
 	## 转场层订阅已在 change_scene 前建立，同步段内发出不会丢失）
+	## 战局选曲（add-scene-bgm）：新开局按第 1 关类型选曲，紧邻 stage_start 发射点
+	_apply_stage_bgm()
 	EventBus.event_emit("stage_start")
 	## 横幅延迟对齐拉帘窗口（design D3 调优项落地）：0.3s 停顿内帘子不动，若横幅立即弹出，
 	## 0.2s 的弹出动画会在帘下播完而不可见；延迟 REVEAL_DELAY 使弹出落在拉帘过程中
@@ -581,6 +643,13 @@ func _restore_run_from_save(data: Dictionary, from_reset := false) -> void:
 	SaveManager.finish_restore()
 	print("[SaveManager] 战局恢复完成：关卡 %d · 回合 %d" % [Current._count_stage, Current._count_round])
 	## 转场层就绪信号（恢复路径不播开场演出链，装配完成即就绪）
+	## 战局选曲（add-scene-bgm）：读档恢复收口后按存档关卡类型选曲
+	## （_count_stage 已于 SaveManager.apply 灌入，此处为真值；from_reset 分支
+	## 已提前 return 不重选曲——战局进行中 BGM 未被打断，本就正确）
+	_apply_stage_bgm()
+	## 在场动态切曲（add-scene-bgm）：读档收口按恢复后的真实在场情况复核
+	## （精英/BOSS 在场 → 精英曲；已清空 → 常规曲；最终关守卫不动）
+	_refresh_battle_bgm()
 	EventBus.event_emit("stage_start")
 
 ## 按数据行重建史莱姆实例（task 5.2）
@@ -878,6 +947,8 @@ func _spawn_elite_slime():
 	## 设置红色轮廓
 	slime_instantiate.animated_sprite_2d.material.set_shader_parameter("outline_color", Color(18.892, 0, 0))
 	slime_instantiate.animated_sprite_2d.material.set_shader_parameter("is_high_light", true)
+	## 在场动态切曲（add-scene-bgm）：精英入场即复核战局 BGM（普通关亦适用）
+	_refresh_battle_bgm()
 	## 施加1个随机普通debuff（跨关卡不重复）
 	var debuff_row = _pick_random_debuff()
 	if not debuff_row.is_empty():
@@ -912,6 +983,9 @@ func _spawn_boss_slime(stage_config: Dictionary = {}):
 	## 设置深紫色轮廓
 	slime_instantiate.animated_sprite_2d.material.set_shader_parameter("outline_color", Color(18.892, 0, 18.892))
 	slime_instantiate.animated_sprite_2d.material.set_shader_parameter("is_high_light", true)
+	## 在场动态切曲（add-scene-bgm）：BOSS 入场即复核战局 BGM
+	## （最终关守卫在 _refresh_battle_bgm 内，维持最终BOSS曲不动）
+	_refresh_battle_bgm()
 	## 施加BOSS效果：先固定后随机，从stage_config读取配置
 	var fixed_curses: Array = stage_config.get("boss_fixed_curses", [])
 	var curse_count: int = stage_config.get("boss_curse_count", 1)
@@ -2408,6 +2482,10 @@ func _on_stage_clear_button_pressed() -> void:
 	## 商店
 	get_tree().paused = true
 	Current.public_lock_array.append("shop_ui")
+	## 商店 BGM（add-scene-bgm）：商店打开即切商店曲
+	## （AudioManager 为 PROCESS_MODE_ALWAYS，暂停中切曲照常生效，结算音先例同证）；
+	## 商店关闭后的下一关由 stage_start 锚点切回战局曲
+	AudioManager.play_bgm(SHOP_BGM_PATH)
 	shop_ui.show()
 	## 商店UI效果
 	await EffectManager.top_to_bottom_effect(shop_texture_ui, 0.5)
@@ -2439,6 +2517,8 @@ func _on_stage_clear_button_pressed() -> void:
 	Current.slime_tide_pending = 0
 	Current.swarm_call_pending = 0
 	## 遥测:新关起点(目标分已设置,预生成史莱姆之前)
+	## 战局选曲（add-scene-bgm）：商店关闭后进下一关，按新关卡类型重新选曲
+	_apply_stage_bgm()
 	EventBus.event_emit("stage_start")
 	## 为新关卡第一回合预生成史莱姆（设置warning告警）
 	_pre_create_slime()

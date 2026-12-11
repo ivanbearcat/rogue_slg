@@ -2,6 +2,13 @@ extends Node
 ## 音频管理:BGM 一首；音效并发随便发
 
 var _bgm_player: AudioStreamPlayer
+## 环境音专用播放器（Music 总线）：主菜单风声等环境层，与 BGM 主旋律同总线叠放，
+## 音量随 music_volume 滑条联调（add-scene-bgm：风声环境层）
+var _ambient_player: AudioStreamPlayer
+## 环境音淡化动画（重复启停先 kill 旧动画防叠加）
+var _ambient_tween: Tween
+## 淡出中标记：play_ambient 以此区分"稳定在播（幂等早退）"与"淡出中（可重新拉起）"
+var _ambient_fading_out := false
 var _sfx_pool: Array[AudioStreamPlayer] = []
 ## 循环音效专用播放器（Effect 总线）：独立于一次性音效池，
 ## 池满抢槽不中断循环音（platform-meta「池满不抢循环」）
@@ -54,6 +61,11 @@ const SOUNDS := {
 const DICE_WAVE_ECHO_DELAYS: Array[float] = [0.06, 0.12]
 const DICE_WAVE_ECHO_VOLUME_DB := -12.0
 const DICE_WAVE_ECHO_PITCH_JITTER := 0.04
+## 环境音目标音量与淡化时长（task 2.2 试听校准入口：默认值起步，实机试听后回写定稿值）
+const AMBIENT_VOLUME_DB := -8.0
+const AMBIENT_FADE_IN_SEC := 1.5
+const AMBIENT_FADE_OUT_SEC := 1.0
+const AMBIENT_FADE_FLOOR_DB := -60.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # 暂停界面时也能响(按需)
@@ -61,6 +73,10 @@ func _ready() -> void:
 	_bgm_player = AudioStreamPlayer.new()
 	_bgm_player.bus = &"Music"
 	add_child(_bgm_player)
+	# 环境音专用播放器,走 Music 总线（风声与 BGM 主旋律叠放,同一音量滑条联调）
+	_ambient_player = AudioStreamPlayer.new()
+	_ambient_player.bus = &"Music"
+	add_child(_ambient_player)
 	# 音效播放器池,走 Effect 总线
 	for i in SFX_POOL_SIZE:
 		var p := AudioStreamPlayer.new()
@@ -82,6 +98,7 @@ func play_bgm(path: String) -> void:
 	var stream := load(path) as AudioStream
 	if stream == null or _bgm_player.stream == stream:
 		return
+	_set_stream_loop(stream)
 	_bgm_player.stream = stream
 	_bgm_player.play()
 
@@ -90,6 +107,56 @@ func stop_bgm() -> void:
 	## 同步清空 stream 引用：play_bgm 的"同 stream"早退判据只拦截重入同一首在播 BGM,
 	## 保留 stream 会让"停止后同路径再启动"被误判早退 → 结算停 BGM 后新战局全程无声
 	_bgm_player.stream = null
+
+## 环境音层：淡入插入（-60dB → AMBIENT_VOLUME_DB，约 1.5s），自然过渡不硬切。
+## 同 stream 稳定在播幂等早退（不重播不叠声）；淡出中同路径再调则重新拉起（恢复语义）。
+func play_ambient(path: String) -> void:
+	var stream := load(path) as AudioStream
+	if stream == null:
+		return
+	if _ambient_player.stream == stream and _ambient_player.playing and not _ambient_fading_out:
+		return
+	_kill_ambient_tween()
+	_set_stream_loop(stream)
+	if _ambient_player.stream != stream or not _ambient_player.playing:
+		if not _ambient_player.playing:
+			_ambient_player.volume_db = AMBIENT_FADE_FLOOR_DB
+		_ambient_player.stream = stream
+		_ambient_player.play()
+	_ambient_fading_out = false
+	_ambient_tween = create_tween()
+	_ambient_tween.tween_property(_ambient_player, "volume_db", AMBIENT_VOLUME_DB, AMBIENT_FADE_IN_SEC)
+
+## 停止环境音：淡出至底（约 1.0s）后停止并清 stream（与 stop_bgm 同构，保留恢复能力）。
+## 无在播且无 stream 时无影响。
+func stop_ambient() -> void:
+	_kill_ambient_tween()
+	if not _ambient_player.playing and _ambient_player.stream == null:
+		return
+	_ambient_fading_out = true
+	_ambient_tween = create_tween()
+	_ambient_tween.tween_property(_ambient_player, "volume_db", AMBIENT_FADE_FLOOR_DB, AMBIENT_FADE_OUT_SEC)
+	_ambient_tween.tween_callback(_finish_ambient_stop)
+
+## 淡出动画收口：静默 + 清 stream 引用（与 stop_bgm 同理：保留 stream 会让
+## "停止后同路径再启动"被 play_ambient 幂等判据误判早退 → 回主菜单风声不响）
+func _finish_ambient_stop() -> void:
+	_ambient_player.stop()
+	_ambient_player.stream = null
+	_ambient_fading_out = false
+
+## kill 旧淡化动画防叠加（重复启停/反向重入时旧 Tween 必须先终止）
+func _kill_ambient_tween() -> void:
+	if _ambient_tween != null:
+		_ambient_tween.kill()
+		_ambient_tween = null
+
+## 运行时置循环（design 决策 2）：不依赖导入参数——新增 ogg 的 .import 默认 loop=false,
+## 播前对加载出的流置 loop=true，重复转换/重导入不丢循环。
+## 仅对带 loop 属性的流类型生效（ogg/mp3）；wav 走 loop_mode 体系，此处不适用。
+func _set_stream_loop(stream: AudioStream) -> void:
+	if "loop" in stream:
+		stream.loop = true
 
 ## 用法:AudioManager.play_sfx("attack")
 ## 可选参数:pitch_jitter 音高随机抖动幅度(默认0=不抖,标准音高播放);dedup_window 同键去重窗口秒数(默认0=不去重)

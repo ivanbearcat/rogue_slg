@@ -37,6 +37,10 @@ func _ready() -> void:
 		panel.mouse_entered.connect(_on_card_mouse_entered.bind(hero_id, panel))
 		panel.mouse_exited.connect(_on_card_mouse_exited.bind(hero_id, panel))
 		panel.gui_input.connect(_on_card_gui_input.bind(hero_id, panel))
+	## 选人画面（add-scene-bgm）：首页曲幂等补播（从主菜单来同 stream 早退、旋律延续；
+	## 从结算"再玩一次"来 BGM 已停则补上菜单旋律）+ 停风声（风仅在主菜单发声，自然淡出）
+	AudioManager.play_bgm("res://audio/bgm/首页.ogg") # NO_TRANSLATE 资源路径
+	AudioManager.stop_ambient()
 
 ## 悬停临时高亮：悬停卡边框切绿（已选中卡本就是绿，重复切换同资源无副作用）
 func _on_card_mouse_entered(hero_id: String, panel: PanelContainer) -> void:

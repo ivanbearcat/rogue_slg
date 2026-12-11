@@ -19,6 +19,10 @@ func _ready() -> void:
 	$ButtonColumn/history_button.pressed.connect(_on_history_pressed)
 	$ButtonColumn/quit_button.pressed.connect(_on_quit_pressed)
 	_gating_continue_button()
+	## 主菜单双声（add-scene-bgm）：首页曲走 BGM 主旋律，风声走环境音层
+	## （-8dB 淡入叠放，音量随 music_volume 联调；风声仅在主菜单发声）
+	AudioManager.play_bgm("res://audio/bgm/首页.ogg") # NO_TRANSLATE 资源路径
+	AudioManager.play_ambient("res://audio/bgm/风.ogg") # NO_TRANSLATE 资源路径
 
 func _notification(what: int) -> void:
 	## 语言切换后重跑"继续游戏"按钮装配（含关卡/回合进度行），随新语言立即刷新

@@ -104,6 +104,10 @@ func _on_animated_sprite_2d_animation_finished() -> void:
 			Current.hero.add_child(float_number)
 		print("[elite-slime] %s被击杀: gate=%s count=%d" % ["BOSS" if is_boss else "精英", gate_type, gate_count])
 	self.queue_free()
+	if is_elite or is_boss:
+		## 在场动态切曲（add-scene-bgm）：精英/非最终 BOSS 离场收口——
+		## 实体已入待删队列，战局即时复核在场情况（最后一只离场即回常规曲）
+		game_manager.on_elite_or_boss_leaving()
 
 func _on_dice_animation_finished() -> void:
 	print(dice.frame)
