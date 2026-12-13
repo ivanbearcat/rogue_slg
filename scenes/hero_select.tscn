@@ -4,6 +4,18 @@
 [ext_resource type="FontFile" uid="uid://dg6u74skflecd" path="res://fonts/fusion-pixel-12px-monospaced-zh_hans.otf" id="2_4g1ig"]
 [ext_resource type="Texture2D" uid="uid://dvxpnsb2topxb" path="res://images/ui_icon/soldier_icon.png" id="2_icon"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_green"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(0, 1, 0, 1)
+expand_margin_left = 8.0
+expand_margin_top = 8.0
+expand_margin_right = 8.0
+expand_margin_bottom = 8.0
+
 [sub_resource type="LabelSettings" id="LabelSettings_md1b2"]
 font = ExtResource("2_4g1ig")
 font_size = 48
@@ -17,18 +29,6 @@ border_width_top = 8
 border_width_right = 8
 border_width_bottom = 8
 border_color = Color(0, 0, 0, 1)
-expand_margin_left = 8.0
-expand_margin_top = 8.0
-expand_margin_right = 8.0
-expand_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_green"]
-bg_color = Color(1, 1, 1, 1)
-border_width_left = 8
-border_width_top = 8
-border_width_right = 8
-border_width_bottom = 8
-border_color = Color(0, 1, 0, 1)
 expand_margin_left = 8.0
 expand_margin_top = 8.0
 expand_margin_right = 8.0
@@ -164,7 +164,6 @@ vertical_alignment = 1
 
 [node name="confirm_button" type="Button" parent="." unique_id=174640223]
 layout_mode = 0
-disabled = true
 offset_left = 561.0
 offset_top = 589.0
 offset_right = 709.0
@@ -172,4 +171,5 @@ offset_bottom = 637.0
 theme_override_constants/outline_size = 12
 theme_override_fonts/font = ExtResource("2_4g1ig")
 theme_override_font_sizes/font_size = 24
+disabled = true
 text = "选择出征"

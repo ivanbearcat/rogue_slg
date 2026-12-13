@@ -10,25 +10,21 @@ size = Vector2(14, 14)
 atlas = ExtResource("1_sa7j8")
 region = Rect2(96, 416, 16, 16)
 
-[sub_resource type="Resource" id="Resource_2gv35"]
-metadata/__load_path__ = "res://images/Skillicon11_19.png"
-
-[node name="enemy_home" type="Node2D"]
+[node name="enemy_home" type="Node2D" unique_id=1802052984]
 script = ExtResource("1_di5tt")
 
-[node name="Area2D" type="Area2D" parent="."]
+[node name="Area2D" type="Area2D" parent="." unique_id=1011015729]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=258241727]
 position = Vector2(8, 8)
 shape = SubResource("RectangleShape2D_1aagm")
 
-[node name="Sprite2D" type="Sprite2D" parent="Area2D"]
+[node name="Sprite2D" type="Sprite2D" parent="Area2D" unique_id=1512269749]
 position = Vector2(8, 8)
 scale = Vector2(0.77, 0.77)
 texture = SubResource("AtlasTexture_ripts")
 
-[node name="warning" type="Sprite2D" parent="Area2D"]
+[node name="warning" type="Sprite2D" parent="Area2D" unique_id=88816396]
 visible = false
 position = Vector2(8, 6)
 scale = Vector2(0.3, 0.3)
-texture = SubResource("Resource_2gv35")

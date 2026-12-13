@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://xrln8aldqp8ul"]
+[gd_scene format=3 uid="uid://k5gow2udi0b0"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_magic"]
 blend_mode = 1
@@ -35,7 +35,7 @@ scale_max = 5.0
 scale_curve = SubResource("CurveTexture_magic")
 color_ramp = SubResource("GradientTexture1D_x3lj0")
 
-[node name="MagicAura" type="GPUParticles2D"]
+[node name="MagicAura" type="GPUParticles2D" unique_id=1855386802]
 texture_filter = 3
 material = SubResource("CanvasItemMaterial_magic")
 amount = 444

@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="FxSnowFlakesEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FxSnowFlakesEffect" format=3 uid="uid://ckwmb4kyff53d"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/particle/fx_snow_flakes_effect.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://addons/fx/effects/snow_flakes.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://dr6pycpju0twj" path="res://addons/fx/specs/particle/fx_snow_flakes_effect.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c3dc83qtb3rig" path="res://addons/fx/effects/snow_flakes.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
-scene = ExtResource("2_scene")

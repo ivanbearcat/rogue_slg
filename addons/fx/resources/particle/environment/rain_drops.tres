@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="FxRainDropsEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FxRainDropsEffect" format=3 uid="uid://ctwnk7megdgss"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/particle/fx_rain_drops_effect.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://addons/fx/effects/rain_drops.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://bjgln8bqqavys" path="res://addons/fx/specs/particle/fx_rain_drops_effect.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://cb2rvtm6c50s4" path="res://addons/fx/effects/rain_drops.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
-scene = ExtResource("2_scene")

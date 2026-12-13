@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://tmt6yyf17sd5"]
 
-[ext_resource type="Script" path="res://test/scripts/audio/bgm_routing_smoke_test.gd" id="1_bgmsmoke"]
+[ext_resource type="Script" uid="uid://bl501vwtve45c" path="res://test/scripts/audio/bgm_routing_smoke_test.gd" id="1_bgmsmoke"]
 
-[node name="BgmRoutingSmokeTest" type="Node"]
+[node name="BgmRoutingSmokeTest" type="Node" unique_id=1597237987]
 script = ExtResource("1_bgmsmoke")

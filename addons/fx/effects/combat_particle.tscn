@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3 uid="uid://tu2pdwkar1eoq"]
+[gd_scene format=3 uid="uid://j1dfmx0x00vw"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_combat"]
 blend_mode = 1
@@ -7,9 +7,8 @@ blend_mode = 1
 offsets = PackedFloat32Array(0, 0.5, 1)
 colors = PackedColorArray(1, 1, 1, 1, 0.8, 0.6, 0.4, 0.8, 0.3, 0.3, 0.3, 0)
 
-[node name="CombatParticle" type="CPUParticles2D"]
+[node name="CombatParticle" type="CPUParticles2D" unique_id=738228204]
 material = SubResource("CanvasItemMaterial_combat")
-emitting = true
 amount = 15
 lifetime = 0.6
 one_shot = true

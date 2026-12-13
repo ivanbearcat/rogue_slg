@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3 uid="uid://njv4jvyl2g675"]
+[gd_scene format=3 uid="uid://bxoirp7udukxu"]
 
 [ext_resource type="Texture2D" uid="uid://cpqnpgciyn8l0" path="res://addons/fx/assets/effect/leaf.png" id="1_leaf"]
 
@@ -6,7 +6,7 @@
 offsets = PackedFloat32Array(0, 0.7, 1)
 colors = PackedColorArray(1, 0.9, 0.4, 1, 0.9, 0.6, 0.3, 1, 0.7, 0.4, 0.2, 0.8)
 
-[node name="FallingLeaves" type="CPUParticles2D"]
+[node name="FallingLeaves" type="CPUParticles2D" unique_id=301729509]
 amount = 15
 texture = ExtResource("1_leaf")
 lifetime = 5.0

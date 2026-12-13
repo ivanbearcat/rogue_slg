@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b2fb0sx2q7c2o"]
 
-[ext_resource type="Script" path="res://test/scripts/buff/end_to_end_score_probe.gd" id="1_probe"]
+[ext_resource type="Script" uid="uid://ilepm6adx6hh" path="res://test/scripts/buff/end_to_end_score_probe.gd" id="1_probe"]
 
-[node name="EndToEndScoreProbe" type="Node2D"]
+[node name="EndToEndScoreProbe" type="Node2D" unique_id=347560752]
 script = ExtResource("1_probe")

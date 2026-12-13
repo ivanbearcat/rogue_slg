@@ -1,9 +1,7 @@
-[gd_resource type="Resource" script_class="FxJumpDustEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FxJumpDustEffect" format=3 uid="uid://bu380uv01bhdi"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/particle/fx_jump_dust_effect.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://addons/fx/effects/jump_dust.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://cmabfwqq5mb5x" path="res://addons/fx/specs/particle/fx_jump_dust_effect.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://ewweptihlorg" path="res://addons/fx/effects/jump_dust.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
-scene = ExtResource("2_scene")
-lifetime = 1.0

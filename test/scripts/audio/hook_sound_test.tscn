@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c2o48h2kok7v4"]
 
-[ext_resource type="Script" path="res://test/scripts/audio/hook_sound_test.gd" id="1_hook"]
+[ext_resource type="Script" uid="uid://buvtjfbaf3p30" path="res://test/scripts/audio/hook_sound_test.gd" id="1_hook"]
 
-[node name="HookSoundTest" type="Node"]
+[node name="HookSoundTest" type="Node" unique_id=1211684278]
 script = ExtResource("1_hook")

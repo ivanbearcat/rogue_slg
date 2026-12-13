@@ -1,10 +1,7 @@
-[gd_resource type="Resource" script_class="FxHurtEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FxHurtEffect" format=3 uid="uid://cm6q5qv3t00rg"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/shader/fx_hurt_effect.gd" id="1_script"]
-[ext_resource type="Shader" path="res://addons/fx/shaders/flash_white.gdshader" id="2_shader"]
+[ext_resource type="Script" uid="uid://c5ea5ck5n5qpu" path="res://addons/fx/specs/shader/fx_hurt_effect.gd" id="1_script"]
+[ext_resource type="Shader" uid="uid://dstwgw4cn1rf6" path="res://addons/fx/shaders/flash_white.gdshader" id="2_shader"]
 
 [resource]
 script = ExtResource("1_script")
-shader = ExtResource("2_shader")
-color = Color(1, 0, 0, 1)
-duration = 0.1

@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3 uid="uid://mlrbeceknszxh"]
+[gd_scene format=3 uid="uid://0jol5msx7en6"]
 
 [sub_resource type="Curve" id="Curve_smoke_scale"]
 _data = [Vector2(0, 0.3), 0.0, 0.0, 0, 0, Vector2(0.4, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.8), 0.0, 0.0, 0, 0]
@@ -8,8 +8,7 @@ point_count = 3
 offsets = PackedFloat32Array(0, 0.5, 1)
 colors = PackedColorArray(0.3, 0.3, 0.3, 0.5, 0.5, 0.5, 0.5, 0.3, 0.6, 0.6, 0.6, 0)
 
-[node name="CampfireSmoke" type="CPUParticles2D"]
-emitting = true
+[node name="CampfireSmoke" type="CPUParticles2D" unique_id=1711507580]
 amount = 15
 lifetime = 3.0
 preprocess = 1.5

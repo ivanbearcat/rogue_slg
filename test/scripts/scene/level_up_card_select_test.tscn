@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bcweyybpwqt14"]
 
-[ext_resource type="Script" path="res://test/scripts/scene/level_up_card_select_test.gd" id="1_test"]
+[ext_resource type="Script" uid="uid://b1m5560agy7c0" path="res://test/scripts/scene/level_up_card_select_test.gd" id="1_test"]
 
-[node name="LevelUpCardSelectTest" type="Node"]
+[node name="LevelUpCardSelectTest" type="Node" unique_id=860753006]
 script = ExtResource("1_test")

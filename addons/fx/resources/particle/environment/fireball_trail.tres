@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="FxFireballTrailEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FxFireballTrailEffect" format=3 uid="uid://bxs2bvoan3rta"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/particle/fx_fireball_trail_effect.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://addons/fx/effects/fireball_trail.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://euv32lkku2ku" path="res://addons/fx/specs/particle/fx_fireball_trail_effect.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c5twhe1r1l8qx" path="res://addons/fx/effects/fireball_trail.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
-scene = ExtResource("2_scene")

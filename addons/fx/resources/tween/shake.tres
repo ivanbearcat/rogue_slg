@@ -1,9 +1,6 @@
-[gd_resource type="Resource" script_class="FxShakeEffect" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="FxShakeEffect" format=3 uid="uid://b6ldcr817frh5"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/tween/fx_shake_effect.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dp7rdd6g4lf36" path="res://addons/fx/specs/tween/fx_shake_effect.gd" id="1_script"]
 
 [resource]
 script = ExtResource("1_script")
-intensity = 10.0
-duration = 0.2
-axes = Vector2(1, 1)

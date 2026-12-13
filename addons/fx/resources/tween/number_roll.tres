@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="FxNumberRollEffect" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="FxNumberRollEffect" format=3 uid="uid://bfecxexuc6t2j"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/tween/fx_number_roll_effect.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://b1voomkec8w17" path="res://addons/fx/specs/tween/fx_number_roll_effect.gd" id="1_script"]
 
 [resource]
 script = ExtResource("1_script")
 value = 999
-duration = 0.5

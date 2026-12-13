@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dfkok76mmhasu"]
 
-[ext_resource type="Script" path="res://test/scripts/buff/float_icon_probe.gd" id="1_probe"]
+[ext_resource type="Script" uid="uid://dutpcy8iteb6r" path="res://test/scripts/buff/float_icon_probe.gd" id="1_probe"]
 
-[node name="FloatIconProbe" type="Node2D"]
+[node name="FloatIconProbe" type="Node2D" unique_id=262227967]
 script = ExtResource("1_probe")

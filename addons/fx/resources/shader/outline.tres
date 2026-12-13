@@ -1,10 +1,7 @@
-[gd_resource type="Resource" script_class="FxOutlineEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FxOutlineEffect" format=3 uid="uid://dxlb12q50o8ha"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/shader/fx_outline_effect.gd" id="1_script"]
-[ext_resource type="Shader" path="res://addons/fx/shaders/outline_glow.gdshader" id="2_shader"]
+[ext_resource type="Script" uid="uid://cfok8w51qhokr" path="res://addons/fx/specs/shader/fx_outline_effect.gd" id="1_script"]
+[ext_resource type="Shader" uid="uid://e53hjv7klqke" path="res://addons/fx/shaders/outline_glow.gdshader" id="2_shader"]
 
 [resource]
 script = ExtResource("1_script")
-shader = ExtResource("2_shader")
-color = Color(1, 1, 1, 1)
-width = 2.0

@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b5yud0ktx4fvh"]
 
-[ext_resource type="Script" path="res://scripts/ui/score_balloon.gd" id="1_balloon"]
+[ext_resource type="Script" uid="uid://dic6ittd31ylt" path="res://scripts/ui/score_balloon.gd" id="1_balloon"]
 [ext_resource type="FontFile" uid="uid://cje04ex1osi0c" path="res://fonts/MinimalPixel v2.ttf" id="2_font"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_balloon"]
@@ -11,12 +11,11 @@ font_color = Color(0, 1, 0.07, 1)
 outline_size = 12
 outline_color = Color(0, 0, 0, 1)
 
-[node name="ScoreBalloon" type="Node2D"]
+[node name="ScoreBalloon" type="Node2D" unique_id=4340803]
 script = ExtResource("1_balloon")
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=1051533712]
 z_index = 196
-fit_content = false
 offset_left = -80.0
 offset_top = -12.0
 offset_right = 80.0

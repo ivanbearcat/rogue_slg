@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="FxSummonCircleEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FxSummonCircleEffect" format=3 uid="uid://7oy3b0fvuteq"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/particle/fx_summon_circle_effect.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://addons/fx/effects/summon_circle.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://cjxhsu4pf2fhg" path="res://addons/fx/specs/particle/fx_summon_circle_effect.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://ww7dixrthr0f" path="res://addons/fx/effects/summon_circle.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
-scene = ExtResource("2_scene")

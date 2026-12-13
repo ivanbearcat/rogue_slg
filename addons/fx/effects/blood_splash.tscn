@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3 uid="uid://bjufkvmjkedpz"]
+[gd_scene format=3 uid="uid://bjufkvmjkedp0"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_blood"]
 blend_mode = 1
@@ -7,9 +7,8 @@ blend_mode = 1
 offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
 colors = PackedColorArray(1, 0.2, 0.2, 1, 0.8, 0, 0, 1, 0.4, 0, 0, 0.8, 0.2, 0, 0, 0)
 
-[node name="BloodSplash" type="CPUParticles2D"]
+[node name="BloodSplash" type="CPUParticles2D" unique_id=1445529419]
 material = SubResource("CanvasItemMaterial_blood")
-emitting = true
 amount = 20
 lifetime = 0.4
 one_shot = true

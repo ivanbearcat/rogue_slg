@@ -1,19 +1,18 @@
-[gd_scene load_steps=4 format=3 uid="uid://cwgx1f2tbp8yp"]
+[gd_scene format=3 uid="uid://cwgx1f2tbp8yp"]
 
 [ext_resource type="Texture2D" uid="uid://ccqy13edhxrpx" path="res://images/buff_icon/old/red_slime_probability_increase.png" id="2_iuw46"]
-[ext_resource type="Script" path="res://scripts/rich_tooltip.gd" id="3_rich"]
+[ext_resource type="Script" uid="uid://c3nvihmtlgf7d" path="res://scripts/rich_tooltip.gd" id="3_rich"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_default"]
 bg_color = Color(0, 0, 0, 0)
-border_width_all = 0
 
-[node name="PanelContainer" type="PanelContainer"]
+[node name="PanelContainer" type="PanelContainer" unique_id=1593050610]
 size_flags_horizontal = 0
 size_flags_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_default")
 script = ExtResource("3_rich")
 
-[node name="TextureRect" type="TextureRect" parent="."]
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1562831311]
 custom_minimum_size = Vector2(0, 11)
 layout_mode = 2
 texture = ExtResource("2_iuw46")

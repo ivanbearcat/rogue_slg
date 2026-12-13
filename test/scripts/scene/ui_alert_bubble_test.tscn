@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://5ggc5wgvuidr"]
 
-[ext_resource type="Script" path="res://test/scripts/scene/ui_alert_bubble_test.gd" id="1_alert"]
+[ext_resource type="Script" uid="uid://b1dlc7iin8g8l" path="res://test/scripts/scene/ui_alert_bubble_test.gd" id="1_alert"]
 
-[node name="UiAlertBubbleTest" type="Node"]
+[node name="UiAlertBubbleTest" type="Node" unique_id=1666302229]
 script = ExtResource("1_alert")

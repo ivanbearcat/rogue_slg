@@ -9,15 +9,15 @@ size = Vector2(16, 16)
 atlas = ExtResource("1_du66c")
 region = Rect2(128, 416, 16, 16)
 
-[node name="hero_home" type="Node2D"]
+[node name="hero_home" type="Node2D" unique_id=1315983009]
 
-[node name="Area2D" type="Area2D" parent="."]
+[node name="Area2D" type="Area2D" parent="." unique_id=2046826471]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=707594200]
 position = Vector2(8, 8)
 shape = SubResource("RectangleShape2D_rr2y2")
 
-[node name="Sprite2D" type="Sprite2D" parent="Area2D"]
+[node name="Sprite2D" type="Sprite2D" parent="Area2D" unique_id=744129471]
 position = Vector2(8, 8)
 scale = Vector2(0.77, 0.77)
 texture = SubResource("AtlasTexture_blvxa")

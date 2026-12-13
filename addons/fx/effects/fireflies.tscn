@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://624abd0ntntmn"]
+[gd_scene format=3 uid="uid://5ubkwnnb1tkj"]
 
 [ext_resource type="Texture2D" uid="uid://c6kqjh0j7t020" path="res://addons/fx/assets/effect/firefly.png" id="1_firefly"]
 
@@ -9,7 +9,7 @@ blend_mode = 1
 offsets = PackedFloat32Array(0, 0.5, 1)
 colors = PackedColorArray(1, 1, 0.5, 0, 1, 1, 0.5, 1, 1, 1, 0.5, 0)
 
-[node name="Fireflies" type="CPUParticles2D"]
+[node name="Fireflies" type="CPUParticles2D" unique_id=2011851808]
 material = SubResource("CanvasItemMaterial_firefly")
 amount = 20
 texture = ExtResource("1_firefly")

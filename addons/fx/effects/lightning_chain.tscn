@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://pn1vixmei8ob4"]
+[gd_scene format=3 uid="uid://d2taqrumtm11t"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_lightning"]
 blend_mode = 1
@@ -11,11 +11,10 @@ point_count = 3
 offsets = PackedFloat32Array(0, 0.2, 0.5, 1)
 colors = PackedColorArray(1, 1, 1, 1, 0.7, 0.85, 1, 1, 0.4, 0.7, 1, 0.8, 0.2, 0.5, 1, 0)
 
-[node name="LightningChain" type="Node2D"]
+[node name="LightningChain" type="Node2D" unique_id=1023135021]
 
-[node name="Chain1" type="CPUParticles2D" parent="."]
+[node name="Chain1" type="CPUParticles2D" parent="." unique_id=2004775092]
 material = SubResource("CanvasItemMaterial_lightning")
-emitting = true
 amount = 30
 lifetime = 0.3
 one_shot = true
@@ -23,7 +22,6 @@ explosiveness = 0.8
 randomness = 0.3
 emission_shape = 3
 emission_rect_extents = Vector2(5, 5)
-direction = Vector2(1, 0)
 spread = 10.0
 gravity = Vector2(0, 0)
 initial_velocity_min = 120.0
@@ -33,10 +31,9 @@ scale_amount_max = 3.0
 scale_amount_curve = SubResource("Curve_lightning_scale")
 color_ramp = SubResource("Gradient_lightning")
 
-[node name="Chain2" type="CPUParticles2D" parent="."]
+[node name="Chain2" type="CPUParticles2D" parent="." unique_id=1440487310]
+material = SubResource("CanvasItemMaterial_lightning")
 rotation = 1.0472
-material = SubResource("CanvasItemMaterial_lightning")
-emitting = true
 amount = 30
 lifetime = 0.3
 one_shot = true
@@ -44,7 +41,6 @@ explosiveness = 0.8
 randomness = 0.3
 emission_shape = 3
 emission_rect_extents = Vector2(5, 5)
-direction = Vector2(1, 0)
 spread = 10.0
 gravity = Vector2(0, 0)
 initial_velocity_min = 120.0
@@ -54,10 +50,9 @@ scale_amount_max = 3.0
 scale_amount_curve = SubResource("Curve_lightning_scale")
 color_ramp = SubResource("Gradient_lightning")
 
-[node name="Chain3" type="CPUParticles2D" parent="."]
+[node name="Chain3" type="CPUParticles2D" parent="." unique_id=476307893]
+material = SubResource("CanvasItemMaterial_lightning")
 rotation = 2.0944
-material = SubResource("CanvasItemMaterial_lightning")
-emitting = true
 amount = 30
 lifetime = 0.3
 one_shot = true
@@ -65,7 +60,6 @@ explosiveness = 0.8
 randomness = 0.3
 emission_shape = 3
 emission_rect_extents = Vector2(5, 5)
-direction = Vector2(1, 0)
 spread = 10.0
 gravity = Vector2(0, 0)
 initial_velocity_min = 120.0
@@ -75,10 +69,9 @@ scale_amount_max = 3.0
 scale_amount_curve = SubResource("Curve_lightning_scale")
 color_ramp = SubResource("Gradient_lightning")
 
-[node name="Chain4" type="CPUParticles2D" parent="."]
+[node name="Chain4" type="CPUParticles2D" parent="." unique_id=1615700854]
+material = SubResource("CanvasItemMaterial_lightning")
 rotation = 3.14159
-material = SubResource("CanvasItemMaterial_lightning")
-emitting = true
 amount = 30
 lifetime = 0.3
 one_shot = true
@@ -86,7 +79,6 @@ explosiveness = 0.8
 randomness = 0.3
 emission_shape = 3
 emission_rect_extents = Vector2(5, 5)
-direction = Vector2(1, 0)
 spread = 10.0
 gravity = Vector2(0, 0)
 initial_velocity_min = 120.0
@@ -96,10 +88,9 @@ scale_amount_max = 3.0
 scale_amount_curve = SubResource("Curve_lightning_scale")
 color_ramp = SubResource("Gradient_lightning")
 
-[node name="Chain5" type="CPUParticles2D" parent="."]
+[node name="Chain5" type="CPUParticles2D" parent="." unique_id=1242398598]
+material = SubResource("CanvasItemMaterial_lightning")
 rotation = 4.18879
-material = SubResource("CanvasItemMaterial_lightning")
-emitting = true
 amount = 30
 lifetime = 0.3
 one_shot = true
@@ -107,7 +98,6 @@ explosiveness = 0.8
 randomness = 0.3
 emission_shape = 3
 emission_rect_extents = Vector2(5, 5)
-direction = Vector2(1, 0)
 spread = 10.0
 gravity = Vector2(0, 0)
 initial_velocity_min = 120.0
@@ -117,10 +107,9 @@ scale_amount_max = 3.0
 scale_amount_curve = SubResource("Curve_lightning_scale")
 color_ramp = SubResource("Gradient_lightning")
 
-[node name="Chain6" type="CPUParticles2D" parent="."]
-rotation = 5.23599
+[node name="Chain6" type="CPUParticles2D" parent="." unique_id=1576500551]
 material = SubResource("CanvasItemMaterial_lightning")
-emitting = true
+rotation = 5.23599
 amount = 30
 lifetime = 0.3
 one_shot = true
@@ -128,7 +117,6 @@ explosiveness = 0.8
 randomness = 0.3
 emission_shape = 3
 emission_rect_extents = Vector2(5, 5)
-direction = Vector2(1, 0)
 spread = 10.0
 gravity = Vector2(0, 0)
 initial_velocity_min = 120.0

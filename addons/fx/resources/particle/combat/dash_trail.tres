@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="FxDashTrailEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FxDashTrailEffect" format=3 uid="uid://cwmm4kikio53b"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/particle/fx_dash_trail_effect.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://addons/fx/effects/dash_trail.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://bunatvo28vcvn" path="res://addons/fx/specs/particle/fx_dash_trail_effect.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://x414qtuyuggu" path="res://addons/fx/effects/dash_trail.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
-scene = ExtResource("2_scene")

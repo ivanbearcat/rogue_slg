@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="FxLightningChainEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FxLightningChainEffect" format=3 uid="uid://drdnmlmit2400"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/particle/fx_lightning_chain_effect.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://addons/fx/effects/lightning_chain.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://c0rsv4tiu5v7q" path="res://addons/fx/specs/particle/fx_lightning_chain_effect.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://d2taqrumtm11t" path="res://addons/fx/effects/lightning_chain.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
-scene = ExtResource("2_scene")

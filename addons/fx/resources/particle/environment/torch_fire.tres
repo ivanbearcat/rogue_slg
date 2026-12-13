@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="FxTorchFireEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FxTorchFireEffect" format=3 uid="uid://bp1pkke4j5s8k"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/particle/fx_torch_fire_effect.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://addons/fx/effects/torch_fire.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://ccya2blka0ow1" path="res://addons/fx/specs/particle/fx_torch_fire_effect.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://bjycyho453gpn" path="res://addons/fx/effects/torch_fire.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
-scene = ExtResource("2_scene")

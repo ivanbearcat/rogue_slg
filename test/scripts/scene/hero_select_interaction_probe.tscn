@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c4lued7vhbuk4"]
 
-[ext_resource type="Script" path="res://test/scripts/scene/hero_select_interaction_probe.gd" id="1_probe"]
+[ext_resource type="Script" uid="uid://ikc8k4pdray7" path="res://test/scripts/scene/hero_select_interaction_probe.gd" id="1_probe"]
 
-[node name="SelectInteractionProbe" type="Node"]
+[node name="SelectInteractionProbe" type="Node" unique_id=1302394714]
 script = ExtResource("1_probe")

@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="FxFallingLeavesEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FxFallingLeavesEffect" format=3 uid="uid://nbs33qe6p0dv"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/particle/fx_falling_leaves_effect.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://addons/fx/effects/falling_leaves.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://cddqqwx5udsut" path="res://addons/fx/specs/particle/fx_falling_leaves_effect.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://bxoirp7udukxu" path="res://addons/fx/effects/falling_leaves.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
-scene = ExtResource("2_scene")

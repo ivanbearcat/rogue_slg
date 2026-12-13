@@ -1,10 +1,10 @@
-[gd_scene load_steps=2 format=3 uid="uid://xm7wqingc4urd"]
+[gd_scene format=3 uid="uid://gro654wxwl7r"]
 
 [sub_resource type="Gradient" id="Gradient_ybhlu"]
 offsets = PackedFloat32Array(0.0020661156, 1)
 colors = PackedColorArray(0.8, 0.6, 0.4, 1, 0.48642266, 0.38720974, 0.28799683, 1)
 
-[node name="WoodDebris" type="CPUParticles2D"]
+[node name="WoodDebris" type="CPUParticles2D" unique_id=1568619792]
 emitting = false
 amount = 15
 one_shot = true

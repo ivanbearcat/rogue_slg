@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="FxProfile" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="FxProfile" format=3 uid="uid://bfvcqdojejw5y"]
 
-[ext_resource type="Script" path="res://addons/fx/fx_profile.gd" id="1_profile"]
-[ext_resource type="Script" path="res://addons/fx/fx_effect.gd" id="2_effect"]
-[ext_resource type="Script" path="res://addons/fx/specs/tween/fx_pop_effect.gd" id="3_pop"]
-[ext_resource type="Script" path="res://addons/fx/specs/particle/fx_fireflies_effect.gd" id="4_fireflies"]
-[ext_resource type="Script" path="res://addons/fx/specs/tween/fx_float_text_effect.gd" id="5_float"]
+[ext_resource type="Script" uid="uid://wcaifflgfqo3" path="res://addons/fx/fx_profile.gd" id="1_profile"]
+[ext_resource type="Script" uid="uid://u2iuqaxb3eni" path="res://addons/fx/fx_effect.gd" id="2_effect"]
+[ext_resource type="PackedScene" uid="uid://5ubkwnnb1tkj" path="res://addons/fx/effects/fireflies.tscn" id="3_aor6v"]
+[ext_resource type="Script" uid="uid://csasnp8k0mt0q" path="res://addons/fx/specs/tween/fx_pop_effect.gd" id="3_pop"]
+[ext_resource type="Script" uid="uid://b1a8fksv0cjhy" path="res://addons/fx/specs/particle/fx_fireflies_effect.gd" id="4_fireflies"]
+[ext_resource type="Script" uid="uid://6x3oyjw4d5cx" path="res://addons/fx/specs/tween/fx_float_text_effect.gd" id="5_float"]
 
 [sub_resource type="Resource" id="PopSpec"]
 script = ExtResource("3_pop")
@@ -25,4 +26,3 @@ duration = 1.5
 [resource]
 script = ExtResource("1_profile")
 effects = Array[ExtResource("2_effect")]([SubResource("PopSpec"), SubResource("FirefliesSpec"), SubResource("FloatSpec")])
-preview_target_path = NodePath("PreviewNode")

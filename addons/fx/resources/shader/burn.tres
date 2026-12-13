@@ -1,11 +1,7 @@
-[gd_resource type="Resource" script_class="FxBurnEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FxBurnEffect" format=3 uid="uid://clldk424cu86p"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/shader/fx_burn_effect.gd" id="1_script"]
-[ext_resource type="Shader" path="res://addons/fx/shaders/burning.gdshader" id="2_shader"]
+[ext_resource type="Script" uid="uid://cuhxwdoqrd2kp" path="res://addons/fx/specs/shader/fx_burn_effect.gd" id="1_script"]
+[ext_resource type="Shader" uid="uid://cq6bks0iv7sr" path="res://addons/fx/shaders/burning.gdshader" id="2_shader"]
 
 [resource]
 script = ExtResource("1_script")
-shader = ExtResource("2_shader")
-duration = 2.0
-intensity = 1.0
-color = Color(1, 0.6, 0.2, 1)

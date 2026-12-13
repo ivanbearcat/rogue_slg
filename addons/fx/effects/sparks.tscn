@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://rb2r11bkhnt9s"]
+[gd_scene format=3 uid="uid://bugbosmj7uc8q"]
 
 [ext_resource type="Texture2D" uid="uid://c0pvcus7ugt7x" path="res://addons/fx/assets/effect/spark_particle2.png" id="1_spark"]
 
@@ -9,7 +9,7 @@ blend_mode = 1
 offsets = PackedFloat32Array(0.0392562, 0.17975207, 0.51033056, 0.83264464, 1)
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0.5, 1, 0.95823455, 0.70239985, 0.24279815, 1, 1, 0.3, 0, 0)
 
-[node name="Sparks" type="CPUParticles2D"]
+[node name="Sparks" type="CPUParticles2D" unique_id=724694734]
 material = SubResource("CanvasItemMaterial_spark")
 emitting = false
 amount = 30

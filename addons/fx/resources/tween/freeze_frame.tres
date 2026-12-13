@@ -1,8 +1,6 @@
-[gd_resource type="Resource" script_class="FxFreezeFrameEffect" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="FxFreezeFrameEffect" format=3 uid="uid://bhn3rlmjlsieb"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/tween/fx_freeze_frame_effect.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://duqkmo7nnp5th" path="res://addons/fx/specs/tween/fx_freeze_frame_effect.gd" id="1_script"]
 
 [resource]
 script = ExtResource("1_script")
-duration = 0.1
-time_scale = 0.05

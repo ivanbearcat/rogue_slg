@@ -1,13 +1,7 @@
-[gd_resource type="Resource" script_class="FxBloodSplashEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FxBloodSplashEffect" format=3 uid="uid://c7tpmh85v42ws"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/particle/fx_blood_splash_effect.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://addons/fx/effects/blood_splash.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://dj7raijwiyxfc" path="res://addons/fx/specs/particle/fx_blood_splash_effect.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://bjufkvmjkedp0" path="res://addons/fx/effects/blood_splash.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
-scene = ExtResource("2_scene")
-color = Color(0.8, 0.1, 0.1, 1)
-amount = 20
-velocity_min = 80.0
-velocity_max = 150.0
-lifetime = 1.0

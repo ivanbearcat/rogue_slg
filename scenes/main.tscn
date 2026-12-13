@@ -3843,6 +3843,7 @@ visible = false
 [node name="shop_ui" type="CanvasLayer" parent="." unique_id=1499345335]
 unique_name_in_owner = true
 process_mode = 2
+visible = false
 
 [node name="Panel" type="Panel" parent="shop_ui" unique_id=2127136799]
 anchors_preset = 15
@@ -4353,6 +4354,7 @@ stretch_mode = 5
 
 [node name="buff_refresh_rlabel" type="RichTextLabel" parent="shop_ui/Panel/shop_texture_ui/buff_refresh_button" unique_id=248725557]
 unique_name_in_owner = true
+visible = false
 layout_mode = 0
 offset_left = 5.0
 offset_top = 4.0
@@ -4421,6 +4423,7 @@ visible = false
 [node name="level_up_ui" type="CanvasLayer" parent="." unique_id=1736032055]
 unique_name_in_owner = true
 process_mode = 2
+layer = 101
 visible = false
 
 [node name="Panel" type="Panel" parent="level_up_ui" unique_id=1829582947]

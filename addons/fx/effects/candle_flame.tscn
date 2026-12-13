@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://vdcbvtp2ht06j"]
+[gd_scene format=3 uid="uid://b1axxj4sntnep"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_candle"]
 blend_mode = 1
@@ -11,7 +11,7 @@ point_count = 3
 offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
 colors = PackedColorArray(1, 1, 0.9, 1, 1, 0.8, 0.3, 1, 0.9, 0.4, 0, 1, 0.2, 0.2, 0.2, 0)
 
-[node name="CandleFlame" type="CPUParticles2D"]
+[node name="CandleFlame" type="CPUParticles2D" unique_id=203173724]
 material = SubResource("CanvasItemMaterial_candle")
 amount = 15
 lifetime = 0.8

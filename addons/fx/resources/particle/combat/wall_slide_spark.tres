@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="FxWallSlideSparkEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FxWallSlideSparkEffect" format=3 uid="uid://cb1w63vmkpb05"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/particle/fx_wall_slide_spark_effect.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://addons/fx/effects/wall_slide_spark.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://5pko37gfm8nv" path="res://addons/fx/specs/particle/fx_wall_slide_spark_effect.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://d084xyryva710" path="res://addons/fx/effects/wall_slide_spark.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
-scene = ExtResource("2_scene")

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dasubh5v0a4ue"]
 
-[ext_resource type="Script" path="res://test/scripts/scene/skill_hover_diag.gd" id="1_diag"]
+[ext_resource type="Script" uid="uid://ld16hktgenfb" path="res://test/scripts/scene/skill_hover_diag.gd" id="1_diag"]
 
-[node name="SkillHoverDiag" type="Node"]
+[node name="SkillHoverDiag" type="Node" unique_id=203762568]
 script = ExtResource("1_diag")

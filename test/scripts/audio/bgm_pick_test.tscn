@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bdoxo5m5tq6m7"]
 
-[ext_resource type="Script" path="res://test/scripts/audio/bgm_pick_test.gd" id="1_bgmpick"]
+[ext_resource type="Script" uid="uid://02lyos3q4t1j" path="res://test/scripts/audio/bgm_pick_test.gd" id="1_bgmpick"]
 
-[node name="BgmPickTest" type="Node"]
+[node name="BgmPickTest" type="Node" unique_id=1019752389]
 script = ExtResource("1_bgmpick")

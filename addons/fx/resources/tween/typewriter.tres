@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="FxTypewriterEffect" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="FxTypewriterEffect" format=3 uid="uid://dv7p0b3si22vd"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/tween/fx_typewriter_effect.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://1ath8obpj4ro" path="res://addons/fx/specs/tween/fx_typewriter_effect.gd" id="1_script"]
 
 [resource]
 script = ExtResource("1_script")
 content = "Hello, World!"
-duration = 1.0

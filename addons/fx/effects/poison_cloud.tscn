@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3 uid="uid://my6zbrzarrkdy"]
+[gd_scene format=3 uid="uid://beyejl8i25w3o"]
 
 [sub_resource type="Curve" id="Curve_poison_scale"]
 _data = [Vector2(0, 0.3), 0.0, 0.0, 0, 0, Vector2(0.4, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.7), 0.0, 0.0, 0, 0]
@@ -8,7 +8,7 @@ point_count = 3
 offsets = PackedFloat32Array(0, 0.4, 1)
 colors = PackedColorArray(0.2, 0.8, 0.2, 0.6, 0.3, 0.9, 0.3, 0.4, 0.4, 1, 0.4, 0)
 
-[node name="PoisonCloud" type="CPUParticles2D"]
+[node name="PoisonCloud" type="CPUParticles2D" unique_id=678833713]
 amount = 25
 lifetime = 2.0
 randomness = 0.4

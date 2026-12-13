@@ -1,8 +1,6 @@
-[gd_resource type="Resource" script_class="FxPopEffect" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="FxPopEffect" format=3 uid="uid://dyqpqi8awbak4"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/tween/fx_pop_effect.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://csasnp8k0mt0q" path="res://addons/fx/specs/tween/fx_pop_effect.gd" id="1_script"]
 
 [resource]
 script = ExtResource("1_script")
-scale_size = 1.5
-duration = 0.07

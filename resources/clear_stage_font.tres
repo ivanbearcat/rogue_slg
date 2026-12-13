@@ -1,4 +1,4 @@
-[gd_resource type="LabelSettings" load_steps=2 format=3 uid="uid://dwens7d1jb5s2"]
+[gd_resource type="LabelSettings" format=3 uid="uid://dwens7d1jb5s2"]
 
 [ext_resource type="FontFile" uid="uid://cqpfbqec73olb" path="res://fonts/SourceHanSansCN-Bold.otf" id="1_8u0s1"]
 

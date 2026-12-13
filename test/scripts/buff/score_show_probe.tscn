@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b8s4uaxflh441"]
 
-[ext_resource type="Script" path="res://test/scripts/buff/score_show_probe.gd" id="1_probe"]
+[ext_resource type="Script" uid="uid://dd2tcle6bhvdw" path="res://test/scripts/buff/score_show_probe.gd" id="1_probe"]
 
-[node name="ScoreShowProbe" type="Node2D"]
+[node name="ScoreShowProbe" type="Node2D" unique_id=938481022]
 script = ExtResource("1_probe")

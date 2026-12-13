@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="FxSteamEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FxSteamEffect" format=3 uid="uid://dv3tfd3p7grqy"]
 
-[ext_resource type="Script" path="res://addons/fx/specs/particle/fx_steam_effect.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://addons/fx/effects/steam.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://dquegk33dj3ps" path="res://addons/fx/specs/particle/fx_steam_effect.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://mcdb7titayu8" path="res://addons/fx/effects/steam.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
-scene = ExtResource("2_scene")
