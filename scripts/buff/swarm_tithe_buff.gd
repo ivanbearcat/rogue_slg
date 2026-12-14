@@ -8,7 +8,7 @@ func set_buff():
 	buff_texture.set_rich_tooltip(TooltipFormatter.format_buff(buff_meta))
 
 func process_buff():
-	var add_num = int(Current.all_enemy_array.size() * Current.target_score * 0.01)
+	var add_num = int(int(Current.all_enemy_array.size() / 3.0) * Current.target_score * 0.01)
 	if add_num > 0:
 		## 申报制迁移（post-attack-score-balloon）：数值即时生效，播报由 token 承载
 		Current.total_score += add_num

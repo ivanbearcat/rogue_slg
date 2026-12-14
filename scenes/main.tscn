@@ -661,7 +661,7 @@ region = Rect2(137, 12, 102, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1w0nl"]
 atlas = ExtResource("32_5he1u")
-region = Rect2(147, 94, 82, 55)
+region = Rect2(147, 152, 82, 55)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tm6hj"]
 atlas = ExtResource("20_gqmmt")
@@ -2840,9 +2840,9 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -11.111111
-offset_top = -1.4285698
+offset_top = -5.0
 offset_right = 193.24997
-offset_bottom = 38.374996
+offset_bottom = 40.249992
 grow_horizontal = 2
 grow_vertical = 2
 texture = SubResource("AtlasTexture_1w0nl")

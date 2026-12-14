@@ -131,7 +131,7 @@ func test_slime_tide_buff() -> void:
 	assert_eq(c.max_hp, 0, "max_hp should be 0 after clear_buff")
 	assert_eq(c.player_hp, 0, "player_hp should be 0 after clear_buff from 1")
 
-## 2. swarm_tithe_buff - 分数 = enemy_count × target_score × 0.01
+## 2. swarm_tithe_buff - 分数 = int(enemy_count / 3) × target_score × 0.01（不足3个不得分）
 func test_swarm_tithe_buff() -> void:
 	_current_test = "test_swarm_tithe_buff"
 	var c = Current
@@ -145,12 +145,20 @@ func test_swarm_tithe_buff() -> void:
 	buff.process_buff()
 	assert_eq(c.total_score, 0, "No enemies: total_score should not change")
 
-	# 添加5个敌人：5 * 1000 * 0.01 = 50
+	# 不足3个不得分：2个 → 0
 	c.total_score = 0
+	for i in range(2):
+		add_slime(Vector2(i, 0))
+	buff.process_buff()
+	assert_eq(c.total_score, 0, "2 enemies: score should be 0 (less than one group of 3)")
+
+	# 添加5个敌人：int(5/3)=1组，1 * 1000 * 0.01 = 10
+	c.total_score = 0
+	_clear_slimes()
 	for i in range(5):
 		add_slime(Vector2(i, 0))
 	buff.process_buff()
-	assert_eq(c.total_score, int(5 * 1000 * 0.01), "5 enemies: score should be int(5 * 1000 * 0.01)")
+	assert_eq(c.total_score, int(int(5 / 3.0) * 1000 * 0.01), "5 enemies: score should be int(int(5/3) * 1000 * 0.01)")
 
 	# 大量敌人：100个
 	c.total_score = 0
@@ -159,7 +167,7 @@ func test_swarm_tithe_buff() -> void:
 	for i in range(100):
 		add_slime(Vector2(i, 0))
 	buff.process_buff()
-	assert_eq(c.total_score, int(100 * 200 * 0.01), "100 enemies with target_score=200: score should be int(100 * 200 * 0.01)")
+	assert_eq(c.total_score, int(int(100 / 3.0) * 200 * 0.01), "100 enemies with target_score=200: score should be int(int(100/3) * 200 * 0.01)")
 
 ## 3. full_range_assault_buff - die_count == range_size时触发
 func test_full_range_assault_buff() -> void:
