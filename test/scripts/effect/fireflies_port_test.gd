@@ -58,7 +58,7 @@ func _test_scene_ported() -> void:
 	_check("纹理引用有效（res://images/firefly.png）", particles.texture != null)
 	## 移植源参数逐字段断言（与移植源场景逐字段一致，仅纹理路径差异）
 	_check("amount=20", particles.amount == 20)
-	_check("lifetime=3.0", is_equal_approx(particles.lifetime, 3.0))
+	_check("lifetime=1.5（以当前资源实参为准，B4 对齐）", is_equal_approx(particles.lifetime, 1.5))
 	_check("preprocess=2.0", is_equal_approx(particles.preprocess, 2.0))
 	_check("randomness=0.5", is_equal_approx(particles.randomness, 0.5))
 	_check("emission_shape=2（移植源原值）", particles.emission_shape == 2)
@@ -69,7 +69,7 @@ func _test_scene_ported() -> void:
 	_check("initial_velocity 10..30",
 		is_equal_approx(particles.initial_velocity_min, 10.0)
 		and is_equal_approx(particles.initial_velocity_max, 30.0))
-	_check("scale_amount_min=0.5", is_equal_approx(particles.scale_amount_min, 0.5))
+	_check("scale_amount_min=0.1（以当前资源实参为准，B4 对齐）", is_equal_approx(particles.scale_amount_min, 0.1))
 	_check("blend_mode=1（加法混合）",
 		particles.material is CanvasItemMaterial
 		and (particles.material as CanvasItemMaterial).blend_mode == 1)

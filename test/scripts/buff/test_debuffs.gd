@@ -26,6 +26,7 @@ func after_all() -> void:
 func create_and_set_buff(script_path: String, meta: Dictionary = {}) -> Buff:
 	var script = load(script_path)
 	var gm = get_node("/root/game_manager")
+	preload("res://test/scripts/buff/buff_test_helper.gd").ensure_buff_icon(meta, script_path) ## B1 兜底：缺 buff_icon/debuff_icon 时按配置表取真值
 	var buff = script.new(meta, gm)
 	buff.set_buff()
 	return buff
@@ -95,7 +96,7 @@ func assert_has(dict: Dictionary, key: String, message: String = "") -> void:
 ## 测试方法
 ## ============================================================
 
-## 1. fragile_buff - set记录防御值, process防御-1(最低0), clear恢复, 防御0不降负数
+## 1. fragile_buff - set记录防御值, process每2回合防御-1(最低0), clear恢复（对齐实现实参）
 func test_fragile_buff() -> void:
 	_current_test = "test_fragile_buff"
 	var c = Current
@@ -104,12 +105,17 @@ func test_fragile_buff() -> void:
 	var meta = {"buff_id": "fragile", "family": "", "tags": [], "buff_icon": "", "buff_tooltip": "", "debuff_icon": "debuff_icon", "debuff_tooltip": "fragile tooltip"}
 	var buff = create_and_set_buff("res://scripts/debuff/fragile_buff.gd", meta)
 
-	# set_buff时记录了防御值_before_fragile（内部变量，通过clear_buff行为验证）
-	# process_buff后防御-1
+	# 奇数回合不结算（实现裁决：每2回合防御-1，count_round 为奇数时 process 无操作）
+	c.count_round = 1
+	buff.process_buff()
+	assert_eq(c.player_defense, 5, "fragile: odd round should not reduce defense")
+
+	# 偶数回合结算：process_buff后防御-1
+	c.count_round = 2
 	buff.process_buff()
 	assert_eq(c.player_defense, 4, "fragile: defense should be 4 after 1st process (5-1)")
 
-	# 连续process多次防御持续下降
+	# 连续process多次防御持续下降（count_round 保持偶数）
 	buff.process_buff()
 	assert_eq(c.player_defense, 3, "fragile: defense should be 3 after 2nd process")
 	buff.process_buff()

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://ccenboq1dd1r7"]
 
-[ext_resource type="Script" uid="uid://c7qqoll4x0jba" path="res://test/scripts/scene/hotzone_probe.gd" id="1_probe"]
+[ext_resource type="Script" uid="uid://c7qqoll4x0jba" path="res://test/diag/hotzone_probe.gd" id="1_probe"]
 
 [node name="hotzone_probe" type="Node" unique_id=840476396]
 script = ExtResource("1_probe")

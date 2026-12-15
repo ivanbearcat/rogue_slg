@@ -1615,3 +1615,114 @@ Debuff栏,Debuff栏,Debuff Bar,Debuff 欄,Debuff 바,Debuff欄,Barre de Debuffs,
 击杀周围4格（上下左右）内的史莱姆，使用能量时为周围8格（含四角）,击杀周围4格（上下左右）内的史莱姆，使用能量时为周围8格（含四角）,"Kills Slimes in the 4 surrounding tiles (up/down/left/right); when Energy is used, all 8 surrounding tiles (corners included).",周囲4マス（上下左右）のスライムを撃破。エネルギー使用時は周囲8マス（四隅を含む）,주변 4칸(상하좌우)의 슬라임을 처치합니다. 에너지 사용 시 주변 8칸(모서리 포함),擊殺周圍4格（上下左右）內的史萊姆，使用能量時為周圍8格（含四角）,"Tue les slimes dans les 4 cases adjacentes (haut/bas/gauche/droite) ; en utilisant l'Énergie, les 8 cases autour (coins compris).",Tötet Slimes auf den 4 umliegenden Feldern (oben/unten/links/rechts); mit Energie alle 8 umliegenden Felder (Ecken eingeschlossen).,"Elimina a los slimes en las 4 casillas de alrededor (arriba/abajo/izquierda/derecha); al usar Energía, las 8 de alrededor (esquinas incluidas).","Mata os slimes nas 4 casas ao redor (cima/baixo/esquerda/direita); ao usar Energia, as 8 ao redor (cantos incluídos).","Uccide gli slime nelle 4 caselle intorno (su/giù/sinistra/destra); usando l'Energia, tutte e 8 quelle intorno (angoli inclusi)."
 嘲讽,嘲讽,Taunt,挑発,도발,嘲諷,Provocation,Provokation,Provocar,Provocar,Provocazione
 面前反向凹字5格内的史莱姆被强制向英雄方向移动1格，需消耗1能量,面前反向凹字5格内的史莱姆被强制向英雄方向移动1格，需消耗1能量,Slimes within the reversed concave 5-tile zone in front are forced 1 tile toward the hero; costs 1 Energy.,正面反対側の凹字型5マス以内のスライムは、英雄の方向へ強制的に1マス移動。エネルギー1消費,정면 반대쪽 오목 모양 5칸 안의 슬라임은 영웅 방향으로 1칸 강제 이동됩니다. 에너지 1 소모,面前反向凹字5格內的史萊姆被強制向英雄方向移動1格，需消耗1能量,Les slimes dans la zone concave inversée de 5 cases devant sont forcés de se déplacer d'1 case vers le héros ; coûte 1 Énergie.,Slimes innerhalb der umgekehrten konkaven 5-Felder-Zone nach vorn werden 1 Feld in Richtung des Helden gezwungen; kostet 1 Energie.,Los slimes dentro de la zona cóncava invertida de 5 casillas al frente se ven forzados a moverse 1 casilla hacia el héroe; cuesta 1 Energía.,Os slimes dentro da zona côncava invertida de 5 casas à frente são forçados a mover 1 casa em direção ao herói; custa 1 Energia.,Gli slime nella zona concava invertita di 5 caselle davanti sono forzati a spostarsi di 1 casella verso l'eroe; costa 1 Energia.
+"[img=30]res://images/ui_icon/esc.tres[/img]		暂停/菜单
+[img=30]res://images/ui_icon/q.tres[/img]		英雄第一个技能
+[img=30]res://images/ui_icon/w.tres[/img]		英雄第二个技能
+[img=30]res://images/ui_icon/e.tres[/img]		英雄第三个技能
+[img=30]res://images/ui_icon/1.tres[/img]		第一个额外技能
+[img=30]res://images/ui_icon/2.tres[/img]		第二个额外技能
+[img=30]res://images/ui_icon/3.tres[/img]		第三个额外技能
+[img=30]res://images/ui_icon/r.tres[/img]		重置回合
+[img=30]res://images/ui_icon/f.tres[/img]		使用血瓶
+[img=30]res://images/ui_icon/space.tres[/img]		回合结束
+[img=30]res://images/ui_icon/h.tres[/img]		帮助/教学","[img=30]res://images/ui_icon/esc.tres[/img]		暂停/菜单
+[img=30]res://images/ui_icon/q.tres[/img]		英雄第一个技能
+[img=30]res://images/ui_icon/w.tres[/img]		英雄第二个技能
+[img=30]res://images/ui_icon/e.tres[/img]		英雄第三个技能
+[img=30]res://images/ui_icon/1.tres[/img]		第一个额外技能
+[img=30]res://images/ui_icon/2.tres[/img]		第二个额外技能
+[img=30]res://images/ui_icon/3.tres[/img]		第三个额外技能
+[img=30]res://images/ui_icon/r.tres[/img]		重置回合
+[img=30]res://images/ui_icon/f.tres[/img]		使用血瓶
+[img=30]res://images/ui_icon/space.tres[/img]		回合结束
+[img=30]res://images/ui_icon/h.tres[/img]		帮助/教学","[img=30]res://images/ui_icon/esc.tres[/img]		Pause/Menu
+[img=30]res://images/ui_icon/q.tres[/img]		Hero skill 1
+[img=30]res://images/ui_icon/w.tres[/img]		Hero skill 2
+[img=30]res://images/ui_icon/e.tres[/img]		Hero skill 3
+[img=30]res://images/ui_icon/1.tres[/img]		Extra skill 1
+[img=30]res://images/ui_icon/2.tres[/img]		Extra skill 2
+[img=30]res://images/ui_icon/3.tres[/img]		Extra skill 3
+[img=30]res://images/ui_icon/r.tres[/img]		Reset Move
+[img=30]res://images/ui_icon/f.tres[/img]		Use Potion
+[img=30]res://images/ui_icon/space.tres[/img]		End Turn
+[img=30]res://images/ui_icon/h.tres[/img]		Help/Tutorial","[img=30]res://images/ui_icon/esc.tres[/img]		ポーズ/メニュー
+[img=30]res://images/ui_icon/q.tres[/img]		英雄スキル1
+[img=30]res://images/ui_icon/w.tres[/img]		英雄スキル2
+[img=30]res://images/ui_icon/e.tres[/img]		英雄スキル3
+[img=30]res://images/ui_icon/1.tres[/img]		追加スキル1
+[img=30]res://images/ui_icon/2.tres[/img]		追加スキル2
+[img=30]res://images/ui_icon/3.tres[/img]		追加スキル3
+[img=30]res://images/ui_icon/r.tres[/img]		移動リセット
+[img=30]res://images/ui_icon/f.tres[/img]		ポーション使用
+[img=30]res://images/ui_icon/space.tres[/img]		ターン終了
+[img=30]res://images/ui_icon/h.tres[/img]		ヘルプ/チュートリアル","[img=30]res://images/ui_icon/esc.tres[/img]		일시정지/메뉴
+[img=30]res://images/ui_icon/q.tres[/img]		영웅 스킬 1
+[img=30]res://images/ui_icon/w.tres[/img]		영웅 스킬 2
+[img=30]res://images/ui_icon/e.tres[/img]		영웅 스킬 3
+[img=30]res://images/ui_icon/1.tres[/img]		추가 스킬 1
+[img=30]res://images/ui_icon/2.tres[/img]		추가 스킬 2
+[img=30]res://images/ui_icon/3.tres[/img]		추가 스킬 3
+[img=30]res://images/ui_icon/r.tres[/img]		이동 리셋
+[img=30]res://images/ui_icon/f.tres[/img]		물약 사용
+[img=30]res://images/ui_icon/space.tres[/img]		턴 종료
+[img=30]res://images/ui_icon/h.tres[/img]		도움말/튜토리얼","[img=30]res://images/ui_icon/esc.tres[/img]		暫停/選單
+[img=30]res://images/ui_icon/q.tres[/img]		英雄第一個技能
+[img=30]res://images/ui_icon/w.tres[/img]		英雄第二個技能
+[img=30]res://images/ui_icon/e.tres[/img]		英雄第三個技能
+[img=30]res://images/ui_icon/1.tres[/img]		第一個額外技能
+[img=30]res://images/ui_icon/2.tres[/img]		第二個額外技能
+[img=30]res://images/ui_icon/3.tres[/img]		第三個額外技能
+[img=30]res://images/ui_icon/r.tres[/img]		重置回合
+[img=30]res://images/ui_icon/f.tres[/img]		使用血瓶
+[img=30]res://images/ui_icon/space.tres[/img]		回合結束
+[img=30]res://images/ui_icon/h.tres[/img]		幫助/教學","[img=30]res://images/ui_icon/esc.tres[/img]		Pause/Menu
+[img=30]res://images/ui_icon/q.tres[/img]		Compétence du héros 1
+[img=30]res://images/ui_icon/w.tres[/img]		Compétence du héros 2
+[img=30]res://images/ui_icon/e.tres[/img]		Compétence du héros 3
+[img=30]res://images/ui_icon/1.tres[/img]		Compétence supp. 1
+[img=30]res://images/ui_icon/2.tres[/img]		Compétence supp. 2
+[img=30]res://images/ui_icon/3.tres[/img]		Compétence supp. 3
+[img=30]res://images/ui_icon/r.tres[/img]		Réinit. déplacement
+[img=30]res://images/ui_icon/f.tres[/img]		Utiliser une potion
+[img=30]res://images/ui_icon/space.tres[/img]		Fin du tour
+[img=30]res://images/ui_icon/h.tres[/img]		Aide/Tutoriel","[img=30]res://images/ui_icon/esc.tres[/img]		Pause/Menü
+[img=30]res://images/ui_icon/q.tres[/img]		Helden-Skill 1
+[img=30]res://images/ui_icon/w.tres[/img]		Helden-Skill 2
+[img=30]res://images/ui_icon/e.tres[/img]		Helden-Skill 3
+[img=30]res://images/ui_icon/1.tres[/img]		Zusatz-Skill 1
+[img=30]res://images/ui_icon/2.tres[/img]		Zusatz-Skill 2
+[img=30]res://images/ui_icon/3.tres[/img]		Zusatz-Skill 3
+[img=30]res://images/ui_icon/r.tres[/img]		Bewegung zurücksetzen
+[img=30]res://images/ui_icon/f.tres[/img]		Trank verwenden
+[img=30]res://images/ui_icon/space.tres[/img]		Runde beenden
+[img=30]res://images/ui_icon/h.tres[/img]		Hilfe/Tutorial","[img=30]res://images/ui_icon/esc.tres[/img]		Pausa/Menú
+[img=30]res://images/ui_icon/q.tres[/img]		Habilidad del héroe 1
+[img=30]res://images/ui_icon/w.tres[/img]		Habilidad del héroe 2
+[img=30]res://images/ui_icon/e.tres[/img]		Habilidad del héroe 3
+[img=30]res://images/ui_icon/1.tres[/img]		Habilidad extra 1
+[img=30]res://images/ui_icon/2.tres[/img]		Habilidad extra 2
+[img=30]res://images/ui_icon/3.tres[/img]		Habilidad extra 3
+[img=30]res://images/ui_icon/r.tres[/img]		Reiniciar movimiento
+[img=30]res://images/ui_icon/f.tres[/img]		Usar poción
+[img=30]res://images/ui_icon/space.tres[/img]		Terminar turno
+[img=30]res://images/ui_icon/h.tres[/img]		Ayuda/Tutorial","[img=30]res://images/ui_icon/esc.tres[/img]		Pausa/Menu
+[img=30]res://images/ui_icon/q.tres[/img]		Habilidade do herói 1
+[img=30]res://images/ui_icon/w.tres[/img]		Habilidade do herói 2
+[img=30]res://images/ui_icon/e.tres[/img]		Habilidade do herói 3
+[img=30]res://images/ui_icon/1.tres[/img]		Habilidade extra 1
+[img=30]res://images/ui_icon/2.tres[/img]		Habilidade extra 2
+[img=30]res://images/ui_icon/3.tres[/img]		Habilidade extra 3
+[img=30]res://images/ui_icon/r.tres[/img]		Redefinir movimento
+[img=30]res://images/ui_icon/f.tres[/img]		Usar poção
+[img=30]res://images/ui_icon/space.tres[/img]		Encerrar turno
+[img=30]res://images/ui_icon/h.tres[/img]		Ajuda/Tutorial","[img=30]res://images/ui_icon/esc.tres[/img]		Pausa/Menù
+[img=30]res://images/ui_icon/q.tres[/img]		Abilità dell'eroe 1
+[img=30]res://images/ui_icon/w.tres[/img]		Abilità dell'eroe 2
+[img=30]res://images/ui_icon/e.tres[/img]		Abilità dell'eroe 3
+[img=30]res://images/ui_icon/1.tres[/img]		Abilità extra 1
+[img=30]res://images/ui_icon/2.tres[/img]		Abilità extra 2
+[img=30]res://images/ui_icon/3.tres[/img]		Abilità extra 3
+[img=30]res://images/ui_icon/r.tres[/img]		Reimposta movimento
+[img=30]res://images/ui_icon/f.tres[/img]		Usa pozione
+[img=30]res://images/ui_icon/space.tres[/img]		Fine turno
+[img=30]res://images/ui_icon/h.tres[/img]		Aiuto/Tutorial"

@@ -26,6 +26,7 @@ func after_all() -> void:
 func create_and_set_buff(script_path: String, meta: Dictionary = {}) -> Buff:
 	var script = load(script_path)
 	var gm = get_node("/root/game_manager")
+	preload("res://test/scripts/buff/buff_test_helper.gd").ensure_buff_icon(meta, script_path) ## B1 兜底：缺 buff_icon/debuff_icon 时按配置表取真值
 	var buff = script.new(meta, gm)
 	buff.set_buff()
 	return buff
@@ -423,11 +424,11 @@ func test_chromatic_frenzy_buff() -> void:
 	await buff.process_buff()
 	assert_eq(Current.total_score, int(100 * 0.30), "3 colors killed: should add int(once*0.30)")
 
-	# ≤1色→-5%
+	# ≤1色→-5%（total_score setter 钳制非负：垫底分 10 避免钳制掩盖负向加算）
 	Current.killed_slime_colors = ["green"]
-	Current.total_score = 0
+	Current.total_score = 10
 	await buff.process_buff()
-	assert_eq(Current.total_score, int(100 * -0.05), "1 color killed: should add int(once*-0.05)")
+	assert_eq(Current.total_score, 5, "1 color killed: 10 + int(once*-0.05) should be 5")
 
 	# 2色→无效果
 	Current.killed_slime_colors = ["green", "red"]
@@ -435,8 +436,8 @@ func test_chromatic_frenzy_buff() -> void:
 	await buff.process_buff()
 	assert_eq(Current.total_score, 0, "2 colors killed: should not change score")
 
-	# 无击杀→-5%（0色≤1色）
+	# 无击杀→-5%（0色≤1色，同样垫底分避开钳制）
 	Current.killed_slime_colors = []
-	Current.total_score = 0
+	Current.total_score = 10
 	await buff.process_buff()
-	assert_eq(Current.total_score, int(100 * -0.05), "0 colors killed: should add int(once*-0.05)")
+	assert_eq(Current.total_score, 5, "0 colors killed: 10 + int(once*-0.05) should be 5")

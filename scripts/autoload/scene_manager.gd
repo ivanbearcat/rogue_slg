@@ -46,7 +46,11 @@ func create_scene(scene_name: StringName) -> Node:
 	return load(scene_path).instantiate()
 
 ## 在后台线程预加载场景资源（大场景如 main 建议在菜单界面期间调用）
+## headless 下直接跳过：4.8 无头环境 threaded 编译断链/永不完成（体检实证），
+## 不发起 threaded request，后续 change_scene_preloaded 走既有同步回退路径。
 func preload_scene(view_name: StringName) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	ResourceLoader.load_threaded_request("res://scenes/" + view_name + ".tscn")
 
 ## 等待预加载完成后切换场景；未调用 preload_scene 时自动退回同步加载

@@ -1,7 +1,7 @@
 extends Node
 
 ## 一次性诊断脚本：复现"技能按下后悬停无红框、点击无效"链路（只读取证，不修改游戏逻辑）
-## 用法: Godot_v4.7-stable_win64.exe --headless --path . res://test/scripts/scene/skill_hover_diag.tscn -- --skill=1
+## 用法: Godot_v4.7-stable_win64.exe --headless --path . res://test/diag/skill_hover_diag.tscn -- --skill=1
 ## 参数 --skill=1/2/3 指定诊断的技能编号，默认 1
 ## 另有 --mode=empower：赋能切换同步回归（fix-skill-access-and-empower-sync tasks 1.4）
 

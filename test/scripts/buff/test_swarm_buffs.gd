@@ -26,6 +26,7 @@ func after_all() -> void:
 func create_and_set_buff(script_path: String, meta: Dictionary = {}) -> Buff:
 	var script = load(script_path)
 	var gm = get_node("/root/game_manager")
+	preload("res://test/scripts/buff/buff_test_helper.gd").ensure_buff_icon(meta, script_path) ## B1 兜底：缺 buff_icon/debuff_icon 时按配置表取真值
 	var buff = script.new(meta, gm)
 	buff.set_buff()
 	return buff
@@ -108,28 +109,26 @@ func test_slime_tide_buff() -> void:
 	var c = Current
 	c.player_hp = 3
 	c.max_hp = 3
+	c.slime_tide_pending = 0
 
 	var meta = {"buff_id": "slime_tide", "family": "swarm", "tags": ["passive"]}
 	var buff = create_and_set_buff("res://scripts/buff/slime_tide_buff.gd", meta)
 
-	# set_buff后HP和max_hp各+1
-	assert_eq(c.max_hp, 4, "max_hp should increase by 1 after set_buff")
-	assert_eq(c.player_hp, 4, "player_hp should increase by 1 after set_buff")
+	# set_buff（生命>50%）：不改HP（实现裁决：潮涌是 pending 机制，非 HP 加成），
+	# 购买时立即置 pending 使下回合生成就生效
+	assert_eq(c.max_hp, 3, "max_hp unchanged after set_buff (tide is pending-based, not hp-based)")
+	assert_eq(c.player_hp, 3, "player_hp unchanged after set_buff")
+	assert_eq(c.slime_tide_pending, 1, "slime_tide_pending +1 after set_buff (hp > 50%)")
 
-	# clear_buff后HP和max_hp各-1
+	# clear_buff无操作（pending 不回退）
 	buff.clear_buff()
-	assert_eq(c.max_hp, 3, "max_hp should decrease by 1 after clear_buff")
-	assert_eq(c.player_hp, 3, "player_hp should decrease by 1 after clear_buff")
+	assert_eq(c.slime_tide_pending, 1, "clear_buff should not revert slime_tide_pending")
 
-	# 边界：HP已为0时clear
-	c.player_hp = 0
-	c.max_hp = 0
+	# 边界：HP ≤ 50% 时不置 pending
+	c.player_hp = 1
+	c.slime_tide_pending = 0
 	buff.set_buff()
-	assert_eq(c.max_hp, 1, "max_hp should be 1 after set_buff from 0")
-	assert_eq(c.player_hp, 1, "player_hp should be 1 after set_buff from 0")
-	buff.clear_buff()
-	assert_eq(c.max_hp, 0, "max_hp should be 0 after clear_buff")
-	assert_eq(c.player_hp, 0, "player_hp should be 0 after clear_buff from 1")
+	assert_eq(c.slime_tide_pending, 0, "hp <= 50%: set_buff should not add pending")
 
 ## 2. swarm_tithe_buff - 分数 = int(enemy_count / 3) × target_score × 0.01（不足3个不得分）
 func test_swarm_tithe_buff() -> void:
@@ -324,6 +323,8 @@ func test_swarm_overlord_buff() -> void:
 	_clear_slimes()
 
 	# 触发闪光契约（新）：flash_icon 仅闪自身；无 texture 时不报错、不产生闪光效果
+	##（图标兜底落地后 set_buff 会真实建出 buff_texture，显式置空以复现"无 texture"前提）
+	buff.buff_texture = null
 	var tweens_before_flash = get_tree().get_processed_tweens().size()
 	buff.flash_icon()
 	assert_eq(get_tree().get_processed_tweens().size(), tweens_before_flash, "flash_icon without texture: no flash effect, no error")
@@ -393,7 +394,7 @@ func test_power_slime_bounty_buff() -> void:
 	buff.process_buff()
 	assert_eq(c.total_score, int(1000 * 0.40), "killed_power_slime=true: score should be int(once_total_score * 0.40)")
 
-## 12. extra_power_slime_buff - set时power_slime_num+1, clear时-1
+## 12. extra_power_slime_buff - set时power_slime_num+1（clear无回退：run级永久被动，config实参裁决）
 func test_extra_power_slime_buff() -> void:
 	_current_test = "test_extra_power_slime_buff"
 	var c = Current
@@ -405,11 +406,11 @@ func test_extra_power_slime_buff() -> void:
 	# set_buff后power_slime_num+1
 	assert_eq(c.power_slime_num, 3, "power_slime_num should increase by 1 after set_buff")
 
-	# clear_buff后power_slime_num-1
+	# clear_buff无操作（"能量史莱姆总量+1"为run级永久加成，不随clear回退）
 	buff.clear_buff()
-	assert_eq(c.power_slime_num, 2, "power_slime_num should decrease by 1 after clear_buff")
+	assert_eq(c.power_slime_num, 3, "clear_buff should not revert power_slime_num (permanent passive)")
 
-## 13. power_cap_up_buff - set时max_power+1, clear时-1
+## 13. power_cap_up_buff - set时max_power+1（clear无回退：run级永久被动，config实参裁决）
 func test_power_cap_up_buff() -> void:
 	_current_test = "test_power_cap_up_buff"
 	var c = Current
@@ -421,9 +422,9 @@ func test_power_cap_up_buff() -> void:
 	# set_buff后max_power+1
 	assert_eq(c.max_power, 4, "max_power should increase by 1 after set_buff")
 
-	# clear_buff后max_power-1
+	# clear_buff无操作（"能量上限+1"为run级永久加成，不随clear回退）
 	buff.clear_buff()
-	assert_eq(c.max_power, 3, "max_power should decrease by 1 after clear_buff")
+	assert_eq(c.max_power, 4, "clear_buff should not revert max_power (permanent passive)")
 
 ## 14. test_swarm_call_pre_enemy_turn - swarm_call在pre_enemy_turn时序下检测<3并设置pending
 func test_swarm_call_pre_enemy_turn() -> void:

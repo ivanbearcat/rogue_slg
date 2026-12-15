@@ -26,6 +26,7 @@ func after_all() -> void:
 func create_and_set_buff(script_path: String, meta: Dictionary = {}):
 	var script = load(script_path)
 	var gm = get_node("/root/game_manager")
+	preload("res://test/scripts/buff/buff_test_helper.gd").ensure_buff_icon(meta, script_path) ## B1 兜底：缺 buff_icon/debuff_icon 时按配置表取真值
 	var buff = script.new(meta, gm)
 	buff.set_buff()
 	return buff

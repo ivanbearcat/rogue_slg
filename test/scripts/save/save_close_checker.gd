@@ -4,6 +4,9 @@ extends SceneTree
 ## 用法: godot --headless --path . --script res://test/scripts/save/save_close_checker.gd
 ## 前置: save_close_test.tscn 已跑完并退出进程（应已落盘最近回合边界快照）
 ## 断言: save.bin 存在 + 完整解码 + 版本识别 + 回合边界无锁 + 主档清形（无 save.corrupt）
+## 运行契约：本脚本必须紧跟 save_close_test.tscn 运行，中间不得插入其它测试——
+##   save_flow_test、totals_probe 等会清空/改写共享存档槽（user://save.bin），
+##   插在中间会令本 checker 误报（读到的是别的测试留下的槽位状态）。
 
 var _passed := 0
 var _failed := 0

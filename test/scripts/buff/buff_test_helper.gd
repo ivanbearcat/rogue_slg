@@ -322,6 +322,46 @@ static func make_buff_meta(buff_id: String = "test_buff", family: String = "",
 		"debuff_tooltip": debuff_tooltip,
 	}
 
+## ============================================================
+## buff/debuff 图标兜底（B1 测试体检修复，design D2）
+## ============================================================
+## 通用占位图标（确认存在于 images/ 下）
+const PLACEHOLDER_BUFF_ICON := "res://images/buff_icon/iron_wall.png"
+const PLACEHOLDER_DEBUFF_ICON := "res://images/debuff_icon/point_seal.png"
+
+## meta 缺图标键时按 buff_id 从配置 JSON 取真实图标路径，对齐生产 meta 形状：
+## buff 脚本首行即 load(buff_meta["buff_icon"])，debuff 脚本为 debuff_icon，
+## 缺键/空值/路径不存在会让 set_buff 中断，属性断言全部落空。
+## script_path 含 "/debuff/" 时按 debuff 处理（查 config/debuff.json 的 debuff_id）；
+## 配置表查不到时用一张确认存在的通用占位图标。
+static func ensure_buff_icon(meta: Dictionary, script_path: String = "") -> Dictionary:
+	var is_debuff := script_path.contains("/debuff/")
+	var icon_key := "debuff_icon" if is_debuff else "buff_icon"
+	var id_key := "debuff_id" if is_debuff else "buff_id"
+	var json_path := "res://config/debuff.json" if is_debuff else "res://config/buff.json"
+	var icon = meta.get(icon_key, "")
+	if icon != "" and ResourceLoader.exists(icon):
+		return meta
+	var buff_id: String = meta.get("buff_id", "")
+	if buff_id != "":
+		for row in _load_json_rows(json_path):
+			if row.get(id_key, "") == buff_id:
+				var real_icon: String = row.get(icon_key, "")
+				if real_icon != "" and ResourceLoader.exists(real_icon):
+					meta[icon_key] = real_icon
+					return meta
+				break
+	meta[icon_key] = PLACEHOLDER_DEBUFF_ICON if is_debuff else PLACEHOLDER_BUFF_ICON
+	return meta
+
+## 静态环境读 JSON 数组（不依赖 autoload，直接 FileAccess）
+static func _load_json_rows(path: String) -> Array:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return []
+	var parsed = JSON.parse_string(f.get_as_text())
+	return parsed if parsed is Array else []
+
 ## 创建 MockSlime 并加入 all_enemy_array
 static func add_slime(mock_current: MockCurrent, grid_index: Vector2 = Vector2.ZERO,
 	color: String = "green", point: int = 1, is_power: bool = false) -> MockSlime:

@@ -1,6 +1,6 @@
 ﻿extends Node2D
 ## buff-float-icon 行为验证探针（真实 EffectManager/场景实例/buff_meta）
-## 用法: godot --path <项目> res://test/scripts/buff/float_icon_probe.tscn
+## 用法: godot --path <项目> res://test/visual/float_icon_probe.tscn
 ## 每个 spec 场景截图保存到 test/scripts/buff/out/float_icon/，并打印行为断言结果
 
 const OUT_DIR := "res://test/scripts/buff/out/float_icon"

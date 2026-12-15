@@ -1,5 +1,7 @@
 extends SceneTree
-## 回归验证脚本（一次性）：splash 启动场景经 SceneManager 切两次场景后必须被释放
+## 回归验证脚本（活测试，test-suite-hygiene 6.3 转正）：splash 启动场景经 SceneManager 切两次场景后必须被释放
+## （2026-12-15 B3 headless 同步回退落地后 -s 直跑 EXIT_CODE=0，转正并入回归口径；挂载检查已按
+##  main.tscn 根节点名 game_manager 修正——旧版查找 "main" 永远落空）
 ## 用法：godot --headless -s test/scripts/scene/splash_leak_regression.gd --path .
 ## 断言：进入 main 后，/root 下不存在 SplashMenu / HeroSelect；且 current_scene == main 根
 
@@ -33,13 +35,13 @@ func _run() -> void:
 	print("[regression] step2: change_scene(main) 开始")
 	root.get_node("/root/SceneManager").change_scene(&"main")
 	print("[regression] step2: change_scene 返回")
-	# 等待 deferred 挂载
+	# 等待 deferred 挂载（main.tscn 根节点名为 game_manager，非 "main"）
 	for i in 60:
 		await process_frame
-		if root.get_node_or_null("main") != null:
+		if root.get_node_or_null("game_manager") != null:
 			break
 	print("[regression] step2: 挂载等待结束")
-	var main: Node = root.get_node_or_null("main")
+	var main: Node = root.get_node_or_null("game_manager")
 	_check(main != null, "main 未挂载")
 	if main == null:
 		quit(1)

@@ -1,6 +1,6 @@
 extends Node2D
 ## score-board-delta-float 行为验证探针（真实 Current setter / EffectManager / float_number 场景实例）
-## 用法: godot --path <项目> res://test/scripts/buff/score_board_float_probe.tscn
+## 用法: godot --path <项目> res://test/visual/score_board_float_probe.tscn
 ##
 ## 覆盖 spec 场景（对照 openspec/changes/score-board-delta-float/specs）：
 ##   基础分值增减飘字     —— 卡牌增/减、封印清零(8→0 红 -8)、mul 实际增量(+2)、

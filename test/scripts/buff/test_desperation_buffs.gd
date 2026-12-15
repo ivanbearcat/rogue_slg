@@ -26,6 +26,7 @@ func after_all() -> void:
 func create_and_set_buff(script_path: String, meta: Dictionary = {}) -> Buff:
 	var script = load(script_path)
 	var gm = get_node("/root/game_manager")
+	preload("res://test/scripts/buff/buff_test_helper.gd").ensure_buff_icon(meta, script_path) ## B1 兜底：缺 buff_icon/debuff_icon 时按配置表取真值
 	var buff = script.new(meta, gm)
 	buff.set_buff()
 	return buff
@@ -83,7 +84,10 @@ func assert_gte(actual, than, message: String = "") -> void:
 ## 测试方法
 ## ============================================================
 
-## 1. iron_wall_buff - set时player_defense+1, clear时-1
+## 1. iron_wall_buff - set时player_defense+1（clear无回退）
+## 裁决（design D3）：商店购买经 game_manager._set_buff 以 ALWAYS 生命周期注册，
+## BuffSystem 仅对 ONCE/STAGE/ELITE 调 clear_buff，run 级清空为静默丢弃不调 clear_buff
+## ——生产不存在 iron_wall 的移除路径，"防御+1"为 run 级永久加成，clear 不回退。
 func test_iron_wall_buff() -> void:
 	_current_test = "test_iron_wall_buff"
 	var c = Current
@@ -95,16 +99,14 @@ func test_iron_wall_buff() -> void:
 	# set_buff后defense+1
 	assert_eq(c.player_defense, 3, "player_defense should increase by 1 after set_buff")
 
-	# clear_buff后defense-1
+	# clear_buff无操作（永久被动，不随clear回退）
 	buff.clear_buff()
-	assert_eq(c.player_defense, 2, "player_defense should decrease by 1 after clear_buff")
+	assert_eq(c.player_defense, 3, "clear_buff should not revert player_defense (permanent passive)")
 
-	# 边界：defense=0时set再clear
+	# 边界：defense=0时set
 	c.player_defense = 0
 	buff.set_buff()
 	assert_eq(c.player_defense, 1, "player_defense should be 1 after set_buff from 0")
-	buff.clear_buff()
-	assert_eq(c.player_defense, 0, "player_defense should be 0 after clear_buff")
 
 ## 3. life_barrier_buff - HP≤2时+2防御, HP>2时不加, clear时减2防御（如果在低HP状态下加的）
 func test_life_barrier_buff() -> void:

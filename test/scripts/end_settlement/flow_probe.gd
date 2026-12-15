@@ -4,6 +4,8 @@ extends Node
 ## 用法: godot --headless --path . res://test/scripts/end_settlement/flow_probe.tscn
 
 func _ready() -> void:
+	## 挂具自保（bgm_routing_smoke_test 同款）：change_scene 会释放原 current_scene
+	get_tree().current_scene = null
 	_run()
 
 func _probe_run_end(result) -> void:
