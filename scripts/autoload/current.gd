@@ -34,7 +34,15 @@ var all_hero_array: Array:
 ## 包含所有史莱姆的字典
 var all_enemy_array: Array:
 	get:
-		return game_manager.get_node("enemys").get_children()
+		var _enemy_array: Array = []
+		for slime in game_manager.get_node("enemys").get_children():
+			## 已判死实体不计入（slime-death-hit-frame）：死亡判定在攻击点击瞬间完成，
+			## die 动画在命中帧门闸后才起播、播完晚于 post_attack/pre_enemy_turn 管线，
+			## 期间实体仍在树——计入会让场数量类 buff（潮涌供奉/狂潮碾压/潮涌呼唤等）、
+			## 回合扣血、重掷/迁徙、再攻击目标选取读到虚高值
+			if not slime.get("is_dying"):
+				_enemy_array.append(slime)
+		return _enemy_array
 ## 包含所有敌人格子的数组
 @onready var all_enemy_grid_index_array: Array:
 	get:

@@ -120,11 +120,15 @@ func skill_attack():
 	Current.slime_die_sum = 0
 	Current.killed_slime_colors = []
 	Current.pattern_kill_sum = 0
+	## 能量史莱姆击杀标记按次攻击重置（能量猎赏按"这次得分"结算，口径同上三个击杀计数）
+	Current.killed_power_slime = false
 	## 击杀抖动档位跟踪：本次结算击杀含精英/BOSS → 重档，纯普通史莱姆 → 中档
 	var kill_shake_heavy := false
 	## 死亡名单（slime-death-hit-frame design D3）：数据计算留在点击瞬间，
 	## 仅收集待死亡史莱姆，die 动画改在命中帧门闸后统一起播
 	var death_slimes: Array = []
+	## 能量史莱姆名单（单次取用：getter 每次访问重建数组，避免死亡循环内逐只重建）
+	var power_slimes: Array = Current.power_slime_array
 	var scored_dice_copy = Current.scored_dice_info.duplicate()
 	for slime in Current.all_enemy_array:
 		if slime.enemy_grid_index in Current.skill_attack_range:
@@ -146,6 +150,17 @@ func skill_attack():
 					break
 			if _matched:
 				Current.pattern_kill_sum += 1
+			## 判死即标记（数据瞬间，slime-death-hit-frame）：die 动画门闸后才起播、
+			## 播完晚于 post_attack/pre_enemy_turn 管线，期间节点仍在场——
+			## 此刻起场口径（all_enemy_array）不再计入，防 dying 实体被
+			## 场数量类 buff/扣血/重掷/再攻击目标重复计入
+			slime.set("is_dying", true)
+			## 能量史莱姆击杀标记（能量猎赏用）：死亡判定在点击瞬间已确定，数据即时置位。
+			## die 动画在命中帧门闸后才起播（slime-death-hit-frame），其 animation_finished
+			## 晚于 post_attack 管线（门闸0.6s+得分等待0.5s≈1.1s，die 播完≈1.6s）——
+			## 由动画结束事件置位会让能量猎赏永远读到 false 而漏判不加分
+			if slime in power_slimes:
+				Current.killed_power_slime = true
 			death_slimes.append(slime)
 	## 门槛通过的精英/BOSS史莱姆击杀后清除ELITE debuff
 	if not gate_passed_slimes.is_empty():
@@ -192,15 +207,34 @@ func skill_attack():
 		await Tools.time_sleep(0.05)
 	Current.hero.hero_state_machine.transition_to("end")
 	Current.action_lock = false
-	## 设置掉落格子骰子消耗标记（drop_hunter用，必须在post_attack buff之前设置）
-	## 如果掉落格子骰子参与了计分（在scored_dice中），则标记为true
+	## 掉落格子骰子消耗标记（drop_hunter用）+ 掉落骰子数量（掉落惩罚用）——
+	## 都必须在 post_attack buff 之前确定：掉落惩罚 debuff 在管线内读取
+	## dropped_dice_count，原先在 _process_dropped_dice（管线后）才写入，
+	## 管线读到的是上次攻击的陈旧值（惩罚滞后一次攻击）。口径与
+	## _process_dropped_dice 一致：攻击输入 − 参与计分 = 掉落集合，
+	## 再排除掉落格子原骰（非新掉落，不计数）
+	var _drop_slot_scored := false
 	if Current.drop_slot_dice != null:
-		var _found_in_scored := false
 		for dice in Current.scored_dice_info:
 			if dice[0] == Current.drop_slot_dice[0] and dice[1] == Current.drop_slot_dice[1]:
-				_found_in_scored = true
+				_drop_slot_scored = true
 				break
-		Current.drop_slot_consumed_this_turn = _found_in_scored
+	Current.drop_slot_consumed_this_turn = _drop_slot_scored
+	var _dropped_count := 0
+	var _scored_copy: Array = Current.scored_dice_info.duplicate()
+	for dice in attack_slime_array_info:
+		var _found := false
+		for i in range(_scored_copy.size()):
+			if _scored_copy[i][0] == dice[0] and _scored_copy[i][1] == dice[1]:
+				_scored_copy.remove_at(i)
+				_found = true
+				break
+		if not _found:
+			_dropped_count += 1
+	## 掉落格子原骰若未参与计分，会落在上面的未计分集合里，但它不是新掉落的
+	if Current.drop_slot_dice != null and not _drop_slot_scored:
+		_dropped_count -= 1
+	Current.dropped_dice_count = _dropped_count
 	### 攻击后buff：直接 await 管线（do_post_attack_buff 全项目单订阅者、单发射点，
 	### EventBus 转发在此刻等价于直调——直调以取得"结算完成 + 申报列表齐"的确定时点；
 	### 申报制下管线零硬等待、即时结算，唯一的跨帧点是 slime_rebirth 的生成等待）

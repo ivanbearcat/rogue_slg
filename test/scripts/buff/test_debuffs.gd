@@ -145,7 +145,8 @@ func test_fragile_buff() -> void:
 	buff2.clear_buff()
 	assert_eq(c.player_defense, 0, "fragile: defense restores to 0 after clear_buff (original was 0)")
 
-## 2. attack_weaken_buff - process时分数减少15%, total_score=100减15, total_score=0不减
+## 2. attack_weaken_buff - process时按本次攻击得分(once_total_score)减少15%，
+## once_total_score=100减15，once_total_score=0不减
 func test_attack_weaken_buff() -> void:
 	_current_test = "test_attack_weaken_buff"
 	var c = Current
@@ -153,25 +154,28 @@ func test_attack_weaken_buff() -> void:
 	var meta = {"buff_id": "attack_weaken", "family": "", "tags": [], "buff_icon": "", "buff_tooltip": "", "debuff_icon": "debuff_icon", "debuff_tooltip": "attack score down tooltip"}
 	var buff = create_and_set_buff("res://scripts/debuff/attack_weaken_buff.gd", meta)
 
-	# total_score=100时减少15（int(100*0.15)=15）
-	c.total_score = 100
+	# once_total_score=100时减少15（int(100*0.15)=15）
+	c.once_total_score = 100
+	c.total_score = 200
 	buff.process_buff()
-	assert_eq(c.total_score, 85, "attack_weaken: total_score should be 85 after process (100-15)")
+	assert_eq(c.total_score, 185, "attack_weaken: total_score should be 185 after process (200-15, base=once_total_score)")
 
-	# total_score=0时不减少
-	c.total_score = 0
-	buff.process_buff()
-	assert_eq(c.total_score, 0, "attack_weaken: total_score should stay 0 when already 0")
-
-	# total_score=50时减少7（int(50*0.15)=7）
+	# once_total_score=0时（空攻）不减少
+	c.once_total_score = 0
 	c.total_score = 50
+	buff.process_buff()
+	assert_eq(c.total_score, 50, "attack_weaken: total_score should stay 50 when once_total_score is 0")
+
+	# once_total_score=50时减少7（int(50*0.15)=7）
+	c.once_total_score = 50
 	buff.process_buff()
 	assert_eq(c.total_score, 43, "attack_weaken: total_score should be 43 after process (50-7)")
 
-	# total_score=3时减少0（int(3*0.15)=int(0.45)=0）
-	c.total_score = 3
+	# once_total_score=3时减少0（int(3*0.15)=int(0.45)=0）
+	c.once_total_score = 3
+	c.total_score = 43
 	buff.process_buff()
-	assert_eq(c.total_score, 3, "attack_weaken: total_score should stay 3 when int(3*0.15)=0")
+	assert_eq(c.total_score, 43, "attack_weaken: total_score should stay 43 when int(3*0.15)=0")
 
 	# clear_buff释放debuff_texture
 	buff.clear_buff()

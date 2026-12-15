@@ -61,7 +61,7 @@ const SOUNDS := {
 const DICE_WAVE_ECHO_DELAYS: Array[float] = [0.06, 0.12]
 const DICE_WAVE_ECHO_VOLUME_DB := -12.0
 const DICE_WAVE_ECHO_PITCH_JITTER := 0.04
-## 环境音目标音量与淡化时长（task 2.2 试听校准入口：默认值起步，实机试听后回写定稿值）
+## 环境音目标音量与淡化时长（task 2.2 试听校准入口；2026-12-15 实机试听通过，定稿值回写于此）
 const AMBIENT_VOLUME_DB := -8.0
 const AMBIENT_FADE_IN_SEC := 1.5
 const AMBIENT_FADE_OUT_SEC := 1.0

@@ -30,6 +30,11 @@ var enemy_type: int = 1
 var is_elite: bool = false
 ## 是否为BOSS史莱姆
 var is_boss: bool = false
+## 已判死标记（slime-death-hit-frame）：死亡判定在攻击点击瞬间完成，die 动画在
+## 命中帧门闸后才起播、播完晚于 post_attack 管线——判死后节点释放前的窗口内，
+## 场口径（Current.all_enemy_array）不再计入本实体（过滤见 current.gd getter），
+## 防止 dying 实体被场数量类 buff/扣血/重掷/再攻击目标重复计入
+var is_dying: bool = false
 ## 骰型门槛类型: "duizi", "shunzi", "tongse", "tongdui", "tongshun"
 var gate_type: String = ""
 ## 骰型门槛所需骰数
@@ -85,10 +90,10 @@ func _on_animated_sprite_2d_animation_finished() -> void:
 	game_manager.add_exp(1)
 	if self in Current.transformable_slime_array:
 		Current.transformable_slime_array.erase(self)
-	## 增加能量
+	## 增加能量（击杀标记 killed_power_slime 已由 skill_attack 在点击瞬间置位：
+	## die 动画晚于 post_attack 管线播完，动画结束才置位会漏判能量猎赏）
 	if self.animated_sprite_2d.material.get_shader_parameter("is_high_light") and \
 	self.animated_sprite_2d.material.get_shader_parameter("outline_color") == Color(0.0, 18.892, 18.892):
-		Current.killed_power_slime = true
 		## 等待攻击动作完成后再加能量
 		while "skill_attack" in Current.public_lock_array:
 			await Tools.time_sleep(0.1)
