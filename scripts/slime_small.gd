@@ -26,10 +26,20 @@ var target_position: Vector2:
 		if value != Vector2.ZERO:
 			_start_move_tween(value)
 var enemy_type: int = 1
-## 是否为精英史莱姆
-var is_elite: bool = false
-## 是否为BOSS史莱姆
-var is_boss: bool = false
+## 是否为精英史莱姆（design D1）：setter 触发换装——节点已就绪（在树）时即时换装，
+## 未入树（读档重建/预生成路径"先赋标志后入树"）时只存标志，由 _ready() 按标志兜底刷一次
+var is_elite: bool = false:
+	set(value):
+		## Godot 4 属性 setter 内同名赋值即写回 backing 字段，不会递归
+		is_elite = value
+		if is_node_ready():
+			_apply_tier_visual()
+## 是否为BOSS史莱姆（同 is_elite 时序守卫；tier 解析优先级 BOSS > 精英）
+var is_boss: bool = false:
+	set(value):
+		is_boss = value
+		if is_node_ready():
+			_apply_tier_visual()
 ## 已判死标记（slime-death-hit-frame）：死亡判定在攻击点击瞬间完成，die 动画在
 ## 命中帧门闸后才起播、播完晚于 post_attack 管线——判死后节点释放前的窗口内，
 ## 场口径（Current.all_enemy_array）不再计入本实体（过滤见 current.gd getter），
@@ -65,6 +75,96 @@ var dice_to_frame_dice: Dictionary = {
 const FRAME_SFX := {
 	"die": {1: "slime_die"},
 }
+
+## ============================================================
+## tier（精英/BOSS）独立形象（design D1/D2）：不新增场景，运行时按
+## (tier, 颜色) 键构建 SpriteFrames 并懒建缓存；动画名保持 idle/die
+## ============================================================
+
+## tier 精灵表文件名前缀（文件名约定：{prefix}_{color}.png，绿色为无后缀主表）
+const TIER_SHEET_PREFIX := {
+	"elite": "elite_Slime",
+	"boss": "boss_Slime",
+}
+## tier 级体型缩放常量（design D5 预留：新表仍 32×32 帧，四族色同屏视觉校验后再定值）
+const TIER_VISUAL_SCALE := {
+	"elite": 0.7,
+	"boss": 0.8,
+}
+## 切帧矩形（与 .tscn 逐帧对齐）：32×32/帧，idle 六帧 x=0..160、die 五帧 x=288..416
+const SHEET_FRAME_SIZE := 32
+const IDLE_FRAME_COUNT := 6
+const DIE_FRAME_START_X := 288
+const DIE_FRAME_COUNT := 5
+
+## (tier, 颜色) → SpriteFrames 运行时构建缓存（跨实例静态共享，懒建）
+static var _tier_frames_cache: Dictionary = {}
+
+func _ready() -> void:
+	## 兜底刷一次：读档重建路径"先赋标志、后入树"，setter 时未就绪只存了标志
+	_apply_tier_visual()
+
+## tier 键：boss > elite > ""（普通史莱姆保持场景自带贴图）
+func _tier_key() -> String:
+	if is_boss:
+		return "boss"
+	if is_elite:
+		return "elite"
+	return ""
+
+## 应用 tier 视觉：按 (tier, 颜色) 换 SpriteFrames 与体型缩放
+func _apply_tier_visual() -> void:
+	var tier := _tier_key()
+	if tier.is_empty():
+		return
+	var color: String = Tools.SLIME_COLOR_DICT.get(Tools.fetch_slime_scene(self), "green")
+	var frames := _get_tier_frames(tier, color)
+	if frames == null:
+		return  ## 精灵表缺失：安全降级保持默认形象（不阻断流程）
+	var was_playing := animated_sprite_2d.is_playing()
+	var current_anim: StringName = animated_sprite_2d.animation
+	animated_sprite_2d.sprite_frames = frames
+	animated_sprite_2d.scale = Vector2.ONE * TIER_VISUAL_SCALE[tier]
+	## 动画名契约（idle/die）不变：原动画仍在新表中则续播，否则回 idle
+	if frames.has_animation(current_anim):
+		if was_playing:
+			animated_sprite_2d.play(current_anim)
+	else:
+		animated_sprite_2d.play("idle")
+
+## (tier, 颜色) 键懒建 SpriteFrames：AtlasTexture 切帧矩形与 .tscn 完全一致
+## （FRAME_SFX 死亡音效、击杀结算、动画信号连接均按动画名工作，不受换表影响）
+static func _get_tier_frames(tier: String, color: String) -> SpriteFrames:
+	var cache_key := tier + "_" + color
+	if _tier_frames_cache.has(cache_key):
+		return _tier_frames_cache[cache_key]
+	var sheet_name: String = TIER_SHEET_PREFIX[tier] + ("" if color == "green" else "_" + color)
+	var sheet_path := "res://images/character/%s.png" % sheet_name
+	if not ResourceLoader.exists(sheet_path):
+		push_warning("[slime-tier] 缺少 tier 精灵表: %s（保持默认形象）" % sheet_path)
+		_tier_frames_cache[cache_key] = null
+		return null
+	var sheet: Texture2D = load(sheet_path)
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	frames.add_animation("idle")
+	frames.set_animation_speed("idle", 5.0)
+	frames.set_animation_loop("idle", true)
+	for i in IDLE_FRAME_COUNT:
+		frames.add_frame("idle", _make_sheet_frame(sheet, i * SHEET_FRAME_SIZE))
+	frames.add_animation("die")
+	frames.set_animation_speed("die", 5.0)
+	frames.set_animation_loop("die", false)
+	for i in DIE_FRAME_COUNT:
+		frames.add_frame("die", _make_sheet_frame(sheet, DIE_FRAME_START_X + i * SHEET_FRAME_SIZE))
+	_tier_frames_cache[cache_key] = frames
+	return frames
+
+static func _make_sheet_frame(sheet: Texture2D, x: int) -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = sheet
+	atlas.region = Rect2(x, 0, SHEET_FRAME_SIZE, SHEET_FRAME_SIZE)
+	return atlas
 
 func show_selected_marker() -> void:
 	animated_sprite_2d.material.set_shader_parameter("is_selected", true)

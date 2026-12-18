@@ -17,7 +17,9 @@ func process_buff():
 	game_manager.slime_reroll_finished.connect(count_slime_reroll_finished)
 	var count := 0
 	for slime in Current.all_enemy_array:
-		game_manager.slime_reroll(slime)
+		## 精英/BOSS 重掷豁免（design D3）：slime_reroll 入口拒绝即不计入等待数
+		if not game_manager.slime_reroll(slime):
+			continue
 		count += 1
 	while count_slime_reroll != count:
 		await Tools.time_sleep(0.05)

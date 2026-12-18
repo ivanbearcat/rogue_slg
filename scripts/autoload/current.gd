@@ -604,11 +604,15 @@ var power_slime_array: Array:
 		return _power_slime_array
 ## 能量史莱姆总数
 var power_slime_num := 1
+## 普通史莱姆数组
+## （tier 换装后 design D4：精英/BOSS 不再携带高光描边——tier 排除改按标志判定，
+## 保证 _create_power_slime 选池行为与描边时代一致：永远不选中精英/BOSS）
 var normal_slime_array: Array:
 	get:
 		var _normal_slime_array = []
 		for _slime in all_enemy_array:
-			if _slime.animated_sprite_2d.material.get_shader_parameter("is_high_light") == false:
+			if _slime.animated_sprite_2d.material.get_shader_parameter("is_high_light") == false \
+					and not _slime.is_elite and not _slime.is_boss:
 				_normal_slime_array.append(_slime)
 		return _normal_slime_array
 ## 鼠标状态

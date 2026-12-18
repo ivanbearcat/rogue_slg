@@ -106,8 +106,9 @@ func reroll_dice():
 
 func reroll_dice_clicked():
 	if Current.slime:
-		game_manager.slime_reroll(Current.slime, 1, 0)
-		_clicked_public_action("reroll_dice")
+		## 精英/BOSS 重掷豁免（design D3）：未执行则不消耗技能（本关使用状态不变）
+		if game_manager.slime_reroll(Current.slime, 1, 0):
+			_clicked_public_action("reroll_dice")
 
 func reroll_color():
 	var all_slime_array = Current.all_enemy_grid_index_array
@@ -121,8 +122,9 @@ func reroll_color():
 
 func reroll_color_clicked():
 	if Current.slime:
-		game_manager.slime_reroll(Current.slime, 0, 1)
-		_clicked_public_action("reroll_color")
+		## 精英/BOSS 重掷豁免（design D3）：未执行则不消耗技能（本关使用状态不变）
+		if game_manager.slime_reroll(Current.slime, 0, 1):
+			_clicked_public_action("reroll_color")
 
 func add_power():
 	for grid in Current.all_grids_array:

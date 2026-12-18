@@ -118,9 +118,18 @@ func _apply_enter_semantics(index: Vector2i) -> void:
 				EventBus.event_emit("show_skill_attack", [Current.hero.hero_name, Current.skill_num])
 				Current.has_attack_grid = true
 				_preview_generation += 1
-		"reroll_dice", "reroll_color", "dice_adjust", "swap":
+		"reroll_dice", "reroll_color":
+			var grid: Node2D = _grid_at(index)
+			## 同步判定：悬停格上有史莱姆即显示红框（无延迟等待史莱姆事件）；
+			## 精英/BOSS 重掷豁免（design D3）：不可作为重掷目标——不显示红框
+			if grid and Current.slime != null \
+					and Current.slime.enemy_grid_index == Vector2(index) \
+					and not (Current.slime.is_elite or Current.slime.is_boss):
+				grid.attack.show()
+		"dice_adjust", "swap":
 			var grid: Node2D = _grid_at(index)
 			## 同步判定：悬停格上有史莱姆即显示红框（无延迟等待史莱姆事件）
+			## （dice_adjust/swap 不豁免：精英/BOSS 仍可作为目标）
 			if grid and Current.slime != null \
 					and Current.slime.enemy_grid_index == Vector2(index):
 				grid.attack.show()

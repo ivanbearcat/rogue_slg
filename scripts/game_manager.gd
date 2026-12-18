@@ -686,15 +686,11 @@ func _rebuild_slimes_from_data(rows: Array, in_tree: bool) -> Array:
 			slime.dice.stop()
 			slime.dice.set_frame_and_progress(slime.dice_to_frame_dice.get(int(row.get("point", 1)), 2), 0)
 			slime.animated_sprite_2d.play("idle")
-		## 描边状态按快照恢复（口径与生成路径一致）
+		## 描边状态按快照恢复：仅能量史莱姆（青色）保留（design D4——
+		## 红/紫描边退场，boss/elite 恢复分支删除；tier 形象由 is_elite/is_boss
+		## 标志触发 slime_small.gd 换装，无需描边）
 		if bool(row.get("power", false)):
 			slime.animated_sprite_2d.material.set_shader_parameter("outline_color", Color(0.0, 18.892, 18.892))
-			slime.animated_sprite_2d.material.set_shader_parameter("is_high_light", true)
-		elif slime.is_boss:
-			slime.animated_sprite_2d.material.set_shader_parameter("outline_color", Color(18.892, 0, 18.892))
-			slime.animated_sprite_2d.material.set_shader_parameter("is_high_light", true)
-		elif slime.is_elite:
-			slime.animated_sprite_2d.material.set_shader_parameter("outline_color", Color(18.892, 0, 0))
 			slime.animated_sprite_2d.material.set_shader_parameter("is_high_light", true)
 		built.append(slime)
 	return built
@@ -944,9 +940,7 @@ func _spawn_elite_slime():
 	var gate_type = Current.ELITE_GATE_TYPES.pick_random()
 	slime_instantiate.gate_type = gate_type
 	slime_instantiate.gate_count = Current.ELITE_GATE_COUNTS[gate_type]
-	## 设置红色轮廓
-	slime_instantiate.animated_sprite_2d.material.set_shader_parameter("outline_color", Color(18.892, 0, 0))
-	slime_instantiate.animated_sprite_2d.material.set_shader_parameter("is_high_light", true)
+	## 红/紫描边退场（design D4）：精英视觉标识由独立新形象承担，不再设描边 shader 参数
 	## 在场动态切曲（add-scene-bgm）：精英入场即复核战局 BGM（普通关亦适用）
 	_refresh_battle_bgm()
 	## 施加1个随机普通debuff（跨关卡不重复）
@@ -980,9 +974,7 @@ func _spawn_boss_slime(stage_config: Dictionary = {}):
 	var gate_type = stage_config.get("boss_gate_type", Current.BOSS_GATE_TYPES.pick_random())
 	slime_instantiate.gate_type = gate_type
 	slime_instantiate.gate_count = stage_config.get("boss_gate_count", Current.BOSS_GATE_COUNT)
-	## 设置深紫色轮廓
-	slime_instantiate.animated_sprite_2d.material.set_shader_parameter("outline_color", Color(18.892, 0, 18.892))
-	slime_instantiate.animated_sprite_2d.material.set_shader_parameter("is_high_light", true)
+	## 红/紫描边退场（design D4）：BOSS 视觉标识由独立新形象承担，不再设描边 shader 参数
 	## 在场动态切曲（add-scene-bgm）：BOSS 入场即复核战局 BGM
 	## （最终关守卫在 _refresh_battle_bgm 内，维持最终BOSS曲不动）
 	_refresh_battle_bgm()
@@ -1164,8 +1156,19 @@ func slime_move_ai():
 	while Current.has_move_slime:
 		await Tools.time_sleep(0.01)
 
-## 史莱姆重掷
-func slime_reroll(slime: Node2D, only_roll_dice=0, only_roll_color=0):
+## 史莱姆重掷（design D3：入口统一拒绝精英/BOSS——四个调用方分散，入口是唯一可靠收口）
+## 返回是否实际执行（同步返回，无 await）：false = 目标为精英/BOSS 被豁免，
+## 其颜色、点数与形象保持原样。单体重掷/重掷颜色调用方据返回值跳过技能消耗；
+## 重掷所有照常消耗一次；史莱姆混沌按返回值排除精英/BOSS 后计数。
+func slime_reroll(slime: Node2D, only_roll_dice=0, only_roll_color=0) -> bool:
+	if slime.is_elite or slime.is_boss:
+		print("[slime-reroll] 精英/BOSS 豁免重掷，已拒绝")
+		return false
+	_execute_slime_reroll(slime, only_roll_dice, only_roll_color)
+	return true
+
+## 重掷执行体（保持原 slime_reroll 异步时序；slime_reroll 内 fire-and-forget 调用不变）
+func _execute_slime_reroll(slime: Node2D, only_roll_dice=0, only_roll_color=0) -> void:
 	var slime_grid_index = slime.enemy_grid_index
 	## 获取史莱姆颜色
 	#var regex = RegEx.new()
