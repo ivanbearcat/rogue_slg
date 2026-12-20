@@ -49,6 +49,10 @@ var is_dying: bool = false
 var gate_type: String = ""
 ## 骰型门槛所需骰数
 var gate_count: int = 0
+## 弱点已触发标记（BOSS 一次性弱点，task 6.1——stage-cadence-weakness-boss）：
+## 门槛达成并结算后置真，此后再达成无得分翻倍与诅咒驱散；
+## 随存档 boss 行持久化，旧版存档缺字段按未触发（false）处理
+var weakness_used: bool = false
 var dice_real_point: Dictionary = {
 	0: 2,
 	2: 1,
@@ -166,6 +170,30 @@ static func _make_sheet_frame(sheet: Texture2D, x: int) -> AtlasTexture:
 	atlas.region = Rect2(x, 0, SHEET_FRAME_SIZE, SHEET_FRAME_SIZE)
 	return atlas
 
+## BOSS 原位变色的轮换演出帧（stage-cadence-weakness-boss）：BOSS tier 表只有
+## idle/die，没有普通史莱姆场景的四色 roll 动画——原位变色按同构口径懒建轮换帧：
+## 四族 boss_Slime 表首帧各取一帧（绿→蓝→红→黄，5fps 循环，与普通场景 roll 同节奏），
+## 演出 1s 后由 _apply_tier_visual 落到新色 idle。静态缓存跨实例共享（先例 _tier_frames_cache）。
+static var _boss_roll_frames_cache: SpriteFrames = null
+
+static func _get_boss_roll_frames() -> SpriteFrames:
+	if _boss_roll_frames_cache != null:
+		return _boss_roll_frames_cache
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	frames.add_animation("roll")
+	frames.set_animation_speed("roll", 5.0)
+	frames.set_animation_loop("roll", true)
+	## 色序对齐普通史莱姆场景 roll 动画（绿→蓝→红→黄）
+	for color in ["green", "blue", "red", "yellow"]:
+		var sheet_name: String = TIER_SHEET_PREFIX["boss"] + ("" if color == "green" else "_" + color)
+		var sheet_path := "res://images/character/%s.png" % sheet_name
+		if not ResourceLoader.exists(sheet_path):
+			continue
+		frames.add_frame("roll", _make_sheet_frame(load(sheet_path), 0))
+	_boss_roll_frames_cache = frames
+	return frames
+
 func show_selected_marker() -> void:
 	animated_sprite_2d.material.set_shader_parameter("is_selected", true)
 
@@ -198,14 +226,23 @@ func _on_animated_sprite_2d_animation_finished() -> void:
 		while "skill_attack" in Current.public_lock_array:
 			await Tools.time_sleep(0.1)
 		Current.power = mini(Current.power + 1, Current.max_power)
-	## 精英/BOSS史莱姆击杀反馈
+	## 精英/BOSS史莱姆击杀反馈（节奏重构后：精英关为 3/6/9，BOSS 仅第 12 关且不可击杀）
 	if is_elite or is_boss:
 		var float_number = EffectManager.float_number_effect(1, "green")
 		if float_number:
 			if is_boss:
 				float_number.get_node("Label").text = tr("BOSS击杀!")
 			else:
-				float_number.get_node("Label").text = tr("精英击杀!")
+				## 精英击杀金币合并飘字（design D3）：金币入账已在点击瞬间完成，
+				## 此处合并展示——"+N"并入"精英击杀！"文本，金币图标走 float 自带
+				## icon 通道（float_number.icon_texture，与来源图标注入同机制），
+				## 避免双 float 叠排队列；无击杀金币（配置 0）保持原文案
+				var kill_coin: int = int(get_meta("elite_kill_coin", 0)) if has_meta("elite_kill_coin") else 0
+				if kill_coin > 0:
+					float_number.get_node("Label").text = tr("精英击杀!") + " +" + str(kill_coin)
+					float_number.icon_texture = load("res://images/ui_icon/coin.png")
+				else:
+					float_number.get_node("Label").text = tr("精英击杀!")
 			Current.hero.add_child(float_number)
 		print("[elite-slime] %s被击杀: gate=%s count=%d" % ["BOSS" if is_boss else "精英", gate_type, gate_count])
 	self.queue_free()

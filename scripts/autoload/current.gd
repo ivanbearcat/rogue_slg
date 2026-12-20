@@ -189,6 +189,7 @@ func reset_run_state() -> void:
 	_total_coins = 0
 	count_stage = 1
 	count_add_coins = 0
+	stage_kill_coin = 0
 	count_round = 0
 	dice_type_add_coin = 0
 	_one_score = 0
@@ -283,6 +284,10 @@ var count_stage: int:
 		return _count_stage
 ## 关卡奖励金币数
 var count_add_coins := 0
+## 本关精英击杀金币累计（design D3——stage-cadence-weakness-boss）：击杀瞬间
+## 已随 total_coins 即时入账，此字段为本关击杀币的展示/遥测口径（过关结算
+## 汇总行与 stage_clear 遥测金额读取）；随存档持久化，新关开始清零
+var stage_kill_coin := 0
 ## buff购买价格折扣（税吏等一次性折扣）
 var _buff_price_discount: int = 0
 var buff_price_discount: int:
@@ -912,6 +917,7 @@ func export_run_state() -> Dictionary:
 		"run_score_earned": _run_score_earned,
 		"count_stage": _count_stage,
 		"count_add_coins": count_add_coins,
+		"stage_kill_coin": stage_kill_coin,
 		"count_round": _count_round,
 		"dice_type_add_coin": dice_type_add_coin,
 		"one_score": _one_score,
@@ -1011,6 +1017,7 @@ func apply_run_state(data: Dictionary) -> void:
 	_run_score_earned = int(data.get("run_score_earned", _run_score_earned))
 	_count_stage = int(data.get("count_stage", _count_stage))
 	count_add_coins = int(data.get("count_add_coins", count_add_coins))
+	stage_kill_coin = int(data.get("stage_kill_coin", stage_kill_coin))
 	_count_round = int(data.get("count_round", _count_round))
 	dice_type_add_coin = int(data.get("dice_type_add_coin", dice_type_add_coin))
 	_one_score = int(data.get("one_score", _one_score))

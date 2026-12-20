@@ -76,6 +76,14 @@ const GATE_TYPE_NAMES := {
 ## %s 顺序：徽章(数量N) → 徽章(骰型词) → 骰型定义（琥珀色括号澄清行）
 const GATE_KILL_SKELETON := "[color=#FFD700]击杀条件：[/color]由 %s 个或以上的史莱姆组成 %s 骰型[color=#FFB74D]（%s，需包含自身）[/color]"
 
+## BOSS 弱点行骨架（stage-cadence-weakness-boss task 7.1）：与击杀条件共用句式，
+## 仅条件标签换"弱点："——独立 KEY（源文本即翻译 KEY，两行各自查表）
+const GATE_WEAKNESS_SKELETON := "[color=#FFD700]弱点：[/color]由 %s 个或以上的史莱姆组成 %s 骰型[color=#FFB74D]（%s，需包含自身）[/color]"
+## BOSS 弱点一次性说明（弱点行下方追加，琥珀色与括号澄清行同色系）
+const WEAKNESS_NOTE := "[color=#FFB74D]达成时本次攻击得分 ×2，并驱散 BOSS 的诅咒[/color]"
+## BOSS 弱点失效态（灰色替换条件行，不再显示达成说明）
+const WEAKNESS_USED_LINE := "[color=#AAAAAA]弱点已失效[/color]"
+
 ## 五门槛 {骰型词, 定义} 映射（design D1）
 ## 对子→点数相同 / 顺子→点数连续 / 同色→颜色相同 / 同对→颜色点数都相同 / 同顺→同色且点数连续
 const GATE_DICE_TYPE_INFO := {
@@ -241,7 +249,9 @@ static func _dice_row(dice_color: String, dice_point: int) -> String:
 	return T(DICE_ROW_TEXT) % [color_cn, dice_point]
 
 ## 格式化精英/BOSS史莱姆tooltip
-static func format_elite_slime(is_boss: bool, gate_type: String, gate_count: int, dice_point: int, dice_color: String) -> String:
+## weakness_used：BOSS 弱点已触发态（hover_tracker 传入实例状态，task 7.1）——
+## 为真时条件行替换为灰色"弱点已失效"，不显示达成说明
+static func format_elite_slime(is_boss: bool, gate_type: String, gate_count: int, dice_point: int, dice_color: String, weakness_used: bool = false) -> String:
 	var bbcode: String = ""
 
 	# 标题行（help-ui 同款：大字号不加粗，BOSS/精英保留语义色）
@@ -253,18 +263,31 @@ static func format_elite_slime(is_boss: bool, gate_type: String, gate_count: int
 	# 分割线：标题下方（help-ui 同款样式）
 	bbcode += "\n[hr color=#777777 height=1 width=100%]"
 
-	# 击杀条件行：统一句式（design D1）——金色"击杀条件："标签 + 数量/骰型词暗金底徽章
-	# + 琥珀色括号定义行；判定以该史莱姆自身骰子为锚点且自身计入攻击骰子，故注明"需包含自身"
+	# 条件行：精英为击杀条件（统一句式，design D1）；BOSS 为弱点行（stage-cadence-
+	# weakness-boss task 7.1）——弱点已触发时替换为灰色失效态，未触发时追加一次性说明
 	var info: Dictionary = GATE_DICE_TYPE_INFO.get(gate_type, {})
 	if info.is_empty():
 		# 未知门槛类型兜底：类型名 + 数量（保留既有分支）
 		var gate_cn_fallback: String = T(str(GATE_TYPE_NAMES.get(gate_type, gate_type)))
-		bbcode += "\n" + T("[color=#FFD700]需要: %s ×%d[/color]") % [gate_cn_fallback, gate_count]
+		if is_boss:
+			if weakness_used:
+				bbcode += "\n" + T(WEAKNESS_USED_LINE)
+			else:
+				bbcode += "\n" + T("[color=#FFD700]弱点: %s ×%d[/color]") % [gate_cn_fallback, gate_count]
+		else:
+			bbcode += "\n" + T("[color=#FFD700]需要: %s ×%d[/color]") % [gate_cn_fallback, gate_count]
 	else:
 		var badge_count: String = _badge(str(gate_count))
 		var badge_word: String = _badge(T(str(info["word"])))
 		var definition: String = T(str(info["definition"]))
-		bbcode += "\n" + T(GATE_KILL_SKELETON) % [badge_count, badge_word, definition]
+		if is_boss:
+			if weakness_used:
+				bbcode += "\n" + T(WEAKNESS_USED_LINE)
+			else:
+				bbcode += "\n" + T(GATE_WEAKNESS_SKELETON) % [badge_count, badge_word, definition]
+				bbcode += "\n" + T(WEAKNESS_NOTE)
+		else:
+			bbcode += "\n" + T(GATE_KILL_SKELETON) % [badge_count, badge_word, definition]
 
 	# 自身骰子行：骰面图标补齐颜色锚点（design D3），资源加载失败降级为文字
 	bbcode += "\n" + _dice_row(dice_color, dice_point)

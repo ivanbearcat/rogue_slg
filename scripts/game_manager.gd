@@ -99,8 +99,8 @@ const TYPEWRITER_KEY_VOLUME_DB := 0.0
 ## —— 场景 BGM 调度（add-scene-bgm）——
 ## 曲目路径常量（调用侧常量先例）：逐字面量标注 NO_TRANSLATE
 const STAGE_BGM_NORMAL_PATH := "res://audio/bgm/常规.ogg" # NO_TRANSLATE 资源路径
-const STAGE_BGM_BOSS_PATH := "res://audio/bgm/精英或小BOSS.ogg" # NO_TRANSLATE 资源路径
-const STAGE_BGM_FINAL_PATH := "res://audio/bgm/最终BOSS.ogg" # NO_TRANSLATE 资源路径
+const STAGE_BGM_ELITE_PATH := "res://audio/bgm/精英.ogg" # NO_TRANSLATE 资源路径
+const STAGE_BGM_FINAL_PATH := "res://audio/bgm/BOSS.ogg" # NO_TRANSLATE 资源路径
 const SHOP_BGM_PATH := "res://audio/bgm/商店.ogg" # NO_TRANSLATE 资源路径
 ## 过关界面
 @onready var clear_stage_ui: ClearStageUI = $clear_stage_ui
@@ -336,13 +336,15 @@ func _refresh_coin_skill_slot_labels() -> void:
 			labels[i].text = tr(Current.coin_skill_array_dict[i]["coin_skill_name"])
 
 ## 按关卡类型选曲（add-scene-bgm，static 纯函数，便于脱离战局实例单测）。
-## 判定序：最终关（stage_num >= max_stage，配置中最大关卡号）→ BOSS/精英 → 缺省普通。
+## 判定序：最终关（stage_num >= max_stage，配置中最大关卡号）→ 精英 → 缺省普通。
+## "非最终 BOSS"分支已随节奏重构（stage-cadence-weakness-boss）合并进精英分支——
+## BOSS 仅存在于最终关（第 12 关），由最终关判定优先承担选曲。
 ## max_stage 由 stage_info_json_data 现查，不引魔法数 12（数据驱动关卡配置口径）。
 static func pick_stage_bgm_path(stage_num: int, stage_type: String, max_stage: int) -> String:
 	if stage_num >= max_stage:
 		return STAGE_BGM_FINAL_PATH
-	if stage_type == "BOSS" or stage_type == "精英":
-		return STAGE_BGM_BOSS_PATH
+	if stage_type == "精英":
+		return STAGE_BGM_ELITE_PATH
 	return STAGE_BGM_NORMAL_PATH
 
 ## 战局选曲实例包装：按 Current.count_stage 查 stage_info_json_data 行与最大关卡号，
@@ -361,8 +363,9 @@ func _apply_stage_bgm() -> void:
 	AudioManager.play_bgm(pick_stage_bgm_path(stage_num, stage_type, max_stage))
 
 ## 在场动态切曲（add-scene-bgm 用户补充需求）：非最终关按战场实况在
-## 精英或小BOSS曲 ↔ 常规曲间切换——精英/非最终 BOSS 在场播精英曲，
-## 全部离场（死亡收口）回常规曲；最终关全程最终BOSS曲，不参与动态切换。
+## 精英曲 ↔ 常规曲间切换——精英在场播精英曲（"非最终 BOSS"概念随节奏重构退场，
+## BOSS 仅存在于最终关，由最终关守卫承担），全部离场（死亡收口）回常规曲；
+## 最终关全程 BOSS 曲，不参与动态切换。
 ## 在场口径 = enemys 实树内 is_elite/is_boss 且未进入待删队列的实体
 ## （死亡动画收口在 queue_free 前发出回调，排除待删即可即时复核）。
 ## 复用 play_bgm 同流幂等早退：状态未变化的重复调用无副作用。
@@ -378,7 +381,7 @@ func _refresh_battle_bgm() -> void:
 	for slime in enemys.get_children():
 		var s := slime as Slime
 		if s != null and not s.is_queued_for_deletion() and (s.is_elite or s.is_boss):
-			AudioManager.play_bgm(STAGE_BGM_BOSS_PATH)
+			AudioManager.play_bgm(STAGE_BGM_ELITE_PATH)
 			return
 	AudioManager.play_bgm(STAGE_BGM_NORMAL_PATH)
 
@@ -611,6 +614,13 @@ func _restore_run_from_save(data: Dictionary, from_reset := false) -> void:
 	_restore_shop_from_data(data.get("shop", {}))
 	## 5) run 状态灌入（零 setter）+ resonance_ramp + 统一 UI 刷新
 	SaveManager.apply(data)
+	## 5b) BOSS 固定诅咒实例引用重建（task 4.2）：管线实例为新建，生成时记录的
+	## 引用已失效——按关卡配置的固定诅咒 ID 从管线重查挂回（已驱散态查不到实例，
+	## 记录空引用 = 保持已驱散态）。置于 apply 之后：count_stage 已灌入，
+	## get_current_stage_config 才能按存档关卡查到 BOSS 关配置行
+	for slime in board_slimes:
+		if is_instance_valid(slime) and slime.is_boss:
+			_record_boss_fixed_curse_refs(slime)
 	## 6) 关卡派生 UI（目标分/难度图标；由 stage 配置按 count_stage 确定）
 	_write_stage_derived_ui()
 	## 7) （b1 起不再重放 pre_hero_turn 时序）快照时点已移到"回合前 buff 执行完毕
@@ -671,6 +681,8 @@ func _rebuild_slimes_from_data(rows: Array, in_tree: bool) -> Array:
 		## tooltip 显示"需要: ×0"且 check_gate 匹配空类型永远判负、无法击杀）
 		slime.gate_type = str(row.get("gate_type", ""))
 		slime.gate_count = int(row.get("gate_count", 0))
+		## BOSS 弱点已触发状态随快照恢复（一次性语义跨存读；旧档缺键按未触发 false）
+		slime.weakness_used = bool(row.get("weakness_used", false))
 		## 兜底：门槛字段缺失/为空（旧存档或受污染存档）时按生成规则重掷，
 		## 否则空门槛令 check_gate 永远判负，该精英/BOSS 无法击杀
 		if (slime.is_elite or slime.is_boss) and slime.gate_type.is_empty():
@@ -904,14 +916,21 @@ func _pre_create_slime():
 					grid.warning.visible = true
 
 
+## 封印类 debuff 识别（debuffs 域「封印唯一性」）：按 debuff_id 前缀判定，
+## 不改 debuff.json 结构（封印条目已参数化，动结构违背"契约化数据目录"纪律）
+static func _is_seal_debuff_id(debuff_id: String) -> bool:
+	return debuff_id.begins_with("point_seal_") or debuff_id.begins_with("type_seal_")
+
 ## 从severity=="normal"的debuff池中排除已用条目后随机选1个
 ## 选中条目的debuff_id追加到_used_debuff_ids，返回选中的配置行
+## exclude_seals=true：候选再排除全部封印类条目（批内封印唯一，见 _pick_random_debuffs）
 ## 若池为空返回空Dictionary
-func _pick_random_debuff() -> Dictionary:
+func _pick_random_debuff(exclude_seals := false) -> Dictionary:
 	var available: Array = []
 	for debuff_row in debuff_json_data:
 		if debuff_row.get("severity", "normal") == "normal" and \
-		debuff_row["debuff_id"] not in _used_debuff_ids:
+		debuff_row["debuff_id"] not in _used_debuff_ids and \
+		not (exclude_seals and _is_seal_debuff_id(str(debuff_row["debuff_id"]))):
 			available.append(debuff_row)
 	if available.is_empty():
 		return {}
@@ -919,8 +938,48 @@ func _pick_random_debuff() -> Dictionary:
 	_used_debuff_ids.append(picked["debuff_id"])
 	return picked
 
-## 生成精英史莱姆（在原精英关3/6/9开局生成）
-func _spawn_elite_slime():
+## 批量抽取随机诅咒（debuffs 域「封印唯一性」）：循环调用单条入口且互相排除
+## （同一实体的多条随机诅咒共用"排除已用 → 随机选 1 → 追加记录"统一入口），
+## 批内抽中任一封印类条目后，剩余候选排除全部封印条目（point_seal_* / type_seal_*）
+## 返回选中的配置行数组；池耗尽提前截断，调用方按实际数量施加
+func _pick_random_debuffs(count: int) -> Array:
+	var picked_rows: Array = []
+	var seal_locked := false
+	for i in range(count):
+		var debuff_row := _pick_random_debuff(seal_locked)
+		if debuff_row.is_empty():
+			break
+		picked_rows.append(debuff_row)
+		if _is_seal_debuff_id(str(debuff_row["debuff_id"])):
+			seal_locked = true
+	return picked_rows
+
+## 精英关配置字段访问（static 纯函数，便于脱离战局实例单测——先例 pick_stage_bgm_path）：
+## elite_curse_count 缺省 1、elite_kill_coin 缺省 0（缺省兜底见 slimes-and-bosses 域契约）
+static func get_elite_curse_count(stage_config: Dictionary) -> int:
+	return int(stage_config.get("elite_curse_count", 1))
+
+static func get_elite_kill_coin(stage_config: Dictionary) -> int:
+	return int(stage_config.get("elite_kill_coin", 0))
+
+## 当前关卡配置行查找（共享查找结果；未命中返回空 Dictionary）。
+## 精英击杀金币/BOSS 弱点驱散等结算路径复用，不重复遍历 stage_info_json_data
+func get_current_stage_config() -> Dictionary:
+	for row in stage_info_json_data:
+		if int(row.get("stage_num", -1)) == Current.count_stage:
+			return row
+	return {}
+
+## 从全量 debuff 配置按 debuff_id 查找行（BOSS 固定诅咒/常驻能力按 ID 施加，
+## 不限 severity；未命中返回空 Dictionary）
+func _find_debuff_row_by_id(debuff_id: String) -> Dictionary:
+	for debuff_row in debuff_json_data:
+		if str(debuff_row.get("debuff_id", "")) == debuff_id:
+			return debuff_row
+	return {}
+
+## 生成精英史莱姆（节奏重构后精英关为第 3/6/9 关开局生成；诅咒数量与击杀金币按该关配置）
+func _spawn_elite_slime(stage_config: Dictionary = {}):
 	## 在随机空格生成1个精英史莱姆
 	var empty_grids = []
 	for grid_index in all_grid_dict:
@@ -943,16 +1002,20 @@ func _spawn_elite_slime():
 	## 红/紫描边退场（design D4）：精英视觉标识由独立新形象承担，不再设描边 shader 参数
 	## 在场动态切曲（add-scene-bgm）：精英入场即复核战局 BGM（普通关亦适用）
 	_refresh_battle_bgm()
-	## 施加1个随机普通debuff（跨关卡不重复）
-	var debuff_row = _pick_random_debuff()
-	if not debuff_row.is_empty():
+	## 按关卡配置施加随机诅咒（缺省 1 条；跨关卡不重复 + 批内封印唯一，
+	## 批量入口统一走 _pick_random_debuffs）
+	var curse_rows := _pick_random_debuffs(get_elite_curse_count(stage_config))
+	var applied_icons := ""
+	for debuff_row in curse_rows:
 		var buff = load(debuff_row["debuff_res"]).new(debuff_row, self)
 		BuffSystem.callv("set_" + debuff_row["debuff_type"], [buff, BuffSystem.buff_type.ELITE])
 		## 遥测:精英 debuff 获得
 		EventBus.event_emit("buff_acquired", [debuff_row["debuff_id"], "elite"])
-		debuff_effect_label.text = tr("精英出现！ [img=15 ]%s[/img]") % debuff_row["debuff_icon"]
+		applied_icons += " [img=15 ]" + str(debuff_row["debuff_icon"]) + "[/img]"
+	if not curse_rows.is_empty():
+		debuff_effect_label.text = tr("精英出现！%s") % applied_icons
 		await EffectManager.debuff_change_effect()
-	print("[elite-slime] 生成了精英史莱姆: gate=%s count=%d" % [gate_type, Current.ELITE_GATE_COUNTS[gate_type]])
+	print("[elite-slime] 生成了精英史莱姆: gate=%s count=%d curse_count=%d" % [gate_type, Current.ELITE_GATE_COUNTS[gate_type], curse_rows.size()])
 
 ## 生成BOSS史莱姆（根据关卡配置生成）
 func _spawn_boss_slime(stage_config: Dictionary = {}):
@@ -976,27 +1039,28 @@ func _spawn_boss_slime(stage_config: Dictionary = {}):
 	slime_instantiate.gate_count = stage_config.get("boss_gate_count", Current.BOSS_GATE_COUNT)
 	## 红/紫描边退场（design D4）：BOSS 视觉标识由独立新形象承担，不再设描边 shader 参数
 	## 在场动态切曲（add-scene-bgm）：BOSS 入场即复核战局 BGM
-	## （最终关守卫在 _refresh_battle_bgm 内，维持最终BOSS曲不动）
+	## （最终关守卫在 _refresh_battle_bgm 内，维持 BOSS 曲不动）
 	_refresh_battle_bgm()
-	## 施加BOSS效果：先固定后随机，从stage_config读取配置
+	## 施加BOSS效果：先固定诅咒，后随机诅咒（保留通用性——当前配置随机数为 0，
+	## 循环自然跳过），从stage_config读取配置
 	var fixed_curses: Array = stage_config.get("boss_fixed_curses", [])
-	var curse_count: int = stage_config.get("boss_curse_count", 1)
+	## 随机诅咒数量缺省 0（节奏重构：BOSS 不再抽取随机诅咒；字段保留通用性）
+	var curse_count: int = stage_config.get("boss_curse_count", 0)
 	var applied_debuff_ids: Array = []
 	var applied_debuff_icons: String = ""
 	## 1. 先施加固定BOSS效果（从全量debuff_json_data按debuff_id查找，不限于severity=normal）
+	var fixed_buff_instances: Array = []
 	for fixed_id in fixed_curses:
-		var fixed_row = null
-		for debuff_row in debuff_json_data:
-			if debuff_row["debuff_id"] == fixed_id:
-				fixed_row = debuff_row
-				break
-		if fixed_row != null:
+		var fixed_row: Dictionary = _find_debuff_row_by_id(str(fixed_id))
+		if not fixed_row.is_empty():
 			var buff = load(fixed_row["debuff_res"]).new(fixed_row, self)
 			BuffSystem.callv("set_" + fixed_row["debuff_type"], [buff, BuffSystem.buff_type.ELITE])
 			## 遥测:BOSS 固定 debuff 获得
 			EventBus.event_emit("buff_acquired", [fixed_id, "boss"])
 			applied_debuff_ids.append(fixed_id)
-			applied_debuff_icons += " [img=15 ]" + fixed_row["debuff_icon"] + "[/img]"
+			applied_debuff_icons += " [img=15 ]" + str(fixed_row["debuff_icon"]) + "[/img]"
+			## 弱点按实例驱散收口（design D4）：记录实例引用，SHALL NOT 走全局清除
+			fixed_buff_instances.append(buff)
 	## 2. 再从随机池中抽取boss_curse_count个不重复BOSS效果（由_used_debuff_ids统一去重）
 	for i in range(curse_count):
 		var debuff_row = _pick_random_debuff()
@@ -1007,14 +1071,49 @@ func _spawn_boss_slime(stage_config: Dictionary = {}):
 		## 遥测:BOSS 随机 debuff 获得
 		EventBus.event_emit("buff_acquired", [debuff_row["debuff_id"], "boss"])
 		applied_debuff_ids.append(debuff_row["debuff_id"])
-		applied_debuff_icons += " [img=15 ]" + debuff_row["debuff_icon"] + "[/img]"
+		applied_debuff_icons += " [img=15 ]" + str(debuff_row["debuff_icon"]) + "[/img]"
+	## 3. 注册常驻固定能力：混沌变换（debuff.json 中 severity=boss 条目，不入随机池；
+	## ELITE 生命周期注册 → 击杀/过关清除之外的常驻语义 + 随存档恢复，design D5）
+	var chaos_row: Dictionary = _find_debuff_row_by_id("chaos_transform")
+	if not chaos_row.is_empty():
+		var chaos_buff = load(chaos_row["debuff_res"]).new(chaos_row, self)
+		BuffSystem.callv("set_" + chaos_row["debuff_type"], [chaos_buff, BuffSystem.buff_type.ELITE])
+		## 遥测:BOSS 常驻能力注册
+		EventBus.event_emit("buff_acquired", [chaos_row["debuff_id"], "boss"])
+		applied_debuff_icons += " [img=15 ]" + str(chaos_row["debuff_icon"]) + "[/img]"
+	else:
+		print("[boss-slime] WARNING: chaos_transform 配置缺失，跳过常驻能力注册")
+	## task 4.2：记录固定诅咒的 buff 实例引用（弱点按实例驱散收口，不走全局清除）；
+	## 读档重建路径由 _restore_run_from_save 在管线重建后按 ID 重查挂回
+	slime_instantiate.set_meta("boss_fixed_curse_buffs", fixed_buff_instances)
 	debuff_effect_label.text = tr("BOSS出现！%s") % applied_debuff_icons
 	await EffectManager.debuff_change_effect()
-	## 根据boss_extra_elites值生成额外精英史莱姆
+	## 根据boss_extra_elites值生成额外精英史莱姆（当前配置为 0 时自然跳过）
 	var extra_elites: int = stage_config.get("boss_extra_elites", 0)
 	for i in range(extra_elites):
-		await _spawn_elite_slime()
+		await _spawn_elite_slime(stage_config)
 	print("[boss-slime] 生成了BOSS史莱姆: gate=%s count=%d curse_count=%d extra_elites=%d" % [gate_type, slime_instantiate.gate_count, applied_debuff_ids.size(), extra_elites])
+
+## 驱散 BOSS 固定诅咒（弱点达成，design D4 硬约定）：按生成/读档时记录的
+## 实例引用逐个移除，SHALL NOT 调用全局 clear_elite_buff（会连混沌变换等
+## 常驻能力一起清，终盘被"白嫖"）；已驱散态记录为空引用列表
+func _dispel_boss_fixed_curses(boss_slime: Node2D) -> void:
+	var refs: Array = boss_slime.get_meta("boss_fixed_curse_buffs", []) if boss_slime.has_meta("boss_fixed_curse_buffs") else []
+	for inst in refs:
+		if inst != null and is_instance_valid(inst):
+			BuffSystem.remove_buff_instance(inst)
+	boss_slime.set_meta("boss_fixed_curse_buffs", [])
+
+## 读档重建后重建 BOSS 固定诅咒实例引用（task 4.2）：管线实例为新建，
+## 生成时记录的旧引用已失效——按关卡配置的固定诅咒 ID 从管线重查挂回
+## （弱点已驱散的存档查不到实例，按空引用记录 = 保持已驱散态）
+func _record_boss_fixed_curse_refs(boss_slime: Node2D) -> void:
+	var refs: Array = []
+	for fixed_id in get_current_stage_config().get("boss_fixed_curses", []):
+		var inst: Buff = BuffSystem.get_buff_instance(str(fixed_id))
+		if inst != null:
+			refs.append(inst)
+	boss_slime.set_meta("boss_fixed_curse_buffs", refs)
 
 ## 移动精英/BOSS史莱姆（同时移动模式）
 func _move_elite_boss_slimes():
@@ -1200,6 +1299,38 @@ func _execute_slime_reroll(slime: Node2D, only_roll_dice=0, only_roll_color=0) -
 		slime_instantiate.enemy_grid_index = slime_grid_index
 		enemys.add_child(slime_instantiate)
 		await _roll_dice(slime_instantiate)
+	slime_reroll_finished.emit()
+
+## BOSS 原位变换执行体（混沌变换能力专用，design D5——stage-cadence-weakness-boss）：
+## 不重生成实例（queue_free 重建会丢 is_boss/gate_type/weakness_used，破坏读档与弱点）。
+## 变点：骰面帧替换（沿用 _roll_dice 掷骰演出与随机帧口径）；变色：先改逻辑色
+## （scene_file_path 是 fetch_slime_scene 的唯一真值源，计分/存档/悬停/存读全部跟随），
+## 再按新 (tier, 颜色) 原位重刷 slime_small.gd 族色贴图。节奏与普通史莱姆变换一致（1s），
+## 完成同样发 slime_reroll_finished（完成计数等待模式统一收口）。
+## only_roll_point=true：变点；false：变色（参数名对齐 _execute_slime_reroll 的二选一语义）
+func _execute_boss_inplace_transform(slime: Node2D, only_roll_point: bool) -> void:
+	if not is_instance_valid(slime):
+		return
+	if only_roll_point:
+		await _roll_dice(slime, 1, 0)
+	else:
+		## 变色：四族全池随机（可同色重抽——用户定案：不做必换色，
+		## 变换可见性由轮换演出承担）
+		var new_scene_name: String = slime_scene_array.pick_random()
+		## 复用重掷变换演出（design D5）：BOSS tier 表无 body roll——按同构口径
+		## 播四色轮换演出（_get_boss_roll_frames，与普通史莱姆场景 roll 同节奏），
+		## dice_shake 音效 + 1s 后落到新色 idle；变色保点数，骰面全程不动
+		_set_turn_button_disabled(true)
+		AudioManager.play_sfx("dice_shake")
+		slime.animated_sprite_2d.sprite_frames = slime._get_boss_roll_frames()
+		slime.animated_sprite_2d.play("roll")
+		await Tools.time_sleep(1)
+		if not is_instance_valid(slime):
+			slime_reroll_finished.emit()
+			return
+		slime.scene_file_path = "res://scenes/%s.tscn" % new_scene_name
+		slime._apply_tier_visual()
+		_set_turn_button_disabled(false)
 	slime_reroll_finished.emit()
 
 func _set_stage_debuff(boss=0):
@@ -1984,7 +2115,9 @@ func _check_stage_clear() -> bool:
 			if vitality_overlord:
 				vitality_overlord.flash_icon()
 		## 遥测:过关事件(置于 clear_stage_buff 之前,保证 buff 明细含本关条目)
-		EventBus.event_emit("stage_clear", [stage_add_coin, hp_add_coin, dice_type_add_coin])
+		## 第 4 参 = 本关精英击杀金币（design D3：金币流入既有 stage_clear 遥测
+		## 金额口径，不新增事件类型）
+		EventBus.event_emit("stage_clear", [stage_add_coin, hp_add_coin, dice_type_add_coin, Current.stage_kill_coin])
 		## 清理关卡buff
 		EventBus.event_emit("clear_stage_buff")
 		return true
@@ -2029,12 +2162,13 @@ func _do_stage_clear_effect(stage_add_coin, hp_add_coin, dice_type_add_coin):
 	stage_coin_rlabel_3.show()
 	stage_coin_label_3.show()
 	await EffectManager.label_num_rolling_effect(stage_coin_label_3, dice_type_add_coin, 1, true)
-	## 汇总金币
+	## 汇总金币（金币收入数值含本关精英击杀币——task 3.2：击杀币已即时入账
+	## total_coins，此处为展示口径；三行明细只覆盖 count_add_coins 部分）
 	stage_coin_rlabel_4.show()
 	stage_coin_label_4.show()
 	await EffectManager.label_num_rolling_effect(
 		stage_coin_label_4,
-		stage_add_coin + hp_add_coin + dice_type_add_coin,
+		stage_add_coin + hp_add_coin + dice_type_add_coin + Current.stage_kill_coin,
 		1,
 		true
 		)
@@ -2506,8 +2640,9 @@ func _on_stage_clear_button_pressed() -> void:
 	Current.target_score = current_stage_info.get("target_score", 300)
 	difficulty_icon.texture = load(current_stage_info.get("stage_type_icon", "res://images/enemy_icon/normal.png"))
 	TooltipManager.set_dynamic_tooltip(difficulty_icon, current_stage_info, _format_difficulty_tooltip)
-	## 清空一关金币奖励数和骰型等级奖励累计
+	## 清空一关金币奖励数、本关精英击杀币与骰型等级奖励累计
 	Current.count_add_coins = 0
+	Current.stage_kill_coin = 0
 	Current.dice_type_add_coin = 0
 	get_tree().paused = false
 	## 等待升级选卡
@@ -2530,7 +2665,7 @@ func _on_stage_clear_button_pressed() -> void:
 	## 根据关卡配置的stage_type判断生成精英或BOSS（缺失时默认为"普通"）
 	var stage_type: String = current_stage_info.get("stage_type", "普通")
 	if stage_type == "精英":
-		await _spawn_elite_slime()
+		await _spawn_elite_slime(current_stage_info)
 	elif stage_type == "BOSS":
 		await _spawn_boss_slime(current_stage_info)
 	## 解锁：关卡切换完成，允许 _turn_process 执行

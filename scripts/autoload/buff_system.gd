@@ -264,6 +264,20 @@ func take_score_declarations() -> Array:
 	_score_declarations.clear()
 	return declarations
 
+## 外部申报（管线外效果专用——BOSS 弱点 ×2 结算末端乘区，design D4）：
+## do_post_attack_buff 之后、take_score_declarations 之前调用，增量进同一场
+## token 演出（buff 归属为空：token 自气球位起飞、带传入图标，不闪栏图标）。
+## 只做"记录 + 归属演出"，不走家族累积（无 buff 归属）；delta=0 静默返回
+func declare_external_score(delta: int, icon_path: String = "") -> void:
+	if delta == 0:
+		return
+	_score_declarations.append({
+		"buff": null,
+		"delta": delta,
+		"icon_path": icon_path,
+		"token_birth_pop": false,
+	})
+
 ## ============================================================
 ## 清理
 ## ============================================================
@@ -282,6 +296,19 @@ func clear_elite_buff():
 		for buff in pipelines[timing]["ELITE"]:
 			buff.clear_buff()
 		pipelines[timing]["ELITE"].clear()
+
+## 按实例移除（BOSS 弱点按实例驱散专用，design D4——stage-cadence-weakness-boss）：
+## 从全部管线摘除该实例并执行其 clear_buff()（图标回收）。
+## ⚠️ 调用方 SHALL NOT 改用 clear_elite_buff()：全局清除会连 BOSS 的混沌变换等
+## 常驻能力一起清，弱点驱散"白嫖"常驻能力（design 风险项对应）
+func remove_buff_instance(buff: Buff) -> void:
+	if buff == null or not is_instance_valid(buff):
+		return
+	for timing in TIMINGS:
+		for key in LIFECYCLE_KEYS:
+			if buff in pipelines[timing][key]:
+				pipelines[timing][key].erase(buff)
+	buff.clear_buff()
 
 ## 新局清空全部 buff（含 ALWAYS/ONCE/shop 生命周期，过关清理不覆盖）
 ## 由战局入口 game_manager._ready 的 run_start 重置链调用（再玩一次/退出重开/新局进入）

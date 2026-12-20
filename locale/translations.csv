@@ -912,47 +912,47 @@ Mostra i BUFF ottenuti e attivi in questa partita; passa sul'icona per i dettagl
 "[color=#FFD700][font_size=20]Debuff 栏[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
 精英或 BOSS 可能带来一个或多个 DEBUFF。
-[color=#0fff5b]满足骰型门槛并击杀精英或 BOSS 后，可提前清除对应 DEBUFF。[/color]
+[color=#0fff5b]满足骰型门槛并击杀精英后，可提前清除对应 DEBUFF；BOSS 不可击杀，弱点达成（得分 ×2）时可驱散其诅咒。[/color]
 [color=#FFB74D]未提前清除的 DEBUFF 会在过关时统一清除。[/color]","[color=#FFD700][font_size=20]Debuff 栏[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
 精英或 BOSS 可能带来一个或多个 DEBUFF。
-[color=#0fff5b]满足骰型门槛并击杀精英或 BOSS 后，可提前清除对应 DEBUFF。[/color]
+[color=#0fff5b]满足骰型门槛并击杀精英后，可提前清除对应 DEBUFF；BOSS 不可击杀，弱点达成（得分 ×2）时可驱散其诅咒。[/color]
 [color=#FFB74D]未提前清除的 DEBUFF 会在过关时统一清除。[/color]","[color=#FFD700][font_size=20]Debuff Bar[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
 Elites or the BOSS may bring one or more DEBUFFs.
-[color=#0fff5b]After meeting the Type threshold and killing the Elite or BOSS, the corresponding DEBUFF can be cleared early.[/color]
+[color=#0fff5b]Meeting the Type threshold and killing the Elite clears the corresponding DEBUFF early; the BOSS cannot be killed — achieving its Weakness (score ×2) dispels its curse.[/color]
 [color=#FFB74D]DEBUFFs not cleared early are removed together when the stage is cleared.[/color]","[color=#FFD700][font_size=20]Debuff 欄[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
 エリートや BOSS は 1 つ以上の DEBUFF をもたらすことがあります。
-[color=#0fff5b]種類の敷居を満たしてエリートか BOSS を撃破すると、対応する DEBUFF を早期に解除できます。[/color]
+[color=#0fff5b]種類の敷居を満たしてエリートを撃破すると、対応する DEBUFF を早期に解除できます。BOSS は撃破できず、弱点達成（スコア ×2）で呪いを解除できます。[/color]
 [color=#FFB74D]早期解除しなかった DEBUFF はステージ通過時に一括解除されます。[/color]","[color=#FFD700][font_size=20]Debuff 바[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
 엘리트나 BOSS는 DEBUFF를 하나 이상 가져올 수 있습니다.
-[color=#0fff5b]종류 기준을 충족하고 엘리트나 BOSS를 처치하면 해당 DEBUFF를 조기에 해제할 수 있습니다.[/color]
+[color=#0fff5b]종류 기준을 충족하고 엘리트를 처치하면 해당 DEBUFF를 조기에 해제할 수 있습니다. BOSS는 처치할 수 없으며, 약점 달성(점수 ×2)으로 저주를 해제할 수 있습니다.[/color]
 [color=#FFB74D]조기 해제하지 않은 DEBUFF는 스테이지 통과 시 일괄 해제됩니다.[/color]","[color=#FFD700][font_size=20]Debuff 欄[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
 精英或 BOSS 可能帶來一個或多個 DEBUFF。
-[color=#0fff5b]滿足骰型門檻並擊殺精英或 BOSS 後，可提前清除對應 DEBUFF。[/color]
+[color=#0fff5b]滿足骰型門檻並擊殺精英後，可提前清除對應 DEBUFF；BOSS 不可擊殺，弱點達成（得分 ×2）時可驅散其詛咒。[/color]
 [color=#FFB74D]未提前清除的 DEBUFF 會在過關時統一清除。[/color]","[color=#FFD700][font_size=20]Barre de Debuffs[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
 Les Élites ou le BOSS peuvent apporter un ou plusieurs DEBUFFs.
-[color=#0fff5b]Après avoir rempli le seuil de Type et tué l'Élite ou le BOSS, le DEBUFF correspondant peut être levé par anticipation.[/color]
+[color=#0fff5b]Après avoir rempli le seuil de Type et tué l'Élite, le DEBUFF correspondant peut être levé par anticipation ; le BOSS ne peut pas être tué — atteindre sa Faiblesse (score ×2) dissipe sa malédiction.[/color]
 [color=#FFB74D]Les DEBUFFs non levés par anticipation sont retirés en bloc au passage de l'étage.[/color]","[color=#FFD700][font_size=20]Debuff-Leiste[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
 Eliten oder der BOSS können einen oder mehrere DEBUFFs mitbringen.
-[color=#0fff5b]Nach Erfüllen der Typ-Schwelle und dem Töten der Elite oder des BOSS kann der entsprechende DEBUFF vorzeitig entfernt werden.[/color]
+[color=#0fff5b]Nach Erfüllen der Typ-Schwelle und dem Töten der Elite kann der entsprechende DEBUFF vorzeitig entfernt werden; der BOSS kann nicht getötet werden — das Erreichen seiner Schwäche (Punkte ×2) entfernt seinen Fluch.[/color]
 [color=#FFB74D]Nicht vorzeitig entfernte DEBUFFs werden beim Stufendurchgang gesammelt entfernt.[/color]","[color=#FFD700][font_size=20]Barra de Debuffs[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
 Los élites o el BOSS pueden traer uno o varios DEBUFFs.
-[color=#0fff5b]Al cumplir el umbral de Tipo y derribar al élite o al BOSS, se puede retirar antes de tiempo el DEBUFF correspondiente.[/color]
+[color=#0fff5b]Al cumplir el umbral de Tipo y derribar al élite, se puede retirar antes de tiempo el DEBUFF correspondiente; el BOSS no puede ser derribado: alcanzar su Debilidad (puntos ×2) disipa su maldición.[/color]
 [color=#FFB74D]Los DEBUFFs no retirados antes de tiempo se eliminan en bloque al superar la ronda.[/color]","[color=#FFD700][font_size=20]Barra de Debuffs[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
 Elites ou o BOSS podem trazer um ou mais DEBUFFs.
-[color=#0fff5b]Ao atender o limiar de Tipo e abater o Elite ou o BOSS, o DEBUFF correspondente pode ser removido antecipadamente.[/color]
+[color=#0fff5b]Ao atender o limiar de Tipo e abater o Elite, o DEBUFF correspondente pode ser removido antecipadamente; o BOSS não pode ser abatido — alcançar sua Fraqueza (pontuação ×2) dissipa sua maldição.[/color]
 [color=#FFB74D]DEBUFFs não removidos antecipadamente são eliminados em bloco ao passar de fase.[/color]","[color=#FFD700][font_size=20]Barra dei Debuff[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
 Gli Élite o il BOSS possono portare uno o più DEBUFF.
-[color=#0fff5b]Soddisfatta la soglia di Tipo e ucciso l'Élite o il BOSS, il DEBUFF corrispondente può essere rimosso in anticipo.[/color]
+[color=#0fff5b]Soddisfatta la soglia di Tipo e ucciso l'Élite, il DEBUFF corrispondente può essere rimosso in anticipo; il BOSS non può essere ucciso — raggiungere la sua Debolezza (punteggio ×2) ne dissolve la maledizione.[/color]
 [color=#FFB74D]I DEBUFF non rimossi in anticipo vengono eliminati in blocco al superamento del livello.[/color]"
 "[color=#FFD700][font_size=20]额外技能格[/font_size][/color]
 [hr color=#777777 height=1 width=100%]
@@ -1726,3 +1726,10 @@ Debuff栏,Debuff栏,Debuff Bar,Debuff 欄,Debuff 바,Debuff欄,Barre de Debuffs,
 [img=30]res://images/ui_icon/f.tres[/img]		Usa pozione
 [img=30]res://images/ui_icon/space.tres[/img]		Fine turno
 [img=30]res://images/ui_icon/h.tres[/img]		Aiuto/Tutorial"
+"精英出现！%s","精英出现！%s","Elite appears! %s","エリート出現！%s","엘리트 출현! %s","精英出現！%s","Un Élite apparaît ! %s","Elite erscheint! %s","¡Aparece Élite! %s","Elite surge! %s","Appare l'Elite! %s"
+"[color=#FFD700]弱点：[/color]由 %s 个或以上的史莱姆组成 %s 骰型[color=#FFB74D]（%s，需包含自身）[/color]","[color=#FFD700]弱点：[/color]由 %s 个或以上的史莱姆组成 %s 骰型[color=#FFB74D]（%s，需包含自身）[/color]","[color=#FFD700]Weakness:[/color] formed from %s or more Slimes composing a %s Type[color=#FFB74D] (%s, must include self)[/color]","[color=#FFD700]弱点：[/color]%s 体以上のスライムで %s 種類を構成[color=#FFB74D]（%s、自身を含む）[/color]","[color=#FFD700]약점:[/color]슬라임 %s마리 이상으로 %s 종류를 구성[color=#FFB74D](%s, 자신 포함)[/color]","[color=#FFD700]弱點：[/color]由 %s 個或以上的史萊姆組成 %s 骰型[color=#FFB74D]（%s，需包含自身）[/color]","[color=#FFD700]Faiblesse :[/color] constituée de %s slimes ou plus formant un Type %s[color=#FFB74D] (%s, doit s'inclure)[/color]","[color=#FFD700]Schwäche:[/color] aus %s oder mehr Slimes aufgebaut, die einen %s-Typ bilden[color=#FFB74D] (%s, muss sich selbst enthalten)[/color]","[color=#FFD700]Debilidad:[/color] formada por %s o más Slimes que compongan un Tipo %s[color=#FFB74D] (%s, debe incluirse a sí mismo)[/color]","[color=#FFD700]Condição de fraqueza:[/color] formada por %s ou mais Slimes compondo um Tipo %s[color=#FFB74D] (%s, deve incluir a si mesmo)[/color]","[color=#FFD700]Condizione di debolezza:[/color] formata da %s o più Slime che compongono un Tipo %s[color=#FFB74D] (%s, deve includere se stesso)[/color]"
+"[color=#FFB74D]达成时本次攻击得分 ×2，并驱散 BOSS 的诅咒[/color]","[color=#FFB74D]达成时本次攻击得分 ×2，并驱散 BOSS 的诅咒[/color]","[color=#FFB74D]When achieved, this attack's score is doubled and the BOSS's curse is dispelled[/color]","[color=#FFB74D]達成時、この攻撃のスコアが ×2 になり、BOSS の呪いを解除します[/color]","[color=#FFB74D]달성 시 이번 공격 점수 ×2, BOSS의 저주를 해제합니다[/color]","[color=#FFB74D]達成時本次攻擊得分 ×2，並驅散 BOSS 的詛咒[/color]","[color=#FFB74D]À l'accomplissement, le score de cette attaque est ×2 et la malédiction du BOSS est dissipée[/color]","[color=#FFB74D]Bei Erreichen wird der Punktestand dieses Angriffs ×2 und der Fluch des BOSS entfernt[/color]","[color=#FFB74D]Al alcanzarse, la puntuación de este ataque se ×2 y se disipa la maldición del BOSS[/color]","[color=#FFB74D]Ao ser alcançada, a pontuação deste ataque é ×2 e a maldição do BOSS é dissipada[/color]","[color=#FFB74D]Al raggiungerla, il punteggio di questo attacco è ×2 e la maledizione del BOSS viene dissolta[/color]"
+"[color=#AAAAAA]弱点已失效[/color]","[color=#AAAAAA]弱点已失效[/color]","[color=#AAAAAA]Weakness disabled[/color]","[color=#AAAAAA]弱点は無効化済み[/color]","[color=#AAAAAA]약점 무효화됨[/color]","[color=#AAAAAA]弱點已失效[/color]","[color=#AAAAAA]Faiblesse désactivée[/color]","[color=#AAAAAA]Schwäche außer Kraft[/color]","[color=#AAAAAA]Debilidad desactivada[/color]","[color=#AAAAAA]Fraqueza desativada[/color]","[color=#AAAAAA]Debolezza disattivata[/color]"
+"[color=#FFD700]弱点: %s ×%d[/color]","[color=#FFD700]弱点: %s ×%d[/color]","[color=#FFD700]Weakness: %s ×%d[/color]","[color=#FFD700]弱点: %s ×%d[/color]","[color=#FFD700]약점: %s ×%d[/color]","[color=#FFD700]弱點: %s ×%d[/color]","[color=#FFD700]Faiblesse : %s ×%d[/color]","[color=#FFD700]Schwäche: %s ×%d[/color]","[color=#FFD700]Debilidad: %s ×%d[/color]","[color=#FFD700]Fraqueza: %s ×%d[/color]","[color=#FFD700]Debolezza: %s ×%d[/color]"
+"混沌变换","混沌变换","Chaos Shift","混沌変換","혼돈 변이","混沌變換","Mutation chaotique","Chaosverwandlung","Mutación caótica","Metamorfose caótica","Mutazione caotica"
+"每个敌方回合随机二选一：变换全场史莱姆的颜色或点数（含BOSS自身）","每个敌方回合随机二选一：变换全场史莱姆的颜色或点数（含BOSS自身）","Each enemy turn randomly transforms all Slimes' colors or points (including the BOSS itself)","毎敵フェーズでランダムに二択：全スライムの色または点数を変換（BOSS 自身を含む）","적 턴마다 무작위로 택일: 전체 슬라임의 색 또는 점수 변환(BOSS 자신 포함)","每個敵方回合隨機二選一：變換全場史萊姆的顏色或點數（含BOSS自身）","À chaque tour ennemi, transforme au hasard la couleur ou les points de tous les slimes (BOSS inclus)","Verwandelt jeden Feindzug zufällig die Farbe oder Punkte aller Slimes (BOSS eingeschlossen)","Cada turno enemigo transforma al azar el color o los puntos de todos los Slimes (incluido el BOSS)","A cada turno inimigo transforma aleatoriamente a cor ou os pontos de todos os Slimes (incluindo o BOSS)","A ogni turno nemico trasforma casualmente il colore o i punti di tutti gli Slime (BOSS incluso)"

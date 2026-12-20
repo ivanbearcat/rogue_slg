@@ -70,7 +70,7 @@ const HELP_TOOLTIPS := {
 		"[color=#FFD700][font_size=20]Debuff 栏[/font_size][/color]\n"
 		+ "[hr color=#777777 height=1 width=100%]\n"
 		+ "精英或 BOSS 可能带来一个或多个 DEBUFF。\n"
-		+ "[color=#0fff5b]满足骰型门槛并击杀精英或 BOSS 后，可提前清除对应 DEBUFF。[/color]\n"
+		+ "[color=#0fff5b]满足骰型门槛并击杀精英后，可提前清除对应 DEBUFF；BOSS 不可击杀，弱点达成（得分 ×2）时可驱散其诅咒。[/color]\n"
 		+ "[color=#FFB74D]未提前清除的 DEBUFF 会在过关时统一清除。[/color]"
 	),
 	"skill_grid": (

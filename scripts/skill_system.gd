@@ -96,6 +96,15 @@ func skill_attack():
 				gate_passed_slimes.append(slime)
 			else:
 				gate_failed_slimes.append(slime)
+	## BOSS 弱点达成检测（task 6.1）：门槛达成不判死，改触发一次性弱点
+	## （得分 ×2 在结算末端乘区生效；驱散与失效标记在入账段执行）
+	var boss_weakness_slime: Node2D = null
+	for slime in gate_passed_slimes:
+		if slime.is_boss:
+			boss_weakness_slime = slime
+			break
+	## 精英击杀金币（design D3）：按该关配置即时入账（点击瞬间），每击杀 1 只一份
+	var elite_kill_coin: int = game_manager.get_elite_kill_coin(game_manager.get_current_stage_config())
 	## 计算骰型得分（所有骰子都参与计分，包括门槛未通过的精英/BOSS骰子）
 	var dice_type_result = ScoringAlgorithm.count_total_score(attack_slime_array_info)
 	Current.dice_type_point = dice_type_result[0]
@@ -122,7 +131,8 @@ func skill_attack():
 	Current.pattern_kill_sum = 0
 	## 能量史莱姆击杀标记按次攻击重置（能量猎赏按"这次得分"结算，口径同上三个击杀计数）
 	Current.killed_power_slime = false
-	## 击杀抖动档位跟踪：本次结算击杀含精英/BOSS → 重档，纯普通史莱姆 → 中档
+	## 击杀抖动档位跟踪：本次结算击杀含精英 → 重档，纯普通史莱姆 → 中档
+	## （BOSS 不可击杀，不进入击杀口径——节奏重构 stage-cadence-weakness-boss）
 	var kill_shake_heavy := false
 	## 死亡名单（slime-death-hit-frame design D3）：数据计算留在点击瞬间，
 	## 仅收集待死亡史莱姆，die 动画改在命中帧门闸后统一起播
@@ -134,6 +144,10 @@ func skill_attack():
 		if slime.enemy_grid_index in Current.skill_attack_range:
 			## 门槛未通过的精英/BOSS史莱姆不死亡
 			if slime in gate_failed_slimes:
+				continue
+			## BOSS 不可击杀（节奏重构）：门槛达成也不入死亡名单，BOSS 存活，
+			## 其骰子照常参与本次计分（弱点结算见下方入账段）
+			if slime.is_boss:
 				continue
 			Current.slime_die_sum += 1
 			if slime.is_elite or slime.is_boss:
@@ -161,9 +175,23 @@ func skill_attack():
 			## 由动画结束事件置位会让能量猎赏永远读到 false 而漏判不加分
 			if slime in power_slimes:
 				Current.killed_power_slime = true
+			## 精英击杀金币（design D3）：门槛击杀即时直加本局金币余额（不经
+			## count_add_coins 结算累计器），并累计进本关击杀金币（过关结算展示
+			## 与 stage_clear 遥测金额同口径）；"+N"文本合并进"精英击杀！"飘字
+			## （slime_small die 动画收口按 elite_kill_coin 元数据拼装，避免双 float）
+			if slime.is_elite and elite_kill_coin > 0:
+				Current.total_coins += elite_kill_coin
+				Current.stage_kill_coin += elite_kill_coin
+				slime.set_meta("elite_kill_coin", elite_kill_coin)
 			death_slimes.append(slime)
-	## 门槛通过的精英/BOSS史莱姆击杀后清除ELITE debuff
-	if not gate_passed_slimes.is_empty():
+	## 门槛通过的精英史莱姆击杀后清除ELITE debuff
+	## （BOSS 弱点达成不判死——固定诅咒按实例驱散，不走全局清除，design D4）
+	var elite_gate_killed := false
+	for slime in gate_passed_slimes:
+		if slime.is_elite:
+			elite_gate_killed = true
+			break
+	if elite_gate_killed:
 		EventBus.event_emit("clear_elite_buff")
 	## 死亡动画起播（slime-death-hit-frame）：有史莱姆死亡时，先过命中帧门闸再起播
 	if Current.slime_die_sum > 0:
@@ -182,7 +210,7 @@ func skill_attack():
 		## 击杀抖动与 die 起播同刻（design D5：死亡+抖动同刻于点击后 0.6s，
 		## 命中帧时刻只出 attack 音效；slime_die 音效仍由 die 帧表独立触发
 		## （帧号=用户实机标定帧1，起播后0.2s≈点击后0.8s））；
-		## 普通史莱姆中档、精英/BOSS 重档（档位表约定）；单次结算单次调用 =
+		## 普通史莱姆中档、精英重档（档位表约定；BOSS 不可击杀不入此口径）；单次结算单次调用 =
 		## 同刻多杀只抖单次量级（spec「同刻多杀只抖一层」）
 		for slime in death_slimes:
 			slime.animated_sprite_2d.play("die")
@@ -198,6 +226,9 @@ func skill_attack():
 	## 自首枚 BUFF token 到达气球起播，气球入账时刻播 MAX 收尾
 	Current.total_score_display_muted = true
 	await Tools.time_sleep(0.5)
+	## 本次攻击入账前基线（弱点 ×2 用）：结算末端按 (入账后总分 − 基线) 取
+	## 本次攻击净得分（覆盖基础分 + 全部 post_attack 申报净额）
+	var score_before: int = Current.total_score
 	Current.total_score += Current.dice_type_point
 	Current.once_total_score = Current.dice_type_point
 	## 同步本局单次最高得分（跨回合累积，结算画面与遥测共用）
@@ -239,6 +270,19 @@ func skill_attack():
 	### EventBus 转发在此刻等价于直调——直调以取得"结算完成 + 申报列表齐"的确定时点；
 	### 申报制下管线零硬等待、即时结算，唯一的跨帧点是 slime_rebirth 的生成等待）
 	await BuffSystem.do_post_attack_buff()
+	## BOSS 弱点 ×2（结算末端最终乘区，design D4）：全部得分修正之后本次攻击
+	## 总得分 ×2，增量走申报演出（external 申报无 buff 归属，token 带 BOSS 图标）。
+	## attack_total 与 attack_weaken(-15%) 为乘法可交换，无顺序歧义；
+	## score_ceiling 不可能在场（BOSS 无随机诅咒），"末端乘区"契约仅为未来兜底。
+	## 弱点一次性：weakness_used 后再达成无翻倍、无驱散（task 6.2）。
+	if boss_weakness_slime != null and not boss_weakness_slime.weakness_used:
+		var attack_total: int = Current.total_score - score_before
+		if attack_total > 0:
+			Current.total_score += attack_total
+			BuffSystem.declare_external_score(attack_total, "res://images/enemy_icon/boss.png")
+		## 按实例驱散固定诅咒（SHALL NOT 走全局 clear_elite_buff，混沌变换不受影响）
+		game_manager._dispel_boss_fixed_curses(boss_weakness_slime)
+		boss_weakness_slime.weakness_used = true
 	## 演出编排：token 错峰飞入气球 → 气球定格并飞向计分板；
 	## perform 返回（含异常裁剪兜底）即入账时刻——解除静默 + 显示同步 + 一次入账脉冲
 	var declarations: Array = BuffSystem.take_score_declarations()

@@ -18,20 +18,16 @@
         "target_score": 400,
         "stage_type": "精英",
         "reward_coin": 5,
-        "stage_type_icon": "res://images/enemy_icon/elite.png"
+        "stage_type_icon": "res://images/enemy_icon/elite.png",
+        "elite_curse_count": 1,
+        "elite_kill_coin": 5
     },
     {
         "stage_num": 4,
         "target_score": 600,
-        "stage_type": "BOSS",
-        "reward_coin": 8,
-        "stage_type_icon": "res://images/enemy_icon/boss.png",
-        "boss_id": "gatekeeper",
-        "boss_gate_type": "duizi",
-        "boss_gate_count": 3,
-        "boss_fixed_curses": [],
-        "boss_curse_count": 1,
-        "boss_extra_elites": 0
+        "stage_type": "普通",
+        "reward_coin": 3,
+        "stage_type_icon": "res://images/enemy_icon/normal.png"
     },
     {
         "stage_num": 5,
@@ -43,50 +39,48 @@
     {
         "stage_num": 6,
         "target_score": 1400,
-        "stage_type": "普通",
-        "reward_coin": 3,
-        "stage_type_icon": "res://images/enemy_icon/normal.png"
+        "stage_type": "精英",
+        "reward_coin": 5,
+        "stage_type_icon": "res://images/enemy_icon/elite.png",
+        "elite_curse_count": 2,
+        "elite_kill_coin": 10
     },
     {
         "stage_num": 7,
         "target_score": 2100,
-        "stage_type": "精英",
-        "reward_coin": 5,
-        "stage_type_icon": "res://images/enemy_icon/elite.png"
-    },
-    {
-        "stage_num": 8,
-        "target_score": 3200,
-        "stage_type": "BOSS",
-        "reward_coin": 10,
-        "stage_type_icon": "res://images/enemy_icon/boss.png",
-        "boss_id": "chameleon",
-        "boss_gate_type": "tongse",
-        "boss_gate_count": 3,
-        "boss_fixed_curses": [],
-        "boss_curse_count": 2,
-        "boss_extra_elites": 0
-    },
-    {
-        "stage_num": 9,
-        "target_score": 4800,
         "stage_type": "普通",
         "reward_coin": 3,
         "stage_type_icon": "res://images/enemy_icon/normal.png"
     },
     {
-        "stage_num": 10,
-        "target_score": 7000,
+        "stage_num": 8,
+        "target_score": 3200,
+        "stage_type": "普通",
+        "reward_coin": 3,
+        "stage_type_icon": "res://images/enemy_icon/normal.png"
+    },
+    {
+        "stage_num": 9,
+        "target_score": 4800,
         "stage_type": "精英",
         "reward_coin": 5,
-        "stage_type_icon": "res://images/enemy_icon/elite.png"
+        "stage_type_icon": "res://images/enemy_icon/elite.png",
+        "elite_curse_count": 3,
+        "elite_kill_coin": 15
+    },
+    {
+        "stage_num": 10,
+        "target_score": 7000,
+        "stage_type": "普通",
+        "reward_coin": 3,
+        "stage_type_icon": "res://images/enemy_icon/normal.png"
     },
     {
         "stage_num": 11,
         "target_score": 10000,
-        "stage_type": "精英",
-        "reward_coin": 5,
-        "stage_type_icon": "res://images/enemy_icon/elite.png"
+        "stage_type": "普通",
+        "reward_coin": 3,
+        "stage_type_icon": "res://images/enemy_icon/normal.png"
     },
     {
         "stage_num": 12,
@@ -100,7 +94,6 @@
         "boss_fixed_curses": [
             "attack_weaken"
         ],
-        "boss_curse_count": 2,
-        "boss_extra_elites": 2
+        "boss_extra_elites": 0
     }
 ]

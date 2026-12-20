@@ -216,7 +216,7 @@ func _export_board(gm: Node) -> Dictionary:
 		"last_created": last_created,
 	}
 
-## 史莱姆数据行：颜色（场景名映射）/点数/HP/精英/BOSS/能量/门槛。
+## 史莱姆数据行：颜色（场景名映射）/点数/HP/精英/BOSS/能量/门槛/BOSS 弱点已触发。
 ## with_point=false 用于未入树的预生成史莱姆（dice 未初始化，点数入场时才随机决定）。
 func _export_slime_row(slime: Node, with_point: bool) -> Dictionary:
 	var color: String = Tools.SLIME_COLOR_DICT.get(Tools.fetch_slime_scene(slime), "green")
@@ -230,6 +230,9 @@ func _export_slime_row(slime: Node, with_point: bool) -> Dictionary:
 		"power": _is_power_slime(slime),
 		"gate_type": str(slime.gate_type),
 		"gate_count": int(slime.gate_count),
+		## BOSS 弱点已触发标记（一次性弱点随存档持久化；普通史莱姆恒 false，
+		## 旧档缺键按未触发兜底）
+		"weakness_used": bool(slime.weakness_used),
 	}
 	if with_point:
 		row["point"] = int(slime.dice_point)

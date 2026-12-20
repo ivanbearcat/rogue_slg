@@ -8,8 +8,8 @@ extends Node
 ##   A 新开局第 1 关            → 常规曲
 ##   A2 普通关战斗中出生精英     → 精英曲；死亡收口 → 常规曲
 ##   E 精英关（第 3 关）         → 开场精英曲；击杀 → 常规曲；留档后读档回精英在场局面 → 精英曲
-##   D 过关 11 → 12（商店关闭后）→ 最终BOSS曲（商店打开时切商店曲；BOSS 在场守卫不动）
-##   B 主菜单"继续"读档第 12 关  → 最终BOSS曲（按存档关卡选曲）
+##   D 过关 11 → 12（商店关闭后）→ BOSS曲（商店打开时切商店曲；BOSS 在场守卫不动）
+##   B 主菜单"继续"读档第 12 关  → BOSS曲（按存档关卡选曲）
 ##   C 结算"再玩一次"重开        → 第 1 关常规曲（非上局最终曲；选人直入补播首页曲）
 ## 顺带覆盖：主菜单双声（首页+风声淡入）/ 选人延续 / 风声仅主菜单（战局停风）/
 ## BGM 运行时置循环。
@@ -21,9 +21,9 @@ extends Node
 const PATH_HOME := "res://audio/bgm/首页.ogg" # NO_TRANSLATE 资源路径
 const PATH_WIND := "res://audio/bgm/风.ogg" # NO_TRANSLATE 资源路径
 const PATH_NORMAL := "res://audio/bgm/常规.ogg" # NO_TRANSLATE 资源路径
-const PATH_BOSS := "res://audio/bgm/精英或小BOSS.ogg" # NO_TRANSLATE 资源路径
+const PATH_ELITE := "res://audio/bgm/精英.ogg" # NO_TRANSLATE 资源路径
 const PATH_SHOP := "res://audio/bgm/商店.ogg" # NO_TRANSLATE 资源路径
-const PATH_FINAL := "res://audio/bgm/最终BOSS.ogg" # NO_TRANSLATE 资源路径
+const PATH_FINAL := "res://audio/bgm/BOSS.ogg" # NO_TRANSLATE 资源路径
 
 ## 备份档路径（与 SAVE_PATH 同目录，测试后还原并删除）
 const BACKUP_PATH := "user://save.bin.bgmsmoke_backup"
@@ -88,7 +88,7 @@ func _run_smoke() -> void:
 	## ---------- 3b. 普通关战斗中出生精英 → 切精英曲 ----------
 	var gm: Node = Current.game_manager
 	await gm._spawn_elite_slime()
-	if not _expect_bgm(PATH_BOSS, "3b 普通关出生精英即切精英曲"):
+	if not _expect_bgm(PATH_ELITE, "3b 普通关出生精英即切精英曲"):
 		return
 	print("[BGM-SMOKE] OK 3b: 普通关在场精英切精英曲")
 	## ---------- 3c. 精英死亡收口 → 回常规曲（真实死亡路径：die 动画播完 → 离场回调）----------
@@ -119,7 +119,7 @@ func _run_smoke() -> void:
 		print("[BGM-SMOKE] FAIL 3.1a: 进第 3 关未完成 stage=", Current.count_stage)
 		_quit(1)
 		return
-	if not _expect_bgm(PATH_BOSS, "3.1b 精英关开场精英曲"):
+	if not _expect_bgm(PATH_ELITE, "3.1b 精英关开场精英曲"):
 		return
 	if Current.elite_slime_array.is_empty():
 		print("[BGM-SMOKE] FAIL 3.1b: 精英关精英未在场")
@@ -163,7 +163,7 @@ func _run_smoke() -> void:
 		print("[BGM-SMOKE] FAIL 3.3b: 读档后精英未在场恢复")
 		_quit(1)
 		return
-	if not _expect_bgm(PATH_BOSS, "3.3c 读档到精英在场播精英曲"):
+	if not _expect_bgm(PATH_ELITE, "3.3c 读档到精英在场播精英曲"):
 		return
 	print("[BGM-SMOKE] OK 3.3: 读档按恢复后在场情况选曲")
 	gm = Current.game_manager
@@ -189,10 +189,10 @@ func _run_smoke() -> void:
 		print("[BGM-SMOKE] FAIL 4c: 最终关 BOSS 未在场（守卫断言失去意义）")
 		_quit(1)
 		return
-	if not _expect_bgm(PATH_FINAL, "4d 过关 11→12 商店关闭后最终BOSS曲（BOSS 在场守卫不动）"):
+	if not _expect_bgm(PATH_FINAL, "4d 过关 11→12 商店关闭后BOSS曲（BOSS 在场守卫不动）"):
 		return
 	print("[BGM-SMOKE] OK 4: 商店开关切换 + 过关进下一关选曲 + 最终关不随在场切换")
-	## ---------- 5. 读档第 12 关 → 最终BOSS曲（按存档关卡选曲）----------
+	## ---------- 5. 读档第 12 关 → BOSS曲（按存档关卡选曲）----------
 	gm._capture_turn_boundary()
 	if not SaveManager.flush_to_disk():
 		print("[BGM-SMOKE] FAIL 5a: 落盘失败")
@@ -212,7 +212,7 @@ func _run_smoke() -> void:
 		print("[BGM-SMOKE] FAIL 5b: 读档关卡非 12 stage=", Current.count_stage)
 		_quit(1)
 		return
-	if not _expect_bgm(PATH_FINAL, "5c 读档第 12 关最终BOSS曲"):
+	if not _expect_bgm(PATH_FINAL, "5c 读档第 12 关BOSS曲"):
 		return
 	print("[BGM-SMOKE] OK 5: 读档恢复按存档关卡选曲")
 	## ---------- 6. 结算"再玩一次"重开 → 第 1 关常规曲（非上局最终曲）----------

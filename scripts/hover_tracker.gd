@@ -13,6 +13,8 @@ var _hovered_index = null
 var _preview_generation: int = 0
 ## 当前 tooltip 显示中的史莱姆引用（仅用于内容去重）
 var _tooltip_slime = null
+## 上次悬停的弱点已触发态（弱点行/失效态刷新判定，随 _tooltip_slime 同步置位）
+var _tooltip_weakness_used: bool = false
 ## tooltip 是否正由本 tracker 显示。
 ## freed 引用与 null 的比较结果为 true，无法用 != null 检出失效，
 ## 故用 bool 记忆显示状态，配合 is_instance_valid 直判史莱姆有效性。
@@ -174,25 +176,31 @@ func _default_exit_guarded() -> void:
 const TOOLTIP_OFFSET := Vector2(20, 10)
 
 ## 精英/BOSS tooltip：悬停格上有该类史莱姆时在鼠标附近显示（与 BUFF 同款定位），离开隐藏
+## 弱点触发会改变条件行（未触发句式 ↔ 灰色失效态），以 (实例, weakness_used) 双键
+## 判定刷新——同一 BOSS 弱点触发后无需移出重入也立即刷新文本（task 7.1）
 func _update_tooltip() -> void:
 	var slime = Current.slime
 	if slime != null and is_instance_valid(slime) and (slime.is_elite or slime.is_boss):
-		if _tooltip_slime != slime:
+		if _tooltip_slime != slime or _tooltip_weakness_used != slime.weakness_used:
 			TooltipManager.show_tooltip(
 					slime,
 					TooltipFormatter.format_elite_slime(
 							slime.is_boss, slime.gate_type, slime.gate_count, slime.dice_point,
-							Tools.SLIME_COLOR_DICT.get(Tools.fetch_slime_scene(slime), "green")),
+							Tools.SLIME_COLOR_DICT.get(Tools.fetch_slime_scene(slime), "green"),
+							slime.weakness_used),
 					TOOLTIP_OFFSET)
 			_tooltip_slime = slime
+			_tooltip_weakness_used = slime.weakness_used
 			_tooltip_active = true
 	elif _tooltip_active:
 		TooltipManager.hide_tooltip()
 		_tooltip_active = false
 		_tooltip_slime = null
+		_tooltip_weakness_used = false
 
 func _hide_tooltip_if_shown() -> void:
 	if _tooltip_active:
 		TooltipManager.hide_tooltip()
 		_tooltip_active = false
 		_tooltip_slime = null
+		_tooltip_weakness_used = false
