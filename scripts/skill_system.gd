@@ -108,6 +108,14 @@ func skill_attack():
 	## 计算骰型得分（所有骰子都参与计分，包括门槛未通过的精英/BOSS骰子）
 	var dice_type_result = ScoringAlgorithm.count_total_score(attack_slime_array_info)
 	Current.dice_type_point = dice_type_result[0]
+	## 本次攻击得分局部快照（攻击得分与总分入账不一致修复）：
+	## Current.dice_type_point 是全局共享变量，悬停预览（_show_*_attack）也会写它。
+	## 结算链含死亡门闸（≈0.6s）+ 入账前 sleep(0.5s)，攻击动画播完后
+	## （hover_tracker 仅挡"动画未播完"）预览即复活——窗口内鼠标移入射程另一格
+	## 会把全局重算成预览值（悬停无成型组合的格子时为 0），balloon 种子取值在
+	## 前、总分入账读全局在后，导致"气球显示有分、总分没加"。结算全程一律读
+	## 本局部值；全局仅在 L110 写入一次，供存档快照与瞄准预览/UI 使用。
+	var attack_score: int = dice_type_result[0]
 	## 骰型等级金币奖励：本次结算打出的每个骰型按等级累计
 	## （skill_attack 是所有攻击的真实结算路径；悬浮预览的 count_* 调用不累计，避免重复）
 	_add_dice_type_add_coin(dice_type_result)
@@ -221,7 +229,7 @@ func skill_attack():
 	## 数值照常即时结算，静默仅压制 total_score label 直写与脉冲）】
 	var orchestrator: Node2D = SCORE_BALLOON_ORCHESTRATOR.new()
 	game_manager.add_child(orchestrator)
-	orchestrator.setup_balloon(Current.dice_type_point)
+	orchestrator.setup_balloon(attack_score)
 	## 气球出生不配音（试听反馈定稿，spec「气球出生无声」）——木琴音阶由编排器
 	## 自首枚 BUFF token 到达气球起播，气球入账时刻播 MAX 收尾
 	Current.total_score_display_muted = true
@@ -229,8 +237,8 @@ func skill_attack():
 	## 本次攻击入账前基线（弱点 ×2 用）：结算末端按 (入账后总分 − 基线) 取
 	## 本次攻击净得分（覆盖基础分 + 全部 post_attack 申报净额）
 	var score_before: int = Current.total_score
-	Current.total_score += Current.dice_type_point
-	Current.once_total_score = Current.dice_type_point
+	Current.total_score += attack_score
+	Current.once_total_score = attack_score
 	## 同步本局单次最高得分（跨回合累积，结算画面与遥测共用）
 	Current.max_once_score = maxi(Current.max_once_score, Current.once_total_score)
 	## 等待攻击动画完成和公共锁释放

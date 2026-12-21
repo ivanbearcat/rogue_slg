@@ -116,7 +116,20 @@ func _apply_enter_semantics(index: Vector2i) -> void:
 		"default":
 			var grid: Node2D = _grid_at(index)
 			## 目标区域框出现且没有在播放攻击动画
-			if grid and grid.target.visible and Current.attack_animation_finished == 1:
+			## 结算期守卫（与 skill_system 攻击得分局部快照配套）：攻击结算
+			## （点击 → game_manager.skill_attack 末尾 erase("skill_attack")）
+			## 期间不发射攻击预览——预览 _show_*_attack 会重写
+			## Current.dice_type_point，旧守卫只挡"动画未播完"，动画播完后的
+			## 入账窗口（门闸≈0.6s + sleep0.5s + post_attack 管线 + 气球演出）
+			## 内鼠标移入射程另一格仍会触发并污染全局。两把锁各覆盖一段：
+			## action_lock = 点击→动画收尾转态（对齐 _default_exit_guarded 等待
+			## 惯例）；"skill_attack" 公共锁 = 点击→整场结算结束（对齐
+			## soldier_skill_* 点击判定同款条件）。数值路径已由局部快照兜底，
+			## 此处防结算期骰型板/全局变量被预览刷新
+			var in_settlement: bool = Current.action_lock \
+					or "skill_attack" in Current.public_lock_array
+			if grid and grid.target.visible and Current.attack_animation_finished == 1 \
+					and not in_settlement:
 				EventBus.event_emit("show_skill_attack", [Current.hero.hero_name, Current.skill_num])
 				Current.has_attack_grid = true
 				_preview_generation += 1
