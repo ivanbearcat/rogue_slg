@@ -167,13 +167,21 @@ var _buff_refresh_cost := 1  ## 直写用内部变量（存档恢复路径专用
 var buff_refresh_cost := 1:
 	set(v):
 		_buff_refresh_cost = v
-		if Current.zero_coin_refresh_times > 0:
-			buff_refresh_rlabel.text = " [img=24]res://images/ui_icon/refresh.png[/img]   [img=16]res://images/ui_icon/coin.png[/img] %d" % 0
-		else:
-			buff_refresh_rlabel.text = " [img=24]res://images/ui_icon/refresh.png[/img]   [img=16]res://images/ui_icon/coin.png[/img] %d" % \
-			buff_refresh_cost
+		_refresh_buff_refresh_label()
 	get:
 		return _buff_refresh_cost
+
+## 商店刷新按钮价格标签收口（buff_refresh_rlabel 统一格式写入）：
+## 判空守卫——属性初始化先于 @onready 装配触发 setter，此时 rlabel 尚未就绪
+## （原实现每次进战局报一次空引用错误后跳过，标签落到场景默认文本）
+func _refresh_buff_refresh_label() -> void:
+	if buff_refresh_rlabel == null:
+		return
+	if Current.zero_coin_refresh_times > 0:
+		buff_refresh_rlabel.text = " [img=24]res://images/ui_icon/refresh.png[/img]   [img=16]res://images/ui_icon/coin.png[/img] %d" % 0
+	else:
+		buff_refresh_rlabel.text = " [img=24]res://images/ui_icon/refresh.png[/img]   [img=16]res://images/ui_icon/coin.png[/img] %d" % \
+		_buff_refresh_cost
 ## UI
 @onready var power_label: Label = %power_label
 @onready var level_label: Label = %level_label
@@ -560,12 +568,12 @@ func _restore_run_from_save(data: Dictionary, from_reset := false) -> void:
 			if shop_row is Dictionary and not shop_row.is_empty() \
 			and not buff_json_data.has(shop_row):
 				buff_json_data.append(shop_row)
-		## 英雄节点复用：只恢复回合开始位置与移动力（不重建，避免 skills_root/hero_cmd
-		## 重复装配；位置直写后 hero_grid_index 派生 getter 自动跟随）
+		## 英雄节点复用：只恢复回合开始位置（不重建，避免 skills_root/hero_cmd
+		## 重复装配；位置直写后 hero_grid_index 派生 getter 自动跟随）。
+		## 移动力不在此时写入：ELITE debuff 的 set_buff 副作用（腿镣 -1）会在
+		## rebuild_from_save 时重复执行，统一在 rebuild 之后按快照回写（见下）
 		Current.hero.position = grid_index_to_position(
 			_arr_to_vec2(hero_row.get("hero_grid_index", [3, 3])))
-		Current.hero.hero_movement = int(hero_row.get("hero_movement",
-			hero_property[Current.selected_hero]["movement"]))
 		## 收起技能选择态与移动范围（回合边界处二者均为收起态）
 		hide_move_range()
 		EventBus.event_emit("hide_all_skills")
@@ -582,9 +590,8 @@ func _restore_run_from_save(data: Dictionary, from_reset := false) -> void:
 		## 英雄位置由快照恢复（hero_grid_index 为 position 的派生 getter，只写 position）
 		hero_instantiate.position = grid_index_to_position(
 			_arr_to_vec2(hero_row.get("hero_grid_index", [3, 3])))
-		## 移动力由快照恢复（rush 系 buff 的 _move_granted 恢复为 true 后不再重复叠加）
-		hero_instantiate.hero_movement = int(hero_row.get("hero_movement",
-			hero_property[Current.selected_hero]["movement"]))
+		## 移动力不在此时写入：ELITE debuff 的 set_buff 副作用（腿镣 -1）会在
+		## rebuild_from_save 时重复执行，统一在 rebuild 之后按快照回写（见下）
 	## 2) 棋盘实体重建：在场史莱姆 / 预生成史莱姆 / 本回合新生成标记
 	var board_slimes: Array = _rebuild_slimes_from_data(board.get("slimes", []), true)
 	## 预生成史莱姆恢复为本回合待生成队列：下一回合敌人回合照常掷骰入场；
@@ -610,6 +617,15 @@ func _restore_run_from_save(data: Dictionary, from_reset := false) -> void:
 		reset_astar_solid()
 	## 3) buff 管线重建（set_buff 副作用随后被 apply 覆盖中和，见 BuffSystem 审计注释）
 	BuffSystem.rebuild_from_save(data.get("buffs", {}).get("rows", []))
+	## 移动力按快照回写（leg-shackles-rebuild-leak 修复）：hero_movement 不在
+	## SaveManager.apply 的 run_state 清单内，若在 rebuild 之前写入，重建会重新
+	## 执行 ELITE debuff 的 set_buff 副作用（腿镣 hero_movement-1）且无人中和，
+	## 每次重置回合/读档净漏 -1（累积后英雄无法移动）。次序对齐既有
+	## "先 rebuild、后 apply 覆盖中和"架构：rebuild 之后统一按快照回写一次。
+	## rush 系加成不受影响：其 +1 已含在快照值内，_move_granted 恢复为 true
+	## 后不会重复叠加。
+	Current.hero.hero_movement = int(hero_row.get("hero_movement",
+		hero_property[Current.selected_hero]["movement"]))
 	## 4) 商店数据与货架 UI 恢复（不随机；金币批刷统一在 refresh_all_ui）
 	_restore_shop_from_data(data.get("shop", {}))
 	## 5) run 状态灌入（零 setter）+ resonance_ramp + 统一 UI 刷新
@@ -2124,6 +2140,10 @@ func _check_stage_clear() -> bool:
 	return false
 
 func _do_stage_clear_effect(stage_add_coin, hp_add_coin, dice_type_add_coin):
+	## 陈旧 tooltip 回收（tooltip-over-settlement 修复）：结算弹出即暂停树，
+	## mouse_exited 不再派发，悬停残留 tooltip 会以 layer 100 叠在结算纸上方
+	## 遮挡内容；打开时刻统一回收一次
+	TooltipManager.hide_tooltip()
 	## 万一有升级让升级先出现
 	await Tools.time_sleep(0.1)
 	while get_tree().paused:
@@ -2162,13 +2182,14 @@ func _do_stage_clear_effect(stage_add_coin, hp_add_coin, dice_type_add_coin):
 	stage_coin_rlabel_3.show()
 	stage_coin_label_3.show()
 	await EffectManager.label_num_rolling_effect(stage_coin_label_3, dice_type_add_coin, 1, true)
-	## 汇总金币（金币收入数值含本关精英击杀币——task 3.2：击杀币已即时入账
-	## total_coins，此处为展示口径；三行明细只覆盖 count_add_coins 部分）
+	## 汇总金币（B 方案）：总数 = 三行明细之和，与本刻实际入账一致——
+	## 精英击杀币在击杀瞬间已即时入账 total_coins 并有"精英击杀! +N"合并飘字
+	## （slime_small die 收口），不再计入本行，避免"明细加不出总数"的观感矛盾
 	stage_coin_rlabel_4.show()
 	stage_coin_label_4.show()
 	await EffectManager.label_num_rolling_effect(
 		stage_coin_label_4,
-		stage_add_coin + hp_add_coin + dice_type_add_coin + Current.stage_kill_coin,
+		stage_add_coin + hp_add_coin + dice_type_add_coin,
 		1,
 		true
 		)
@@ -2616,9 +2637,15 @@ func _on_stage_clear_button_pressed() -> void:
 	_set_shop_buff()
 	## 设置商店金币技能
 	_set_shop_coin_skill()
+	## 刷新按钮价格标签显式刷新（免费刷新次数跨关恢复后，本刻即按 0 费显示；
+	## 原先只在金币变动/购买时经批刷路径重写，首进商店会先显示旧费用）
+	_refresh_buff_refresh_label()
 	## 商店
 	get_tree().paused = true
 	Current.public_lock_array.append("shop_ui")
+	## 陈旧 tooltip 回收（同 tooltip-over-settlement 修复）：商店弹出后 mouse_exited
+	## 不再派发，残留 tooltip 会叠在商店面板上方
+	TooltipManager.hide_tooltip()
 	## 商店 BGM（add-scene-bgm）：商店打开即切商店曲
 	## （AudioManager 为 PROCESS_MODE_ALWAYS，暂停中切曲照常生效，结算音先例同证）；
 	## 商店关闭后的下一关由 stage_start 锚点切回战局曲
@@ -2920,6 +2947,9 @@ func _on_shop_next_level_button_pressed() -> void:
 
 
 func _on_pause_button_pressed() -> void:
+	## 陈旧 tooltip 回收（同 tooltip-over-settlement 修复）：暂停面板弹出后
+	## mouse_exited 不再派发，残留 tooltip 会叠在暂停菜单上方
+	TooltipManager.hide_tooltip()
 	get_tree().paused = true
 	pause_ui.show()
 

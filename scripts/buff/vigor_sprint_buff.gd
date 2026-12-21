@@ -36,3 +36,9 @@ func clear_buff():
 	if _move_granted:
 		Current.hero.hero_movement -= 1
 		_move_granted = false
+
+## 丢弃实例订阅回收（静默丢弃路径不走 clear_buff 的移动力回写）：
+## 重置回合/读档重建与新局清空只解挂接，防孤儿实例跨回合/跨局响应
+## hp_changed 双写移动力（hp 跨 80% 边界时新旧实例各扣一次）
+func detach():
+	EventBus.unsubscribe("hp_changed", _on_hp_changed)

@@ -93,6 +93,13 @@ func restore_state(state: Dictionary) -> void:
 func process_stage_clear():
 	pass
 
+## 丢弃实例的事件订阅回收（rebuild_from_save / clear_run_buffs 静默丢弃路径专用）：
+## 仅解除 EventBus 挂接，SHALL NOT 回写任何 Current 状态（状态由快照恢复/新局
+## 重置链负责，clear_buff 的恢复性回写在丢弃路径会抵消快照值）。默认空实现
+## = 无订阅的 buff；有订阅者覆写（现役仅 vigor_sprint 的 hp_changed）。
+func detach():
+	pass
+
 ## 子类覆写以提供 hover 时动态追加的 BBCode 文本，默认空
 func _get_tooltip_extra() -> String:
 	return ""

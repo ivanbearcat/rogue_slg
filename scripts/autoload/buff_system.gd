@@ -318,6 +318,12 @@ func remove_buff_instance(buff: Buff) -> void:
 func clear_run_buffs() -> void:
 	for timing in TIMINGS:
 		for key in LIFECYCLE_KEYS:
+			for buff in pipelines[timing][key]:
+				if is_instance_valid(buff):
+					## 静默丢弃边界不变（不调 clear_buff()，不执行恢复逻辑）；
+					## 但 EventBus 订阅必须回收——EventBus 为全局 autoload，
+					## 孤儿实例跨局仍会响应事件双写新局状态（vigor_sprint → hp_changed）
+					buff.detach()
 			pipelines[timing][key].clear()
 	_initialized_buff_ids.clear()
 	_last_family_accumulation = {}
@@ -360,18 +366,27 @@ func save_buff_rows() -> Array:
 ## 从存档行重建管线：按 id 查 buff/debuff JSON 配置实例化 → 注册进对应管线
 ## （set_buff() 挂图标/tooltip）→ restore_state() 恢复实例本地状态。
 ##
-## ⚠️ 重建次序与副作用审计结论（task 3.3，design Risks 对应项）：
+## ⚠️ 重建次序与副作用审计结论（task 3.3，design Risks 对应项；leg-shackles-rebuild-leak 修订）：
 ## game_manager._ready 恢复分支的次序是"先 rebuild_from_save、后 SaveManager.apply()"。
 ## 快照清单内各 set_buff() 的 Current 数值副作用已逐一审计：
 ##   armor_break（防御-2）、iron_stomach（减伤=1）、desperation_overlord（免死标记重置）、
 ##   drop_ban（掉落格清空）——它们的 Current 写入随后全部被 apply() 用快照值覆盖中和；
+##   leg_shackles（移动力-1）——原审计遗漏：hero_movement 不在 apply() 的 run_state
+##   清单内且先于本函数写入，每次重建净漏 -1（累积致英雄无法移动）；修复 = 恢复链
+##   在本函数之后按快照回写 hero_movement（game_manager._restore_run_from_save），
+##   归入"先 rebuild、后覆盖中和"架构；
 ##   其余快照清单内 buff 的 set_buff() 仅挂图标/tooltip（color_brand/resonance_chain/
 ##   rush 系/life_barrier 等已逐个核对），重建安全。
 ## 因此恢复路径唯一需要保证的是实例本地状态（restore_state）与快照一致。
 func rebuild_from_save(rows: Array) -> void:
-	## 防御性清空：恢复前不应有残留注册
+	## 防御性清空：恢复前不应有残留注册。被丢弃的旧实例先 detach()——只解除
+	## EventBus 订阅（防孤儿实例继续响应事件双写状态），SHALL NOT 调 clear_buff()：
+	## 其恢复性回写（如 vigor_sprint 的移动力回退）会抵消随后的快照灌入
 	for timing in TIMINGS:
 		for key in LIFECYCLE_KEYS:
+			for buff in pipelines[timing][key]:
+				if is_instance_valid(buff):
+					buff.detach()
 			pipelines[timing][key].clear()
 	_initialized_buff_ids.clear()
 	for row in rows:

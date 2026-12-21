@@ -69,6 +69,10 @@ const END_SETTLEMENT_VOLUME_DB := 0.0
 
 
 func _setup_and_show(data: Dictionary) -> void:
+	## 陈旧 tooltip 回收（tooltip-over-settlement 修复）：结算弹出即暂停树，
+	## mouse_exited 不再派发，悬停残留 tooltip 会以 layer 100 叠在结算纸上方；
+	## 本面板 buff 图标自身的 tooltip 不受影响（悬停时重新弹出）
+	TooltipManager.hide_tooltip()
 	## 打开时确认暂停（失败路径已 paused；胜利路径此处暂停收口流程）
 	get_tree().paused = true
 	## 公共锁登记（pause_ui 的 ESC 守卫只认 public_lock_array）：终局结算期间禁止 ESC

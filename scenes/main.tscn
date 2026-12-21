@@ -4354,7 +4354,6 @@ stretch_mode = 5
 
 [node name="buff_refresh_rlabel" type="RichTextLabel" parent="shop_ui/Panel/shop_texture_ui/buff_refresh_button" unique_id=248725557]
 unique_name_in_owner = true
-visible = false
 layout_mode = 0
 offset_left = 5.0
 offset_top = 4.0

@@ -593,7 +593,7 @@
 		"buff_id": "blood_fury",
 		"buff_name": "嗜血战意",
 		"buff_icon": "res://images/buff_icon/blood_fury.png",
-		"buff_tooltip": "超阈值溢出保留（封顶=当前阈值）",
+		"buff_tooltip": "血瓶进度条超出阈值的部分会保留",
 		"buff_res": "res://scripts/buff/blood_fury_buff.gd",
 		"buff_type": "post_hero_move_buff",
 		"buff_price": 7,

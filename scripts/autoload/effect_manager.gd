@@ -37,8 +37,18 @@ func big_flow_effect(object, _auto_pivot_offset=1, scale_size=1.5, duration=0.07
 
 ## BUFF图标专用效果：纯modulate颜色闪烁
 ## 完全不修改position/scale/pivot，零布局影响
+## 竞态防卡亮（potion-gain-fx 试听 BUG）：短窗内两次重叠闪烁时，后发调用会把
+## "闪烁中的亮值"误当原值回写，modulate 卡在 >1.0 造成血瓶进度条持续发光。
+## 修复：干净 modulate 存节点 meta（随节点释放自动清理），重叠闪烁共享首个
+## 调用捕获的值，全部闪烁结束后由最后一个收口回写。
 func buff_pop_effect(object) -> void:
-	var orig_modulate = object.modulate
+	if object == null or not is_instance_valid(object):
+		return
+	if not object.has_meta("_flash_orig_modulate"):
+		object.set_meta("_flash_orig_modulate", object.modulate)
+	var orig_modulate: Color = object.get_meta("_flash_orig_modulate")
+	var active := int(object.get_meta("_flash_active_count", 0)) + 1
+	object.set_meta("_flash_active_count", active)
 	var tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	# 快速亮白闪烁
 	tween.tween_property(object, "modulate", Color(3, 3, 3, 1), 0.05)
@@ -46,6 +56,16 @@ func buff_pop_effect(object) -> void:
 	tween.tween_property(object, "modulate", Color(2.5, 2.5, 2.5, 1), 0.05)
 	tween.tween_property(object, "modulate", orig_modulate, 0.1)
 	await tween.finished
+	## 收口：最后一个结束的闪烁回写干净值并清 meta（object 可能已被释放，静默退出）
+	if not is_instance_valid(object):
+		return
+	var remaining := int(object.get_meta("_flash_active_count", 1)) - 1
+	if remaining <= 0:
+		object.remove_meta("_flash_active_count")
+		object.remove_meta("_flash_orig_modulate")
+		object.modulate = orig_modulate
+	else:
+		object.set_meta("_flash_active_count", remaining)
 
 ## 飘字默认字号（36 = 既有飘字观感；计分板小档见 SCORE_BOARD_FONT_SIZE）。
 ## 观感微调入口：Label 节点缩放 0.25 固定，有效视觉字高 = 字号 × 0.25
