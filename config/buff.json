@@ -563,7 +563,7 @@
 		"buff_tooltip": "每回合扣血-1（最少0）",
 		"buff_res": "res://scripts/buff/iron_stomach_buff.gd",
 		"buff_type": "pre_enemy_turn_buff",
-		"buff_price": 5,
+		"buff_price": 15,
 		"family": "vitality",
 		"tags": []
 	},
