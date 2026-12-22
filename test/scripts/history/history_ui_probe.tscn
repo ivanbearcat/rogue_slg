@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://test/scripts/history/history_ui_probe.gd" id="1_uip"]
+
+[node name="HistoryUiProbe" type="Node"]
+script = ExtResource("1_uip")

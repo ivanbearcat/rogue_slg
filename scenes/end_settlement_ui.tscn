@@ -17,7 +17,7 @@ region = Rect2(3, 234, 142, 70)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rj7ey"]
 atlas = ExtResource("3_i6vy7")
-region = Rect2(19, 81, 110, 71)
+region = Rect2(147, 152, 82, 55)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1by0b"]
 atlas = ExtResource("1_shelf")
@@ -138,7 +138,6 @@ stretch_mode = 5
 
 [node name="buff_board" type="NinePatchRect" parent="Panel/paper_texture" unique_id=2036392952]
 unique_name_in_owner = true
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

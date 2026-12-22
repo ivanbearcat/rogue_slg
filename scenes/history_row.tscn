@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://chkbjbrqb83jw" path="res://images/ui/board.png" id="1_board"]
+[ext_resource type="FontFile" uid="uid://dg6u74skflecd" path="res://fonts/fusion-pixel-12px-monospaced-zh_hans.otf" id="2_font"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_board"]
+atlas = ExtResource("1_board")
+region = Rect2(147, 152, 82, 55)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_board"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+texture = SubResource("AtlasTexture_board")
+texture_margin_left = 10.0
+texture_margin_top = 11.0
+texture_margin_right = 11.0
+texture_margin_bottom = 11.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_result"]
+line_spacing = 0.0
+font = ExtResource("2_font")
+font_size = 18
+outline_size = 8
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_score"]
+line_spacing = 0.0
+font = ExtResource("2_font")
+font_size = 22
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_stat"]
+line_spacing = 0.0
+font = ExtResource("2_font")
+font_size = 18
+font_color = Color(0.9, 0.9, 0.9, 1)
+outline_size = 8
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_time"]
+line_spacing = 0.0
+font = ExtResource("2_font")
+font_size = 18
+font_color = Color(0.92, 0.92, 0.92, 1)
+outline_size = 8
+outline_color = Color(0, 0, 0, 1)
+
+[node name="history_row" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 44)
+theme_override_styles/panel = SubResource("StyleBoxTexture_board")
+
+[node name="row_layout" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="result_label" type="Label" parent="row_layout"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+text = "胜"
+label_settings = SubResource("LabelSettings_result")
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="score_label" type="Label" parent="row_layout"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+text = "0"
+label_settings = SubResource("LabelSettings_score")
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="coins_label" type="Label" parent="row_layout"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+text = "0"
+label_settings = SubResource("LabelSettings_stat")
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="max_once_label" type="Label" parent="row_layout"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+text = "0"
+label_settings = SubResource("LabelSettings_stat")
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="buff_scroll" type="ScrollContainer" parent="row_layout"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+horizontal_scroll_mode = 1
+vertical_scroll_mode = 0
+
+[node name="buff_icons" type="HBoxContainer" parent="row_layout/buff_scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 10
+
+[node name="time_label" type="Label" parent="row_layout"]
+custom_minimum_size = Vector2(172, 0)
+layout_mode = 2
+text = "2026-12-22 15:30"
+label_settings = SubResource("LabelSettings_time")
+horizontal_alignment = 2
+vertical_alignment = 1
+text_overrun_behavior = 3

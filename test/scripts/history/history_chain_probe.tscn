@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://test/scripts/history/history_chain_probe.gd" id="1_chain"]
+
+[node name="HistoryChainProbe" type="Node"]
+script = ExtResource("1_chain")

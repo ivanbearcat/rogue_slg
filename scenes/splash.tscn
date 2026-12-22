@@ -11,6 +11,8 @@
 [ext_resource type="Texture2D" uid="uid://c0wg8cx1eg0lm" path="res://images/ui_icon/wood.png" id="9_x1bu2"]
 [ext_resource type="Script" uid="uid://cp6h61f5qm64w" path="res://scripts/lib/main_button_label.gd" id="10_3idxy"]
 [ext_resource type="PackedScene" uid="uid://2m3wfvnigbqe" path="res://scenes/setting_ui.tscn" id="11_3idxy"]
+[ext_resource type="Script" uid="uid://duiik607uhbfx" path="res://scripts/ui/history_ui.gd" id="12_pqg0r"]
+[ext_resource type="Texture2D" uid="uid://bmpmwdt58oblf" path="res://images/ui/shelves_announcements.png" id="13_d1bx2"]
 
 [sub_resource type="Animation" id="Animation_x1bu2"]
 length = 0.001
@@ -105,6 +107,55 @@ font = ExtResource("3_5svwm")
 font_size = 18
 outline_size = 8
 outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_48swi"]
+bg_color = Color(0, 0, 0, 0.980392)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v4wtt"]
+atlas = ExtResource("13_d1bx2")
+region = Rect2(3, 234, 142, 70)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wv8op"]
+atlas = ExtResource("13_d1bx2")
+region = Rect2(154, 249, 88, 22)
+
+[sub_resource type="LabelSettings" id="LabelSettings_awqoi"]
+line_spacing = 0.0
+font = ExtResource("3_5svwm")
+font_size = 36
+font_color = Color(1, 0.9490196, 0.22745098, 1)
+outline_size = 12
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_history_empty"]
+line_spacing = 0.0
+font = ExtResource("3_5svwm")
+font_size = 24
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k5on0"]
+atlas = ExtResource("13_d1bx2")
+region = Rect2(158, 275, 20, 13)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uugft"]
+atlas = ExtResource("13_d1bx2")
+region = Rect2(178, 275, 20, 13)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1tu8i"]
+atlas = ExtResource("13_d1bx2")
+region = Rect2(218, 275, 20, 13)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d2tdt"]
+atlas = ExtResource("13_d1bx2")
+region = Rect2(198, 275, 20, 13)
+
+[sub_resource type="LabelSettings" id="LabelSettings_7qehe"]
+line_spacing = 0.0
+font = ExtResource("3_5svwm")
+font_size = 24
+outline_size = 12
+outline_color = Color(0, 0.171875, 0, 1)
 
 [node name="SplashMenu" type="Control" unique_id=619426749]
 layout_mode = 3
@@ -337,3 +388,118 @@ vertical_alignment = 1
 
 [node name="setting_ui" parent="." unique_id=1327152734 instance=ExtResource("11_3idxy")]
 visible = false
+
+[node name="history_ui" type="CanvasLayer" parent="." unique_id=679827375]
+visible = false
+script = ExtResource("12_pqg0r")
+
+[node name="Panel" type="Panel" parent="history_ui" unique_id=2030110030]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_48swi")
+
+[node name="paper_texture" type="TextureRect" parent="history_ui/Panel" unique_id=314814277]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -535.0
+offset_top = -252.0
+offset_right = 529.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("AtlasTexture_v4wtt")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="NinePatchRect" type="NinePatchRect" parent="history_ui/Panel/paper_texture" unique_id=752509818]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 391.0
+offset_top = -57.0
+offset_right = -402.0
+offset_bottom = -507.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("AtlasTexture_wv8op")
+
+[node name="end_title_label" type="Label" parent="history_ui/Panel/paper_texture/NinePatchRect" unique_id=1491404574]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 65.0
+offset_top = 32.0
+offset_right = 209.0
+offset_bottom = 68.0
+text = "历史记录"
+label_settings = SubResource("LabelSettings_awqoi")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="history_scroll" type="ScrollContainer" parent="history_ui/Panel/paper_texture" unique_id=215063404]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 54.0
+offset_top = 101.0
+offset_right = -52.0
+offset_bottom = -57.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="row_container" type="VBoxContainer" parent="history_ui/Panel/paper_texture/history_scroll" unique_id=895350793]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="empty_label" type="Label" parent="history_ui/Panel/paper_texture" unique_id=535017661]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 181.0
+offset_top = 62.0
+offset_right = -177.0
+offset_bottom = -57.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "暂无记录"
+label_settings = SubResource("LabelSettings_history_empty")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="end_button" type="TextureButton" parent="history_ui/Panel/paper_texture" unique_id=1004496372]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 470.0
+offset_top = 505.0
+offset_right = 586.0
+offset_bottom = 559.0
+texture_normal = SubResource("AtlasTexture_k5on0")
+texture_pressed = SubResource("AtlasTexture_uugft")
+texture_hover = SubResource("AtlasTexture_1tu8i")
+texture_disabled = SubResource("AtlasTexture_d2tdt")
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="history_ui/Panel/paper_texture/end_button" unique_id=1906411706]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 15.0
+offset_right = 110.0
+offset_bottom = 39.0
+text = "关闭"
+label_settings = SubResource("LabelSettings_7qehe")
+horizontal_alignment = 1
+vertical_alignment = 1

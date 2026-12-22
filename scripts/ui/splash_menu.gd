@@ -76,7 +76,8 @@ func _on_settings_pressed() -> void:
 	EventBus.event_emit('setting_ui', ['show'])
 
 func _on_history_pressed() -> void:
-	print("历史：尚未实现")
+	## 开合出口对齐 setting_ui 先例：面板自订阅 'history_ui' 事件（design D6）
+	EventBus.event_emit('history_ui', ['show'])
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()
