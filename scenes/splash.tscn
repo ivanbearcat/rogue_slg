@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://2m3wfvnigbqe" path="res://scenes/setting_ui.tscn" id="11_3idxy"]
 [ext_resource type="Script" uid="uid://duiik607uhbfx" path="res://scripts/ui/history_ui.gd" id="12_pqg0r"]
 [ext_resource type="Texture2D" uid="uid://bmpmwdt58oblf" path="res://images/ui/shelves_announcements.png" id="13_d1bx2"]
+[ext_resource type="PackedScene" uid="uid://yy7m3fyx43pt" path="res://scenes/credits_ui.tscn" id="14_credits"]
 
 [sub_resource type="Animation" id="Animation_x1bu2"]
 length = 0.001
@@ -503,3 +504,5 @@ text = "关闭"
 label_settings = SubResource("LabelSettings_7qehe")
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="credits_ui" parent="." unique_id=1912843346 instance=ExtResource("14_credits")]

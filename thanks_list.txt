@@ -1,13 +1,34 @@
-世界地图：CC0可用
-https://merchant-shade.itch.io/16x16-puny-world
+[font_size=26][color=#ffc94a]【制作人员】[/color][/font_size]
 
-骰子：
-https://dani-maccari.itch.io/dice-anim
+制作：BearCat
+本作使用 [url=https://godotengine.org][color=#5fb0ff]Godot Engine[/color][/url] 制作
 
-UI，CC0 by 4.0可用
-https://crusenho.itch.io/complete-ui-essential-pack
+[font_size=26][color=#ffc94a]【素材鸣谢】[/color][/font_size]
 
-图标：
-https://twitter.com/franuka_art
+世界地图：16x16 Puny World — Kurt Gabriel Sotelo（CC0 1.0，无需署名，此处致谢）
+[url=https://merchant-shade.itch.io/16x16-puny-world][color=#5fb0ff]https://merchant-shade.itch.io/16x16-puny-world[/color][/url]
 
-部分音效由 JDSherbert 制作 – https://jdsherbert.itch.io
+骰子：Dice Anim — Dani Maccari（可免费商用，须署名）
+[url=https://dani-maccari.itch.io/dice-anim][color=#5fb0ff]https://dani-maccari.itch.io/dice-anim[/color][/url]
+
+UI 图标：Complete UI Essential Pack — Crusenho（CC BY 4.0，须署名）
+许可：[url=https://creativecommons.org/licenses/by/4.0/][color=#5fb0ff]CC BY 4.0[/color][/url] · [url=https://crusenho.itch.io/complete-ui-essential-pack][color=#5fb0ff]https://crusenho.itch.io/complete-ui-essential-pack[/color][/url]
+
+图标：franuka_art
+[url=https://twitter.com/franuka_art][color=#5fb0ff]https://twitter.com/franuka_art[/color][/url]
+
+部分音效：JDSherbert（可免费商用，须署名）
+[url=https://jdsherbert.itch.io][color=#5fb0ff]https://jdsherbert.itch.io[/color][/url]
+
+[font_size=26][color=#ffc94a]【字体】[/color][/font_size]
+
+融合像素字体（Fusion Pixel Font，SIL OFL 1.1）
+[url=https://github.com/TakWolf/fusion-pixel-font][color=#5fb0ff]https://github.com/TakWolf/fusion-pixel-font[/color][/url]
+Minimal Pixel 2 — Mounir Tohami（免费字体）
+[url=https://mounirtohami.itch.io/minimalpixel-font][color=#5fb0ff]https://mounirtohami.itch.io/minimalpixel-font[/color][/url]
+思源黑体（Source Han Sans，SIL OFL 1.1）
+
+[font_size=26][color=#ffc94a]【关于】[/color][/font_size]
+
+版本：1.0.0
+感谢游玩！

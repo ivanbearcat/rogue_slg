@@ -17,6 +17,7 @@ func _ready() -> void:
 	$ButtonColumn/continue_button.pressed.connect(_on_continue_pressed)
 	$ButtonColumn/settings_button.pressed.connect(_on_settings_pressed)
 	$ButtonColumn/history_button.pressed.connect(_on_history_pressed)
+	$ButtonColumn/history_button2.pressed.connect(_on_credits_pressed)
 	$ButtonColumn/quit_button.pressed.connect(_on_quit_pressed)
 	_gating_continue_button()
 	## 主菜单双声（add-scene-bgm）：首页曲走 BGM 主旋律，风声走环境音层
@@ -78,6 +79,10 @@ func _on_settings_pressed() -> void:
 func _on_history_pressed() -> void:
 	## 开合出口对齐 setting_ui 先例：面板自订阅 'history_ui' 事件（design D6）
 	EventBus.event_emit('history_ui', ['show'])
+
+func _on_credits_pressed() -> void:
+	## 「制作人员 / 关于」：面板自订阅 'credits_ui' 事件（对齐 history_ui 先例：D6 收敛）
+	EventBus.event_emit('credits_ui', ['show'])
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()

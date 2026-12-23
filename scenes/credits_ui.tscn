@@ -1,0 +1,148 @@
+[gd_scene format=3 uid="uid://yy7m3fyx43pt"]
+
+[ext_resource type="Script" uid="uid://dmuethpyecilp" path="res://scripts/ui/credits_ui.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bmpmwdt58oblf" path="res://images/ui/shelves_announcements.png" id="2_shelves"]
+[ext_resource type="FontFile" uid="uid://dg6u74skflecd" path="res://fonts/fusion-pixel-12px-monospaced-zh_hans.otf" id="3_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0, 0, 0, 0.980392)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_paper"]
+atlas = ExtResource("2_shelves")
+region = Rect2(3, 234, 142, 70)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ninepatch"]
+atlas = ExtResource("2_shelves")
+region = Rect2(154, 249, 88, 22)
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+line_spacing = 0.0
+font = ExtResource("3_font")
+font_size = 36
+font_color = Color(1, 0.9490196, 0.22745098, 1)
+outline_size = 12
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_btn_normal"]
+atlas = ExtResource("2_shelves")
+region = Rect2(158, 275, 20, 13)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_btn_pressed"]
+atlas = ExtResource("2_shelves")
+region = Rect2(178, 275, 20, 13)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_btn_hover"]
+atlas = ExtResource("2_shelves")
+region = Rect2(218, 275, 20, 13)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_btn_disabled"]
+atlas = ExtResource("2_shelves")
+region = Rect2(198, 275, 20, 13)
+
+[sub_resource type="LabelSettings" id="LabelSettings_close"]
+line_spacing = 0.0
+font = ExtResource("3_font")
+font_size = 24
+outline_size = 12
+outline_color = Color(0, 0.171875, 0, 1)
+
+[node name="CreditsUI" type="CanvasLayer" unique_id=1052833310]
+visible = false
+script = ExtResource("1_script")
+
+[node name="Panel" type="Panel" parent="." unique_id=1526613851]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="paper_texture" type="TextureRect" parent="Panel" unique_id=1257139711]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -535.0
+offset_top = -252.0
+offset_right = 529.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("AtlasTexture_paper")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="NinePatchRect" type="NinePatchRect" parent="Panel/paper_texture" unique_id=1689951485]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 370.0
+offset_top = -57.0
+offset_right = -378.0
+offset_bottom = -507.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("AtlasTexture_ninepatch")
+
+[node name="title_label" type="Label" parent="Panel/paper_texture/NinePatchRect" unique_id=1895680535]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 32.0
+offset_right = 295.0
+offset_bottom = 68.0
+text = "制作人员 / 关于"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="credits_scroll" type="ScrollContainer" parent="Panel/paper_texture" unique_id=40020298]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 54.0
+offset_top = 101.0
+offset_right = -52.0
+offset_bottom = -57.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="credits_text" type="RichTextLabel" parent="Panel/paper_texture/credits_scroll" unique_id=316268786]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/default_color = Color(0.956863, 0.937255, 0.878431, 1)
+theme_override_fonts/normal_font = ExtResource("3_font")
+theme_override_font_sizes/normal_font_size = 20
+bbcode_enabled = true
+fit_content = true
+
+[node name="end_button" type="TextureButton" parent="Panel/paper_texture" unique_id=223365461]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 470.0
+offset_top = 505.0
+offset_right = 586.0
+offset_bottom = 559.0
+texture_normal = SubResource("AtlasTexture_btn_normal")
+texture_pressed = SubResource("AtlasTexture_btn_pressed")
+texture_hover = SubResource("AtlasTexture_btn_hover")
+texture_disabled = SubResource("AtlasTexture_btn_disabled")
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="Panel/paper_texture/end_button" unique_id=552762983]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 15.0
+offset_right = 110.0
+offset_bottom = 39.0
+text = "关闭"
+label_settings = SubResource("LabelSettings_close")
+horizontal_alignment = 1
+vertical_alignment = 1
