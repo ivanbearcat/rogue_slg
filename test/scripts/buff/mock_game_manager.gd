@@ -20,6 +20,29 @@ var grid_size: Vector2 = Vector2(64, 64)
 var start_pos: Vector2 = Vector2(100, 100)
 var stage_info_json_data: Array = []
 
+## 修改数值（镜像 game_manager._modifiy_value：骰型/点数写入者的未封印路径
+## 在 mock 环境可完整验证表同步）
+func _modifiy_value(original_value: int, operate: String, value: float) -> int:
+	var modified_value: float
+	match operate:
+		'add':
+			modified_value = original_value + value
+		'sub':
+			modified_value = original_value - value
+		'mul':
+			modified_value = original_value * value
+		'div':
+			modified_value = original_value / value
+	return maxi(roundi(modified_value), 0)
+
+## 同步更新 dice_multiplier_dict 中所有骰子数量的倍率值（镜像 game_manager 同名实现）
+func _update_multiplier_dict(percent_name: String, operate: String, value: float):
+	var dict_key = percent_name.replace("_percent", "")
+	for dice_sum in Current.dice_multiplier_dict.keys():
+		var old_val = int(Current.dice_multiplier_dict[dice_sum][dict_key])
+		var new_val = _modifiy_value(old_val, operate, value)
+		Current.dice_multiplier_dict[dice_sum][dict_key] = new_val
+
 func _ready():
 	buff_container = MockContainer.new()
 	debuff_container = MockContainer.new()

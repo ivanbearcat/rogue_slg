@@ -79,6 +79,28 @@ func _disabled_types() -> Array:
 	return valid
 
 ## ============================================================
+## 封印期增量吸收（seal-absorb-guard，design D2）
+## ============================================================
+## 写入时守卫的记账并入侧（BuffSystem.absorb_type_* 命中本实例后调用）：
+## 把 operate 语义的增量并入指定骰型的两处记账——显示记账值
+##（data[<骰型>_percent]）与倍率表记账整列（data["mult_"+骰型] 逐档）。
+## 显示/表保持 0，clear_buff 时随记账归还；mul 的逐档 delta 即
+##「记账值 × (k−1)」的精确口径（沿用 _modify_accounting 取整）。
+## 返回 false = 目标不在本实例封印范围（防御兜底，检索层已保证命中）。
+func absorb_type_operate(dice_type: String, operate: String, value: float) -> bool:
+	if not TYPE_MAP.has(dice_type):
+		return false
+	var key: String = TYPE_MAP[dice_type]
+	data[key] = _modify_accounting(int(data.get(key, 0)), operate, value)
+	## 倍率表记账整列逐档并入（键归一 int，防 JSON 往返字符串键残留）
+	var column: Dictionary = data.get("mult_" + dice_type, {})
+	var merged: Dictionary = {}
+	for dice_sum in column.keys():
+		merged[int(dice_sum)] = _modify_accounting(int(column[dice_sum]), operate, value)
+	data["mult_" + dice_type] = merged
+	return true
+
+## ============================================================
 ## 存档钩子（读档 rebuild 路径闭环）
 ## ============================================================
 ## rebuild_from_save 次序为 实例化 → set_buff（此时倍率表已是被封印的存档快照 0，

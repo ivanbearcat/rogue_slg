@@ -401,6 +401,12 @@ func on_elite_or_boss_leaving() -> void:
 func _ready() -> void:
 	## 自注册：场景切换后 Current.game_manager 引用随新战局自动刷新
 	Current.game_manager = self
+	## 池摄入归一（seal-absorb-guard 任务 5.1，design D6）：JSON 解析数字为 float，
+	## 池全行 buff_price 统一归一 int——货架行是池行活引用，快照锚定要求恢复路径
+	## 的 int 归一化写回成为无内容变化的无害写入（严格 == 成立）
+	for row in buff_json_data:
+		if row is Dictionary and row.has("buff_price"):
+			row["buff_price"] = int(row["buff_price"])
 	## 进战局停风声环境层（add-scene-bgm）：吃豆人占位 BGM 已摘除，选曲改由
 	## 三处 stage_start 发射点紧邻的 _apply_stage_bgm 承担；本处覆盖主菜单
 	## "继续"直达战局路径（splash 69 行跳过选人画面）的风声淡出
@@ -2227,17 +2233,34 @@ func _apply_card_effect(effect: Dictionary):
 	var score_names = ["one_score", "two_score", "three_score", "four_score", "five_score", "six_score"]
 	## 所有倍率名称数组
 	var percent_names = ["duizi_percent", "shunzi_percent", "tongse_percent", "tongdui_percent", "tongshun_percent"]
+	## 封印态写入守卫（seal-absorb-guard，design D5）：
+	##   增量族（add/sub/mul/div）→ 目标被封印时按记账口径吸收（显示/表保持 0）；
+	##   设值族（set/swap/copy_from/set_to_max/set_to_avg）→ 覆盖语义与吸收冲突，
+	##   对被封印目标不生效（跳过该条效果）。
+	var setting_family: bool = operate in ["set", "swap", "copy_from", "set_to_max", "set_to_avg"]
 	## 处理特殊target
 	match target:
 		"all_score":
-			## 对所有点数基础分执行操作
+			## 对所有点数基础分执行操作（逐点守卫）
 			for score_name in score_names:
+				var point: int = score_names.find(score_name) + 1
+				if setting_family:
+					if BuffSystem.is_point_sealed(point):
+						continue
+				elif BuffSystem.absorb_base_operate(point, operate, value):
+					continue
 				var current_val = Current.get(score_name)
 				Current.set(score_name, _modifiy_value(current_val, operate, value))
 			return
 		"all_percent":
-			## 对所有倍率执行操作
+			## 对所有倍率执行操作（逐型守卫）
 			for percent_name in percent_names:
+				var dice_type: String = percent_name.trim_suffix("_percent")
+				if setting_family:
+					if BuffSystem.is_type_sealed(dice_type):
+						continue
+				elif BuffSystem.absorb_type_operate(dice_type, operate, value):
+					continue
 				var current_val = Current.get(percent_name)
 				var new_val = _modifiy_value(current_val, operate, value)
 				Current.set(percent_name, new_val)
@@ -2246,6 +2269,12 @@ func _apply_card_effect(effect: Dictionary):
 		"random_score":
 			## 随机选择一个点数
 			var random_name = score_names[randi_range(0, 5)]
+			var random_point: int = score_names.find(random_name) + 1
+			if BuffSystem.is_point_sealed(random_point):
+				## 封印态：设值族跳过；增量族按记账吸收（显示保持 0）
+				if not setting_family:
+					BuffSystem.absorb_base_operate(random_point, operate, value)
+				return
 			if operate == "set":
 				Current.set(random_name, maxi(int(value), 0))
 			elif operate == "set_to_avg":
@@ -2258,6 +2287,11 @@ func _apply_card_effect(effect: Dictionary):
 		"min_score":
 			## 最低点数
 			var min_name = _get_min_score_name()
+			var min_point: int = score_names.find(min_name) + 1
+			if BuffSystem.is_point_sealed(min_point):
+				if not setting_family:
+					BuffSystem.absorb_base_operate(min_point, operate, value)
+				return
 			if operate == "set_to_max":
 				var max_val = _get_max_score_value()
 				Current.set(min_name, maxi(max_val, 0))
@@ -2268,6 +2302,11 @@ func _apply_card_effect(effect: Dictionary):
 		"max_score":
 			## 最高点数
 			var max_name = _get_max_score_name()
+			var max_point: int = score_names.find(max_name) + 1
+			if BuffSystem.is_point_sealed(max_point):
+				if not setting_family:
+					BuffSystem.absorb_base_operate(max_point, operate, value)
+				return
 			if operate == "swap":
 				## 交换最高和最低点数
 				var min_name = _get_min_score_name()
@@ -2280,6 +2319,18 @@ func _apply_card_effect(effect: Dictionary):
 				Current.set(max_name, _modifiy_value(current_val, operate, value))
 			return
 	## 处理普通target
+	## 封印态守卫：目标被封印时——设值族整条跳过；增量族按记账吸收（显示/表保持 0）
+	var target_point: int = score_names.find(target) + 1   ## 未命中为 0
+	if target in percent_names:
+		var target_type: String = target.trim_suffix("_percent")
+		if BuffSystem.is_type_sealed(target_type):
+			if not setting_family:
+				BuffSystem.absorb_type_operate(target_type, operate, value)
+			return
+	elif target_point > 0 and BuffSystem.is_point_sealed(target_point):
+		if not setting_family:
+			BuffSystem.absorb_base_operate(target_point, operate, value)
+		return
 	if operate == "swap":
 		## 交换两个属性的值
 		var from_name = value

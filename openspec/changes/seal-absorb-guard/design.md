@@ -35,11 +35,16 @@
 **D3 写入者全量清单（proposal 遗留清单在此定稿）。**
 骰型倍率：random_type_boost(+6)、drop_type_boost(+6)、kill_score_empower(+3)、evolution_overlord(+1)。点数基础分：random_base_boost(+2)、drop_base_boost(+2)、kill_base_boost(+1)、evolution_overlord(+1)。负向：dice_decay（每 3 只史莱姆全点数 −1）。卡牌：`_apply_card_effect`（percent 与 score 目标）。其余已核对不写两处存储（预览/重置面板写显示值属展示口径，受既有「预览重置不破封印」场景约束，不纳入）。
 
-**D4 与并行直接修复（重置飘字静音兜底）的关系。**
-假性 "-6%" 飘字根因 = 显示值被穿透成 6 → 重置重建封印时 `set_buff` 写 0（6→0 非零 delta 经 setter 弹字）。本 change 落地后显示恒 0，写 0→0 无 delta，飘字随根因消失；直接修复中的"恢复窗口静音"作为兜底保留（防未来新写 0 路径），两者不冲突、无依赖先后。
+**D4 与已落地直接修复（重置飘字静音兜底 + 配置回退）的关系。**
+假性 "-6%" 飘字根因 = 显示值被穿透成 6 → 重置重建封印时 `set_buff` 写 0（6→0 非零 delta 经 setter 弹字）。直接修复已在工作区落地：恢复全程静音窗口（`_restore_run_from_save`）压住飘字文本、`_find_save_config` 回退查原始配置修跨关购买消失。本 change 落地后显示恒 0，写 0→0 无 delta，飘字随根因消失；静音窗口仍作为兜底保留（防未来新写 0 路径），两者不冲突、无依赖先后。
 
 **D5 设值族操作在封印态下跳过。**
 卡牌效果中 set / swap / copy_from / set_to_max / set_to_avg 是"覆盖"语义，与"增量吸收"语义冲突（无自然 delta，且覆盖记账值会让清除时归还出被改写的值）。决策：封印态下此类效果对被封印目标**不生效**（跳过该条效果）；add / sub / mul 按 delta 吸收（mul 的 delta = 记账值 × (k−1)，逐档计算）。当前卡牌配置中 percent 目标仅用 mul，score 目标存在设值族——按本决策兜底。
+
+**D6 快照锚定类型稳定：restore 不得原地改写快照行（顺带发现项并入）。**
+根因 = `_export_shop` 存货架行活引用（`buff_rows: [gm.shop_buff_1, ...]`）+ `_restore_shop_from_data` 对 `buff_price` 的 int 归一化原地写入共享行对象 → 活体快照行 `5.0 → 5` 类型漂移（值相等、行为无感，但快照不再是不可变单一来源，严格锚定断言失效——由 reset_turn_test 新增跨关用例捕获）。方案：**池摄入归一**——战局 `_ready` 顶部对 `buff_json_data` 全行 `buff_price` 归一 int（`_find_save_config` 回退命中行同样归一，tooltip/后续消费口径一致）；共享引用架构保持不变，快照行先天 int → 恢复写回成为无内容变化的无害写入 → 严格锚定成立。金币技能行非池行（导出时已 `duplicate(true)`），采用**导出副本归一**（`coin_skill_shop_cost` int）。落盘数值表示 int 化（等值）：SAVE_VERSION 不变，旧档解码后由恢复路径既有归一化兜底。
+否决案 1（导出副本化 buff_rows）：快照 int 副本 vs 池 float 原行深度相等失配 → 回填把副本重复入池（同一 buff 可占两货架位）、锁定排除失效。
+否决案 2（恢复路径去原地化）：镜像移除与锁定排除依赖 `shop_buff_X` 与池行同引用/同型，解耦需连带改多处相等语义，爆炸半径大于收益。
 
 ## Risks / Trade-offs
 
@@ -47,10 +52,12 @@
 - [设值族跳过被视为"卡牌变弱"] → 行为变化显式记录于本文件与规格场景；发生频率低（需同时满足封印生效 + 抽到针对被封印目标的设值卡）。
 - [mul 逐档 delta 的取整误差] → 沿用 `_modifiy_value` 的 roundi/maxi(0) 口径，与未封印路径一致。
 - [多封印并存（未来配置放宽）] → 入口对多封印打印告警并取首条；规格「封印唯一性」仍为唯一真值源。
+- [池行归一遗漏未来新增入口] → 摄入归一收口在 _ready 单点 + 回退命中行归一；tasks 验收含"池全行 buff_price 为 int"断言。
+- [锚定断言收紧后误报] → 收紧以两用例实际通过为验收；漂移消除前维持宽容比较（直接修复已引入 `_snap_equal`，任务 5.3 收紧后移除）。
 
 ## Migration Plan
 
-单 commit 落地：BuffSystem 入口 + 写入者改造 + 回归用例。无存档迁移（记账 data 结构不变）；回滚即 revert，无残留状态。
+两条修复线（封印吸收守卫 / 快照锚定类型稳定）可合并提交或各自单 commit；回归用例随线落地。无存档迁移（记账 data 结构不变，快照行数值表示 int 化且旧档解码兼容）；回滚即 revert，无残留状态。
 
 ## Open Questions
 

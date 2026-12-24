@@ -250,6 +250,12 @@ func _is_power_slime(slime: Node) -> bool:
 
 ## 商店与关卡状态（task 2.2）
 func _export_shop(gm: Node) -> Dictionary:
+	## 金币技能行导出副本归一（seal-absorb-guard 任务 5.2，design D6）：
+	## coin_skill_shop_cost 归一 int——导出已 duplicate(true)，快照副本先天 int，
+	## 恢复路径（重置分支传活体快照）的既有归一化写回成为无内容变化的无害写入
+	var coin_skill_row: Dictionary = gm.shop_coin_skill_row.duplicate(true)
+	if coin_skill_row.has("coin_skill_shop_cost"):
+		coin_skill_row["coin_skill_shop_cost"] = int(coin_skill_row["coin_skill_shop_cost"])
 	return {
 		"buff_rows": [gm.shop_buff_1, gm.shop_buff_2, gm.shop_buff_3],
 		"bought": gm.shop_buff_bought.duplicate(),
@@ -259,7 +265,7 @@ func _export_shop(gm: Node) -> Dictionary:
 			gm.buff_lock_button_3.button_pressed,
 		],
 		"refresh_cost": int(gm.buff_refresh_cost),
-		"coin_skill_row": gm.shop_coin_skill_row.duplicate(true),
+		"coin_skill_row": coin_skill_row,
 		"coin_skill_bought": gm.shop_coin_skill_bought,
 		"pending_shop_skill": gm.pending_shop_skill.duplicate(true),
 		"used_debuff_ids": gm._used_debuff_ids.duplicate(),

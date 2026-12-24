@@ -11,6 +11,10 @@ func process_buff():
 	if randf() < 0.3:
 		var _rand_num = randi_range(1, 6)
 		EffectManager.buff_pop_effect(buff_texture)
+		## 封印态写入守卫（seal-absorb-guard）：掷中封印点数 → 增量并入封印记账
+		## （显示保持 0，清除时归还）；未封印走原路径
+		if BuffSystem.absorb_base_delta(_rand_num, 2):
+			return
 		match _rand_num:
 			1: Current.one_score += 2
 			2: Current.two_score += 2

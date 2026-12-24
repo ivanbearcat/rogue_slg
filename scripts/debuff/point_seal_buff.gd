@@ -62,3 +62,26 @@ func clear_buff():
 				Current.set(key, data[key])
 				data.erase(key)
 	clear_debuff_texture()
+
+## ============================================================
+## 封印期增量吸收（seal-absorb-guard，design D2）
+## ============================================================
+## 写入时守卫的记账并入侧（BuffSystem.absorb_base_* 命中本实例后调用）：
+## 把 operate 语义的增量并入指定点数的记账值（data[基础分键]）——显示保持 0，
+## clear_buff 时随记账归还；取整口径沿用 _modify_accounting（roundi/maxi(0)）。
+## 返回 false = 目标不在本实例封印范围（防御兜底，检索层已保证命中）。
+func absorb_point_operate(point: int, operate: String, value: float) -> bool:
+	var point_int := int(point)
+	var score_map := {
+		1: "one_score",
+		2: "two_score",
+		3: "three_score",
+		4: "four_score",
+		5: "five_score",
+		6: "six_score",
+	}
+	if not score_map.has(point_int):
+		return false
+	var key = score_map[point_int]
+	data[key] = _modify_accounting(int(data.get(key, 0)), operate, value)
+	return true

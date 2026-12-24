@@ -103,3 +103,34 @@ func detach():
 ## 子类覆写以提供 hover 时动态追加的 BBCode 文本，默认空
 func _get_tooltip_extra() -> String:
 	return ""
+
+## ============================================================
+## 封印期增量吸收（seal-absorb-guard，design D2）
+## ============================================================
+## 写入时守卫的记账并入侧：仅封印类脚本覆写（point_seal_buff / type_seal_buff），
+## 由 BuffSystem.absorb_*_operate 命中活动封印实例后调用——增量并入实例记账值，
+## 显示值/倍率表保持归零，clear_buff 时随记账归还。基类默认无操作并返回 false
+##（非封印实例不会被检索命中，此处为类型安全兜底）。
+
+## 把 operate 语义的增量并入指定点数的记账值
+func absorb_point_operate(_point: int, _operate: String, _value: float) -> bool:
+	return false
+
+## 把 operate 语义的增量并入指定骰型的显示记账值与倍率表记账整列逐档
+func absorb_type_operate(_dice_type: String, _operate: String, _value: float) -> bool:
+	return false
+
+## 记账取整口径助手：与 game_manager._modifiy_value 同款（roundi/maxi(0)），
+## 封印类脚本的记账并入共用（自包含实现，不依赖 game_manager 具体方法）
+func _modify_accounting(original: int, operate: String, value: float) -> int:
+	var modified: float
+	match operate:
+		'add':
+			modified = original + value
+		'sub':
+			modified = original - value
+		'mul':
+			modified = original * value
+		'div':
+			modified = original / value
+	return maxi(roundi(modified), 0)

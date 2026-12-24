@@ -15,12 +15,17 @@ func process_buff():
 	var penalty = slime_count / 3
 	if penalty <= 0:
 		return
-	if Current.one_score > 0: Current.one_score = maxi(0, Current.one_score - penalty)
-	if Current.two_score > 0: Current.two_score = maxi(0, Current.two_score - penalty)
-	if Current.three_score > 0: Current.three_score = maxi(0, Current.three_score - penalty)
-	if Current.four_score > 0: Current.four_score = maxi(0, Current.four_score - penalty)
-	if Current.five_score > 0: Current.five_score = maxi(0, Current.five_score - penalty)
-	if Current.six_score > 0: Current.six_score = maxi(0, Current.six_score - penalty)
+	## 封印态写入守卫（seal-absorb-guard）：负向全点数写入同口径吸收——
+	## 被封印点数记账递减（显示保持 0，maxi(0) 下限同未封印路径），
+	## 未封印点数走原 maxi(0,…) 路径
+	var score_points = ["one_score", "two_score", "three_score", "four_score", "five_score", "six_score"]
+	for i in score_points.size():
+		var point: int = i + 1
+		if BuffSystem.absorb_base_delta(point, -penalty):
+			continue
+		var key: String = score_points[i]
+		if Current.get(key) > 0:
+			Current.set(key, maxi(0, Current.get(key) - penalty))
 	EffectManager.buff_pop_effect(debuff_texture)
 
 func clear_buff():

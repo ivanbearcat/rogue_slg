@@ -226,6 +226,89 @@ func get_family_accumulation(family: String) -> int:
 	return 0
 
 ## ============================================================
+## 封印态查询/吸收入口（seal-absorb-guard，design D2）
+## ============================================================
+## 写入方先查询目标是否处于封印态：命中则把增量并入活动封印实例的记账值
+## （显示值与倍率表列保持归零，封印清除时随记账归还）并返回 true，调用方
+## 不再触碰 Current/倍率表；未封印返回 false 且不触碰任何状态，调用方走
+## 原写入路径（Current 写 + _update_multiplier_dict 同步）。
+## 活动封印实例检索：扫描 ELITE/STAGE 管线中的封印类实例（按脚本类识别、
+## 按条目 data 封印列表匹配目标）；封印唯一性规格保证同窗口至多一条，
+## 检出多条打印告警并取首条。
+
+const _POINT_SEAL_SCRIPT_PATH := "res://scripts/debuff/point_seal_buff.gd"
+const _TYPE_SEAL_SCRIPT_PATH := "res://scripts/debuff/type_seal_buff.gd"
+
+## 目标点数是否处于封印态
+func is_point_sealed(point: int) -> bool:
+	return _find_point_seal(point) != null
+
+## 目标骰型是否处于封印态
+func is_type_sealed(type: String) -> bool:
+	return _find_type_seal(type) != null
+
+## 封印态点数增量吸收：并入基础分记账值并返回 true；未封印返回 false 且不触碰任何状态
+func absorb_base_delta(point: int, delta: int) -> bool:
+	return absorb_base_operate(point, "add", delta)
+
+## 封印态骰型增量吸收：并入显示记账值与倍率表记账整列逐档并返回 true；
+## 未封印返回 false 且不触碰任何状态
+func absorb_type_delta(type: String, delta: int) -> bool:
+	return absorb_type_operate(type, "add", delta)
+
+## operate 语义吸收入口（卡牌 add/sub/mul/div 写入专用，_apply_card_effect 接入）：
+## 记账并入沿用 game_manager._modifiy_value 的 roundi/maxi(0) 取整口径——
+## mul 的逐档 delta 即「记账值 × (k−1)」的精确口径（design Risks 取整误差项）。
+func absorb_base_operate(point: int, operate: String, value: float) -> bool:
+	var seal := _find_point_seal(point)
+	if seal == null:
+		return false
+	return seal.absorb_point_operate(point, operate, value)
+
+func absorb_type_operate(type: String, operate: String, value: float) -> bool:
+	var seal := _find_type_seal(type)
+	if seal == null:
+		return false
+	return seal.absorb_type_operate(type, operate, value)
+
+## 检索封印目标点数的活动封印实例（ELITE/STAGE 管线；多封印并存打印告警并取首条）
+func _find_point_seal(point: int) -> Buff:
+	var matches: Array = []
+	for timing in TIMINGS:
+		for key in ["ELITE", "STAGE"]:
+			for buff in pipelines[timing][key]:
+				if not is_instance_valid(buff):
+					continue
+				var script: Script = buff.get_script()
+				if script == null or script.resource_path != _POINT_SEAL_SCRIPT_PATH:
+					continue
+				for disabled_point in buff.buff_meta.get("data", {}).get("disabled_points", []):
+					if int(disabled_point) == point:
+						matches.append(buff)
+						break
+	if matches.size() > 1:
+		print("[BuffSystem] 封印唯一性告警：点数 %d 检出 %d 条封印实例，取首条" % [point, matches.size()])
+	return matches[0] if matches.size() > 0 else null
+
+## 检索封印目标骰型的活动封印实例（ELITE/STAGE 管线；多封印并存打印告警并取首条）
+func _find_type_seal(type: String) -> Buff:
+	var matches: Array = []
+	for timing in TIMINGS:
+		for key in ["ELITE", "STAGE"]:
+			for buff in pipelines[timing][key]:
+				if not is_instance_valid(buff):
+					continue
+				var script: Script = buff.get_script()
+				if script == null or script.resource_path != _TYPE_SEAL_SCRIPT_PATH:
+					continue
+				## 匹配脚本过滤后的有效封印列表（disabled_types ∩ TYPE_MAP）
+				if buff._disabled_types().has(type):
+					matches.append(buff)
+	if matches.size() > 1:
+		print("[BuffSystem] 封印唯一性告警：骰型 %s 检出 %d 条封印实例，取首条" % [type, matches.size()])
+	return matches[0] if matches.size() > 0 else null
+
+## ============================================================
 ## 得分贡献申报 API（post-attack-score-balloon，design D2）
 ## ============================================================
 
@@ -435,6 +518,10 @@ func _find_save_config(buff_id: String) -> Dictionary:
 				return row
 	for row in Tools.load_json_file("res://config/buff.json"):
 		if str(row.get("buff_id", "")) == buff_id:
+			## 回退命中行归一（seal-absorb-guard 任务 5.1，design D6）：原始文件行
+			## 与池行同口径，buff_price 归一 int（tooltip/后续消费一致）
+			if row.has("buff_price"):
+				row["buff_price"] = int(row["buff_price"])
 			return row
 	for row in Tools.load_json_file("res://config/debuff.json"):
 		if str(row.get("debuff_id", "")) == buff_id:

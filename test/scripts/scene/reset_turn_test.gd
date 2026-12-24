@@ -63,35 +63,6 @@ func _count_float_nodes(root: Node) -> int:
 	return count
 
 
-## 数值宽容深度比较（int/float 视为相等）：快照锚定断言专用。
-## 背景：JSON 解析数字为 float，恢复路径的 buff_price int 归一化会把
-## 5.0 → 5 的类型漂移原地写进快照行（值相等、行为无感）；Dictionary ==
-## 对 int/float 严格区分，直接比较会误报。宽容比较仍能抓真回归：
-## 补拍快照（meta/round 变化）与内容漂移（值变化）均不放过。
-func _snap_equal(a: Variant, b: Variant) -> bool:
-	if typeof(a) != typeof(b):
-		var a_num := typeof(a) == TYPE_INT or typeof(a) == TYPE_FLOAT
-		var b_num := typeof(b) == TYPE_INT or typeof(b) == TYPE_FLOAT
-		return a_num and b_num and float(a) == float(b)
-	match typeof(a):
-		TYPE_DICTIONARY:
-			if (a as Dictionary).size() != (b as Dictionary).size():
-				return false
-			for k in (a as Dictionary):
-				if not (b as Dictionary).has(k) or not _snap_equal(a[k], b[k]):
-					return false
-			return true
-		TYPE_ARRAY:
-			if (a as Array).size() != (b as Array).size():
-				return false
-			for i in (a as Array).size():
-				if not _snap_equal(a[i], b[i]):
-					return false
-			return true
-		_:
-			return a == b
-
-
 func _reset_button_of(gm: Node) -> TextureButton:
 	return gm.get_node("coin_skill_trun_button/HBoxContainer/reset_turn_button")
 
@@ -145,6 +116,20 @@ func _run() -> void:
 	var snap: Dictionary = SaveManager.get_last_snapshot().duplicate(true)
 	_check(int(snap.meta.round) == 1, "boot 快照回合为 1")
 	_check(Current.turn == "hero_turn" and Current.is_attacked == false, "boot 停在我方回合未攻击")
+
+	## ============ 池摄入归一（seal-absorb-guard 任务 5.1）============
+	## 战局 _ready 顶部对 buff_json_data 全行 buff_price 归一 int：
+	## 货架行是池行活引用，摄入归一使快照行先天 int（恢复写回成为无害写入）
+	var pool_all_int := true
+	for row in gm.buff_json_data:
+		if row is Dictionary and row.has("buff_price") and not (row["buff_price"] is int):
+			pool_all_int = false
+			break
+	_check(pool_all_int, "boot 后池全行 buff_price 为 int（摄入归一）")
+	var boot_coin_row: Dictionary = SaveManager.get_last_snapshot().get("shop", {}).get("coin_skill_row", {})
+	_check(boot_coin_row.is_empty() or not boot_coin_row.has("coin_skill_shop_cost") \
+		or boot_coin_row["coin_skill_shop_cost"] is int,
+		"边界快照金币技能行 coin_skill_shop_cost 为 int（boot 货架为空时按空通过）")
 
 	## ============ 门控三分支（task 2.2）============
 	var reset_button: TextureButton = _reset_button_of(gm)
@@ -345,12 +330,15 @@ func _run() -> void:
 			_check(gm.buff_container.get_child_count() + gm.debuff_container.get_child_count() \
 				== (snap_c.buffs.rows as Array).size(), "跨关重置后 buff 图标数与快照行数一致")
 			_check(not gm.buff_json_data.has(old_row), "跨关重置后旧购行仍不入池（不重新刷出货架）")
-			## 锚定断言用数值宽容比较：恢复路径的 buff_price int 归一化会把
-			## 5.0 → 5 的类型漂移原地写进快照行（值相等、行为无感，见
-			## _export_shop 存活引用 + restore 原地归一的既有约定），
-			## Dictionary == 对 int/float 严格区分会误报；宽容比较仍能抓
-			## 真回归（补拍快照/内容漂移）
-			_check(_snap_equal(SaveManager.get_last_snapshot(), snap_c), "跨关重置后快照仍锚定不补拍")
+			## 回退命中行归一断言（任务 5.1）：跨关重置走 _find_save_config 回退路径，
+			## 命中的原始配置行 buff_price 同样归一 int
+			var fallback_row: Dictionary = BuffSystem._find_save_config(old_id)
+			_check(not fallback_row.is_empty() and (not fallback_row.has("buff_price") \
+				or fallback_row["buff_price"] is int), "跨关回退命中配置行 buff_price 为 int（回退归一）")
+			## 锚定断言严格 ==（seal-absorb-guard 任务 5.3）：池摄入归一 + 金币技能行
+			## 导出归一后，恢复路径的 int 归一化写回是无内容变化的无害写入，
+			## 快照行不再发生 5.0 → 5 类型漂移，严格比较下两用例通过即证明漂移消除
+			_check(SaveManager.get_last_snapshot().duplicate(true) == snap_c, "跨关重置后快照仍锚定不补拍")
 
 	## ============ 封印重建静音回归（重置假性 "-N%" 飘字）============
 	## 真实场景：ELITE 封印（type_seal_tongshun）生效，同边界 ALWAYS 掷点穿透
@@ -381,4 +369,141 @@ func _run() -> void:
 		_check(Current._tongshun_percent == int(snap_d.run_state.tongshun_percent), "重置后同顺显示值按快照恢复（数值不丢）")
 		_check(gm.tongshun_percent.text == str(int(snap_d.run_state.tongshun_percent)) + "%", "同顺 label 与恢复值同步")
 		_check(_count_float_nodes(get_tree().root) == 0, "封印重建归零写入无飘字（静音窗口生效）")
-		_check(_snap_equal(SaveManager.get_last_snapshot(), snap_d), "封印重置后快照仍锚定不补拍")
+		_check(SaveManager.get_last_snapshot().duplicate(true) == snap_d, "封印重置后快照仍锚定不补拍")
+
+	## ============ 卡牌写入守卫（seal-absorb-guard 任务 4.1/4.2）============
+	## 真实场景：升级卡牌（_apply_card_effect）对倍率/基础分的写入在封印态下
+	## 按记账口径吸收（显示/表保持 0），设值族跳过；清除时吸收总量归还。
+	BuffSystem.clear_run_buffs()
+	Current.score_board_float_muted = true
+	## 基线复位：清前序用例残留（显示值/倍率表/基础分从已知基线出发）
+	var base_percent := 10
+	for dice_sum in Current.dice_multiplier_dict.keys():
+		Current.dice_multiplier_dict[dice_sum]["tongshun"] = base_percent
+		Current.dice_multiplier_dict[dice_sum]["duizi"] = base_percent
+	Current.tongshun_percent = base_percent
+	Current.duizi_percent = base_percent
+	Current.shunzi_percent = base_percent
+	Current.tongse_percent = base_percent
+	Current.tongdui_percent = base_percent
+	Current.three_score = 20
+	var card_seal_row: Dictionary = {}
+	var card_point_row: Dictionary = {}
+	for row in gm.debuff_json_data:
+		if str(row.get("debuff_id", "")) == "type_seal_tongshun":
+			card_seal_row = row
+		elif str(row.get("debuff_id", "")) == "point_seal_3":
+			card_point_row = row
+	_check(not card_seal_row.is_empty() and not card_point_row.is_empty(), "前置：卡牌守卫用例的封印配置行存在")
+	if not card_seal_row.is_empty() and not card_point_row.is_empty():
+		var card_type_seal = load(str(card_seal_row["debuff_res"])).new(card_seal_row, gm)
+		BuffSystem.set_buff("pre_hero_turn", card_type_seal, BuffSystem.buff_type.ELITE)
+		var card_point_seal = load(str(card_point_row["debuff_res"])).new(card_point_row, gm)
+		BuffSystem.set_buff("pre_hero_turn", card_point_seal, BuffSystem.buff_type.ELITE)
+		## —— mul 增量吸收：tongshun_percent mul 0.94（真实卡牌配置口径）——
+		gm._apply_card_effect({"target": "tongshun_percent", "operate": "mul", "value": 0.94})
+		_check(Current._tongshun_percent == 0, "卡牌 mul：同顺显示保持 0")
+		_check(int(Current.dice_multiplier_dict[2]["tongshun"]) == 0 \
+			and int(Current.dice_multiplier_dict[3]["tongshun"]) == 0, "卡牌 mul：倍率表同顺整列保持 0")
+		_check(int(card_type_seal.data["tongshun_percent"]) == roundi(base_percent * 0.94),
+			"卡牌 mul：显示记账按 delta 入账（10→%d）" % roundi(base_percent * 0.94))
+		_check(int(card_type_seal.data["mult_tongshun"][2]) == roundi(base_percent * 0.94),
+			"卡牌 mul：记账表[2]逐档入账")
+		## —— add 增量吸收：three_score add 5 ——
+		gm._apply_card_effect({"target": "three_score", "operate": "add", "value": 5})
+		_check(Current._three_score == 0, "卡牌 add：3 点显示保持 0")
+		_check(int(card_point_seal.data["three_score"]) == 25, "卡牌 add：3 点记账 20+5")
+		## —— 设值族跳过：覆盖语义在封印态不生效（不覆盖记账）——
+		gm._apply_card_effect({"target": "tongshun_percent", "operate": "set", "value": 50})
+		_check(Current._tongshun_percent == 0 \
+			and int(card_type_seal.data["tongshun_percent"]) == roundi(base_percent * 0.94),
+			"卡牌 set：封印态下跳过（显示 0、记账不被覆盖）")
+		gm._apply_card_effect({"target": "three_score", "operate": "set", "value": 99})
+		_check(Current._three_score == 0 and int(card_point_seal.data["three_score"]) == 25,
+			"卡牌 set（基础分）：封印态下跳过")
+		## —— all_percent mul：封印型吸收、未封印型正常更新 ——
+		gm._apply_card_effect({"target": "all_percent", "operate": "mul", "value": 1.1})
+		_check(Current._duizi_percent == roundi(base_percent * 1.1), "all_percent mul：未封印型正常更新（对子）")
+		_check(int(Current.dice_multiplier_dict[2]["duizi"]) == roundi(base_percent * 1.1),
+			"all_percent mul：未封印型表同步")
+		_check(Current._tongshun_percent == 0, "all_percent mul：封印型显示保持 0")
+		_check(int(card_type_seal.data["tongshun_percent"]) == roundi(roundi(base_percent * 0.94) * 1.1),
+			"all_percent mul：封印型记账吸收")
+		## —— 4.2 清除归还：再注入吸收后清除，两处 = 原值 + 吸收总量 ——
+		BuffSystem.absorb_type_delta("tongshun", 6)
+		BuffSystem.absorb_base_delta(3, 4)
+		var expected_percent: int = roundi(roundi(base_percent * 0.94) * 1.1) + 6
+		BuffSystem.remove_buff_instance(card_type_seal)
+		BuffSystem.remove_buff_instance(card_point_seal)
+		_check(Current._tongshun_percent == expected_percent,
+			"清除归还：同顺显示 = 原值+吸收总量（%d）" % expected_percent)
+		_check(int(Current.dice_multiplier_dict[2]["tongshun"]) == expected_percent,
+			"清除归还：表[2]同顺整列 = 原值+吸收总量")
+		_check(int(Current.dice_multiplier_dict[3]["tongshun"]) == expected_percent,
+			"清除归还：表[3]同顺整列 = 原值+吸收总量")
+		_check(Current._three_score == 25 + 4, "清除归还：3 点 = 20+5+4")
+	Current.score_board_float_muted = false
+
+	## ============ 重置回合回归（seal-absorb-guard 任务 6.2）============
+	## 封印生效期间重置：显示保持 0% 且无假性飘字（飘字节点计数 0）；
+	## 重置后掷点仍被吸收。对齐「预览重置不破封印」与恢复无演出副作用规格。
+	BuffSystem.clear_run_buffs()
+	Current.score_board_float_muted = true
+	## 商店金币技能行（模拟在售：快照导出副本归一的验证面，任务 5.2）
+	if gm.coin_skill_json_data.size() > 0:
+		gm.shop_coin_skill_row = gm.coin_skill_json_data[0]
+		gm.shop_coin_skill_bought = false
+	for dice_sum in Current.dice_multiplier_dict.keys():
+		Current.dice_multiplier_dict[dice_sum]["tongshun"] = 5
+	Current.tongshun_percent = 5
+	var reset_seal = load(str(seal_row["debuff_res"])).new(seal_row, gm)
+	BuffSystem.set_buff("pre_hero_turn", reset_seal, BuffSystem.buff_type.ELITE)
+	var reset_boost_row: Dictionary = {}
+	for row in gm.buff_json_data:
+		if str(row.get("buff_id", "")) == "random_type_boost":
+			reset_boost_row = row
+			break
+	_check(not reset_boost_row.is_empty(), "前置：random_type_boost 配置行存在")
+	if not reset_boost_row.is_empty():
+		var reset_boost = load(str(reset_boost_row["buff_res"])).new(reset_boost_row, gm)
+		BuffSystem.set_buff("pre_hero_turn", reset_boost, BuffSystem.buff_type.ALWAYS)
+		## 封印生效期间掷点（吸收 +6 → 记账 11）
+		var seal_roll_seed := _find_boost_seed()
+		_check(seal_roll_seed > 0, "前置：掷中同顺种子可用")
+		seed(seal_roll_seed)
+		reset_boost.process_buff()
+		_check(Current._tongshun_percent == 0, "前置：封印期间掷点被吸收（显示 0）")
+		_check(int(reset_seal.data["tongshun_percent"]) == 11, "前置：封印记账 5+6=11")
+		Current.score_board_float_muted = false
+		gm._capture_turn_boundary()
+		var snap_e: Dictionary = SaveManager.get_last_snapshot().duplicate(true)
+		## 快照导出归一断言（任务 5.2）：金币技能行副本 cost 为 int
+		var coin_row_e: Dictionary = snap_e.shop.coin_skill_row
+		_check(not coin_row_e.is_empty(), "前置：快照含金币技能行（模拟在售）")
+		_check(coin_row_e["coin_skill_shop_cost"] is int, "快照金币技能行 coin_skill_shop_cost 为 int（导出副本归一）")
+		gm._on_reset_turn_button_pressed()
+		await _wait_until(func() -> bool: return Current.turn == "hero_turn" and Current.public_lock_array.is_empty())
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_check(Current._tongshun_percent == 0, "封印生效期间重置：显示保持 0%")
+		_check(gm.tongshun_percent.text == "0%", "同顺 label 保持 0%")
+		_check(_count_float_nodes(get_tree().root) == 0, "封印重置无假性飘字（飘字节点计数 0）")
+		_check(SaveManager.get_last_snapshot().duplicate(true) == snap_e,
+			"封印重置后快照锚定（含金币行 int 副本无漂移）")
+		## 重置后掷点仍被吸收
+		var rebuilt_boost: Buff = BuffSystem.get_buff_instance("random_type_boost")
+		var rebuilt_seal: Buff = BuffSystem.get_buff_instance("type_seal_tongshun")
+		_check(rebuilt_boost != null and rebuilt_seal != null, "重置后封印/掷点实例重建")
+		seed(seal_roll_seed)
+		rebuilt_boost.process_buff()
+		_check(Current._tongshun_percent == 0, "重置后掷点仍被吸收（显示 0）")
+		_check(int(rebuilt_seal.data["tongshun_percent"]) == 17, "重置后掷点并入记账（11+6=17）")
+
+
+## 寻使命中掷点的种子（random_type_boost 消费次序：randf 门 + randi_range(0,4) 掷中同顺）
+func _find_boost_seed() -> int:
+	for s in range(1, 4000):
+		seed(s)
+		if randf() < 0.3 and randi_range(0, 4) == 4:
+			return s
+	return -1
