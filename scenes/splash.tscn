@@ -506,3 +506,4 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="credits_ui" parent="." unique_id=1912843346 instance=ExtResource("14_credits")]
+visible = false

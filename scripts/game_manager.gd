@@ -551,6 +551,12 @@ func _capture_turn_boundary() -> void:
 func _restore_run_from_save(data: Dictionary, from_reset := false) -> void:
 	## 与正常路径一致的回链锁：转场帘子拉开前锁定回合按钮
 	_set_turn_button_disabled(true)
+	## 计分板飘字静音窗口（restore-no-fx）：恢复全程 SHALL 无演出副作用——
+	## 重建管线时 ELITE 封印 set_buff 的归零写入经 setter 产生非零 delta 弹
+	## "-N%" 飘字（读档路径 Current 刚被 run_start 链清零天然 0→0 静默，
+	## 重置路径 Current 为活体值必弹）。窗口覆盖全函数，出口统一解除；
+	## big_flow 标签脉冲沿用初始化静音惯例不额外门控（仅压飘字文本）
+	Current.score_board_float_muted = true
 	var board: Dictionary = data.get("board", {})
 	var hero_row: Dictionary = board.get("hero", {})
 	if from_reset:
@@ -664,6 +670,8 @@ func _restore_run_from_save(data: Dictionary, from_reset := false) -> void:
 	if not from_reset:
 		_capture_turn_boundary()
 	_set_turn_button_disabled(false)
+	## 恢复收口：解除飘字静音窗口（读档/重置两条出口共用此点，早于 from_reset 分流）
+	Current.score_board_float_muted = false
 	if from_reset:
 		return
 	SaveManager.finish_restore()

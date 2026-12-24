@@ -417,18 +417,26 @@ func rebuild_from_save(rows: Array) -> void:
 			set_buff(t, buff, lifecycle)
 		buff.restore_state(row.get("local_state", {}))
 
-## 按 id 在 buff.json（buff_id）→ debuff.json（debuff_id）中查找配置行
+## 按 id 在 buff.json（buff_id）→ debuff.json（debuff_id）中查找配置行。
+## 查找次序：战局运行时池 → 原始配置文件回退（reset-purchased-buff-vanish 修复）。
+## 回退原因：重置路径下，购买时被移出 buff_json_data 的行若已不在当前货架
+## （跨关购买后货架已刷新），重置分支的货架回填救不回来，仅查池必落空 →
+## 此前按"跳过无配置的 buff"丢弃，快照中的已购实例从此消失（读档路径池为
+## 全量配置故无此问题）。原始文件与池同源，仅作配置查询来源，SHALL NOT
+## 回灌池（已购行不得重新刷出商店货架，池一致性由重置分支回填+镜像移除维护）。
 func _find_save_config(buff_id: String) -> Dictionary:
-	var buff_data: Array = game_manager.buff_json_data if \
-		game_manager and game_manager.get("buff_json_data") != null else \
-		Tools.load_json_file("res://config/buff.json")
-	for row in buff_data:
+	if game_manager and game_manager.get("buff_json_data") != null:
+		for row in game_manager.buff_json_data:
+			if str(row.get("buff_id", "")) == buff_id:
+				return row
+	if game_manager and game_manager.get("debuff_json_data") != null:
+		for row in game_manager.debuff_json_data:
+			if str(row.get("debuff_id", "")) == buff_id:
+				return row
+	for row in Tools.load_json_file("res://config/buff.json"):
 		if str(row.get("buff_id", "")) == buff_id:
 			return row
-	var debuff_data: Array = game_manager.debuff_json_data if \
-		game_manager and game_manager.get("debuff_json_data") != null else \
-		Tools.load_json_file("res://config/debuff.json")
-	for row in debuff_data:
+	for row in Tools.load_json_file("res://config/debuff.json"):
 		if str(row.get("debuff_id", "")) == buff_id:
 			return row
 	return {}

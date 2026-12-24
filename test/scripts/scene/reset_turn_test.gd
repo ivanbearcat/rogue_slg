@@ -63,6 +63,35 @@ func _count_float_nodes(root: Node) -> int:
 	return count
 
 
+## 数值宽容深度比较（int/float 视为相等）：快照锚定断言专用。
+## 背景：JSON 解析数字为 float，恢复路径的 buff_price int 归一化会把
+## 5.0 → 5 的类型漂移原地写进快照行（值相等、行为无感）；Dictionary ==
+## 对 int/float 严格区分，直接比较会误报。宽容比较仍能抓真回归：
+## 补拍快照（meta/round 变化）与内容漂移（值变化）均不放过。
+func _snap_equal(a: Variant, b: Variant) -> bool:
+	if typeof(a) != typeof(b):
+		var a_num := typeof(a) == TYPE_INT or typeof(a) == TYPE_FLOAT
+		var b_num := typeof(b) == TYPE_INT or typeof(b) == TYPE_FLOAT
+		return a_num and b_num and float(a) == float(b)
+	match typeof(a):
+		TYPE_DICTIONARY:
+			if (a as Dictionary).size() != (b as Dictionary).size():
+				return false
+			for k in (a as Dictionary):
+				if not (b as Dictionary).has(k) or not _snap_equal(a[k], b[k]):
+					return false
+			return true
+		TYPE_ARRAY:
+			if (a as Array).size() != (b as Array).size():
+				return false
+			for i in (a as Array).size():
+				if not _snap_equal(a[i], b[i]):
+					return false
+			return true
+		_:
+			return a == b
+
+
 func _reset_button_of(gm: Node) -> TextureButton:
 	return gm.get_node("coin_skill_trun_button/HBoxContainer/reset_turn_button")
 
@@ -276,3 +305,80 @@ func _run() -> void:
 		== (snap_b.buffs.rows as Array).size(), "重置后 buff 图标数与快照行数一致（无重复图标）")
 	_check(not gm.buff_json_data.has(bought_row), "重置后购买镜像一致（已购行不入池）")
 	_check(BuffSystem.resonance_ramp == float(snap_b.resonance_ramp), "resonance_ramp 随重置恢复")
+
+	## ============ 跨关购买后重置（rebuild 配置回退查原始文件回归）============
+	## 真实流程：旧关商店购买（行移出 buff_json_data 池）→ 过关换货架
+	## （_set_shop_buff 换新行且 bought 标记清零）→ 新关回合边界拍快照
+	## （货架无任何已购行）→ 回合内重置。此前 rebuild 按 id 查活体池落空 →
+	## "跳过无配置" 丢弃 → 已购 buff 消失；修复 = 查池落空时回退原始配置文件。
+	var old_row: Dictionary = {}
+	for row in gm.buff_json_data:
+		if not row.get("auto_activate", false) and str(row.get("buff_id", "")) != bought_id:
+			old_row = row
+			break
+	_check(not old_row.is_empty(), "前置：池中存在第二购买候选行（非霸主、异于同周期用例行）")
+	if not old_row.is_empty():
+		var old_id: String = str(old_row["buff_id"])
+		gm.shop_buff_1 = old_row
+		gm.shop_buff_bought[0] = true
+		BuffSystem.set_buff("pre_hero_turn", load(str(old_row["buff_res"])).new(old_row, gm),
+			BuffSystem.buff_type.ALWAYS)
+		gm.buff_json_data.erase(old_row)
+		## 模拟过关换货架：货架换成另一行（快照货架不再包含任何已购行）
+		var new_row: Dictionary = {}
+		for row in gm.buff_json_data:
+			if not row.get("auto_activate", false):
+				new_row = row
+				break
+		_check(not new_row.is_empty(), "前置：池中存在换货行")
+		if not new_row.is_empty():
+			gm.shop_buff_1 = new_row
+			gm.shop_buff_bought[0] = false
+			_check(not gm.buff_json_data.has(old_row), "前置：旧购行既不在池也不在货架")
+			gm._capture_turn_boundary()   ## 模拟换货架后的回合边界快照
+			var snap_c: Dictionary = SaveManager.get_last_snapshot().duplicate(true)
+			gm._on_reset_turn_button_pressed()
+			await _wait_until(func() -> bool: return Current.turn == "hero_turn" and Current.public_lock_array.is_empty())
+			await get_tree().process_frame
+			_check(BuffSystem.get_buff_instance(old_id) != null, "跨关已购 buff 管线重建成功（回退查原始配置）")
+			_check(BuffSystem.get_buff_instance(bought_id) != null, "更早周期已购 buff 同样重建（多次跨关幂等）")
+			_check(gm.buff_container.get_child_count() + gm.debuff_container.get_child_count() \
+				== (snap_c.buffs.rows as Array).size(), "跨关重置后 buff 图标数与快照行数一致")
+			_check(not gm.buff_json_data.has(old_row), "跨关重置后旧购行仍不入池（不重新刷出货架）")
+			## 锚定断言用数值宽容比较：恢复路径的 buff_price int 归一化会把
+			## 5.0 → 5 的类型漂移原地写进快照行（值相等、行为无感，见
+			## _export_shop 存活引用 + restore 原地归一的既有约定），
+			## Dictionary == 对 int/float 严格区分会误报；宽容比较仍能抓
+			## 真回归（补拍快照/内容漂移）
+			_check(_snap_equal(SaveManager.get_last_snapshot(), snap_c), "跨关重置后快照仍锚定不补拍")
+
+	## ============ 封印重建静音回归（重置假性 "-N%" 飘字）============
+	## 真实场景：ELITE 封印（type_seal_tongshun）生效，同边界 ALWAYS 掷点穿透
+	## 封印使显示值变为 6（掷点值被快照捕获）；重置重建封印实例时 set_buff 的
+	## 归零写入经 setter 产生 0-6=-6 非零 delta 弹字。修复 = 恢复全程静音窗口；
+	## 本例同时验证显示值按快照写回（6），数值不丢。
+	var seal_row: Dictionary = {}
+	for row in gm.debuff_json_data:
+		if str(row.get("debuff_id", "")) == "type_seal_tongshun":
+			seal_row = row
+			break
+	_check(not seal_row.is_empty(), "前置：debuff 池含 type_seal_tongshun 配置行")
+	if not seal_row.is_empty():
+		var saved_muted: bool = Current.score_board_float_muted
+		Current.score_board_float_muted = true   ## 前置写值/注册走静音窗口，不污染飘字计数
+		BuffSystem.set_buff("pre_hero_turn", load(str(seal_row["debuff_res"])).new(seal_row, gm),
+			BuffSystem.buff_type.ELITE)          ## 真实精英诅咒注册口径（ELITE + pre_hero_turn）
+		Current.tongshun_percent = 6             ## 模拟同边界 ALWAYS 掷点穿透封印后的显示值
+		gm._update_multiplier_dict("tongshun_percent", "add", 6)   ## 掷点双写口径：倍率表整列同步 +6
+		Current.score_board_float_muted = saved_muted
+		gm._capture_turn_boundary()
+		var snap_d: Dictionary = SaveManager.get_last_snapshot().duplicate(true)
+		gm._on_reset_turn_button_pressed()
+		await _wait_until(func() -> bool: return Current.turn == "hero_turn" and Current.public_lock_array.is_empty())
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_check(BuffSystem.get_buff_instance("type_seal_tongshun") != null, "重置后封印实例重建成功")
+		_check(Current._tongshun_percent == int(snap_d.run_state.tongshun_percent), "重置后同顺显示值按快照恢复（数值不丢）")
+		_check(gm.tongshun_percent.text == str(int(snap_d.run_state.tongshun_percent)) + "%", "同顺 label 与恢复值同步")
+		_check(_count_float_nodes(get_tree().root) == 0, "封印重建归零写入无飘字（静音窗口生效）")
+		_check(_snap_equal(SaveManager.get_last_snapshot(), snap_d), "封印重置后快照仍锚定不补拍")

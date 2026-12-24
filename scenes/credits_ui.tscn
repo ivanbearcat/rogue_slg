@@ -47,7 +47,6 @@ outline_size = 12
 outline_color = Color(0, 0.171875, 0, 1)
 
 [node name="CreditsUI" type="CanvasLayer" unique_id=1052833310]
-visible = false
 script = ExtResource("1_script")
 
 [node name="Panel" type="Panel" parent="." unique_id=1526613851]
