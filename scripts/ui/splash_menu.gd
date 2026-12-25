@@ -68,6 +68,8 @@ func _on_continue_pressed() -> void:
 		return
 	_is_switching = true
 	Current.selected_hero = str(data.get("meta", {}).get("hero", "soldier"))
+	## BOSS 选择随存档恢复（boss-select-row task 3.2）；旧档缺字段回退默认混沌之王
+	Current.selected_boss = str(data.get("meta", {}).get("boss", "chaos_king"))
 	SaveManager.begin_restore(data)
 	## 战局场景较大，切场前后台预加载
 	SceneManager.preload_scene(&"main")

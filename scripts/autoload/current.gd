@@ -8,6 +8,10 @@ var game_manager: Node2D
 const _SAVE_SALT_B := "RG|SALT|B|4e8c21d90f7a3562"
 ## 英雄选择画面选中的英雄类型（对应 game_manager.hero_property 的键）
 var selected_hero: String = "soldier"
+## 选人画面 BOSS 行选中的 BOSS（boss_info.json 注册表条目键；默认值即旧档回退语义）。
+## 选人层状态，与 selected_hero 同口径：不进 reset_run_state 清单，
+## 由选人确认写入 / 继续游戏读档恢复（platform-meta 域"BOSS 选择随存档持久化"）
+var selected_boss: String = "chaos_king"
 ## 鼠标指向的英雄
 var hero: Hero
 ## 鼠标指向的史莱姆

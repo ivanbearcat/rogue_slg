@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dge8bv8jsv6xc" path="res://scripts/ui/hero_select.gd" id="1_select"]
 [ext_resource type="FontFile" uid="uid://dg6u74skflecd" path="res://fonts/fusion-pixel-12px-monospaced-zh_hans.otf" id="2_4g1ig"]
 [ext_resource type="Texture2D" uid="uid://dvxpnsb2topxb" path="res://images/ui_icon/soldier_icon.png" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://dj8fevv2ugkvh" path="res://images/character/chaos_boss_Slime.png" id="3_boss"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_green"]
 bg_color = Color(1, 1, 1, 1)
@@ -18,8 +19,8 @@ expand_margin_bottom = 8.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_md1b2"]
 font = ExtResource("2_4g1ig")
-font_size = 48
-outline_size = 8
+font_size = 36
+outline_size = 12
 outline_color = Color(0, 0, 0, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1by0b"]
@@ -39,6 +40,28 @@ font = ExtResource("2_4g1ig")
 font_size = 48
 outline_size = 24
 outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_bossname"]
+font = ExtResource("2_4g1ig")
+font_size = 36
+outline_size = 12
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_boss_head"]
+atlas = ExtResource("3_boss")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="LabelSettings" id="LabelSettings_m5nx3"]
+font = ExtResource("2_4g1ig")
+font_size = 24
+outline_size = 12
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p40nx"]
+bg_color = Color(0.82455385, 1, 0.7527278, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_md1b2"]
+bg_color = Color(3.272891e-06, 0.982199, 0.16573727, 1)
 
 [node name="HeroSelect" type="Control" unique_id=328322313]
 layout_mode = 3
@@ -81,9 +104,9 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 111.0
-offset_top = 270.0
+offset_top = 167.0
 offset_right = 905.0
-offset_bottom = -171.0
+offset_bottom = -303.0
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(0.5, 0.5)
@@ -162,14 +185,94 @@ label_settings = SubResource("LabelSettings_4g1ig")
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="BossTitle" type="Label" parent="." unique_id=441007231]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 379.0
+offset_right = 200.0
+offset_bottom = 415.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 24
+text = "选择BOSS"
+label_settings = SubResource("LabelSettings_bossname")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BossRow" type="HBoxContainer" parent="." unique_id=812340915]
+layout_mode = 1
+offset_left = 240.0
+offset_top = 451.0
+offset_right = 1040.0
+offset_bottom = 589.0
+theme_override_constants/separation = 48
+alignment = 1
+
+[node name="BossCell" type="VBoxContainer" parent="BossRow" unique_id=1334892021]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Panel" type="PanelContainer" parent="BossRow/BossCell" unique_id=1334892022]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_1by0b")
+
+[node name="boss_icon" type="TextureRect" parent="BossRow/BossCell/Panel" unique_id=1334892023]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_boss_head")
+expand_mode = 1
+
+[node name="boss_name" type="Label" parent="BossRow/BossCell" unique_id=1334892024]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "混沌之王"
+label_settings = SubResource("LabelSettings_m5nx3")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BossCellReserved1" type="VBoxContainer" parent="BossRow" unique_id=1334892025]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Panel" type="PanelContainer" parent="BossRow/BossCellReserved1" unique_id=1334892026]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_1by0b")
+
+[node name="boss_icon" type="TextureRect" parent="BossRow/BossCellReserved1/Panel" unique_id=1334892027]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BossCellReserved2" type="VBoxContainer" parent="BossRow" unique_id=1334892028]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Panel" type="PanelContainer" parent="BossRow/BossCellReserved2" unique_id=1334892029]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_1by0b")
+
+[node name="boss_icon" type="TextureRect" parent="BossRow/BossCellReserved2/Panel" unique_id=1334892030]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="confirm_button" type="Button" parent="." unique_id=174640223]
 layout_mode = 0
 offset_left = 561.0
-offset_top = 589.0
-offset_right = 709.0
-offset_bottom = 637.0
+offset_top = 633.0
+offset_right = 713.0
+offset_bottom = 681.0
 theme_override_constants/outline_size = 12
 theme_override_fonts/font = ExtResource("2_4g1ig")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBoxFlat_p40nx")
+theme_override_styles/hover = SubResource("StyleBoxFlat_md1b2")
 disabled = true
 text = "选择出征"

@@ -95,7 +95,100 @@ func _run() -> void:
 	_check(panels["mage"].get_theme_stylebox("panel") == green, "重复点击改变了视觉")
 	if _failed: return _finish()
 	print("[SELECT-PROBE] ✅ ③b/③c 切换选中旧卡完全复原、重复点击已选卡无变化")
-	## ④ 确认进入战局（mage 全链路）；转场期间重复点击被切换锁忽略
+	## ④ BOSS 行（boss-select-row task 6.1）：默认选中首格、空占位格不可交互、
+	## 悬停/点击/切换、tooltip 显示与隐藏
+	var boss_panel: PanelContainer = hs.get_node("BossRow/BossCell/Panel")
+	var boss_reserved1: PanelContainer = hs.get_node("BossRow/BossCellReserved1/Panel")
+	var boss_reserved2: PanelContainer = hs.get_node("BossRow/BossCellReserved2/Panel")
+	var boss_name_label: Label = hs.get_node("BossRow/BossCell/boss_name")
+	var boss_icon: TextureRect = boss_panel.get_node("boss_icon")
+	_check(hs.selected_boss_id == "chaos_king", "BOSS 行默认未选中首格")
+	_check(boss_panel.get_theme_stylebox("panel") == green, "BOSS 首格默认未绿框")
+	_check(boss_name_label.self_modulate == hs.HIGHLIGHT_COLOR, "BOSS 首格名称未着色")
+	_check(boss_icon.texture is AtlasTexture, "BOSS 图标不是场景预设 AtlasTexture")
+	var boss_atlas: AtlasTexture = boss_icon.texture
+	_check(boss_atlas != null and boss_atlas.region == Rect2(0, 0, 32, 32), "BOSS 图标区域不是首帧切片")
+	_check(boss_atlas != null and String(boss_atlas.atlas.resource_path).ends_with("chaos_boss_Slime.png"),
+		"BOSS 图标未指向 chaos_boss_Slime 表")
+	_check(boss_reserved1.get_theme_stylebox("panel") == black, "占位格 1 不是黑框")
+	_check(boss_reserved2.get_theme_stylebox("panel") == black, "占位格 2 不是黑框")
+	_check(boss_reserved1.get_node("boss_icon").texture == null, "占位格 1 有图标")
+	_check(boss_reserved2.get_node("boss_icon").texture == null, "占位格 2 有图标")
+	_check(hs.get_node_or_null("BossRow/BossCellReserved1/boss_name") == null, "占位格 1 有名称标签")
+	_check(hs.get_node_or_null("BossRow/BossCellReserved2/boss_name") == null, "占位格 2 有名称标签")
+	if _failed: return _finish()
+	print("[SELECT-PROBE] ✅ ④a BOSS 首格默认选中态、图标首帧切片、空占位格黑框无图标无名称")
+	## ④b 空占位格不可交互且无 tooltip（信号直发无任何响应）
+	_check(not TooltipManager._tooltip_data.has(boss_reserved1), "占位格 1 绑定了 tooltip")
+	_check(not TooltipManager._tooltip_data.has(boss_reserved2), "占位格 2 绑定了 tooltip")
+	boss_reserved1.mouse_entered.emit()
+	_check(boss_reserved1.get_theme_stylebox("panel") == black, "占位格 1 悬停产生了视觉变化")
+	boss_reserved1.gui_input.emit(_left_press())
+	_check(hs.selected_boss_id == "chaos_king", "占位格 1 点击改变了选中态")
+	boss_reserved2.mouse_entered.emit()
+	boss_reserved2.gui_input.emit(_left_press())
+	_check(hs.selected_boss_id == "chaos_king", "占位格 2 点击改变了选中态")
+	if _failed: return _finish()
+	print("[SELECT-PROBE] ✅ ④b 空占位格不可交互且无 tooltip")
+	## ④c BOSS 格 tooltip：已绑定、悬停显示、内容结构、移出隐藏。
+	## 语言口径固定 zh_CN（探针不依赖 settings.cfg 的语言残留）
+	TranslationServer.set_locale("zh_CN")
+	_check(TooltipManager._tooltip_data.has(boss_panel), "BOSS 格未绑定 tooltip")
+	boss_panel.mouse_entered.emit()
+	_check(TooltipManager._popup.visible, "BOSS 格悬停未显示弹窗")
+	var tip_text: String = TooltipManager._rich_label.text
+	_check(tip_text.contains("混沌之王"), "BOSS tooltip 缺名称行")
+	_check(tip_text.contains("弱点：") and tip_text.contains("同顺"), "BOSS tooltip 缺弱点句")
+	_check(tip_text.contains("达成时本次攻击得分 ×2，并驱散 BOSS 的诅咒"), "BOSS tooltip 缺达成说明行")
+	_check(tip_text.contains("攻击削弱"), "BOSS tooltip 缺固定诅咒行")
+	_check(tip_text.contains("混沌变换"), "BOSS tooltip 缺常驻能力行")
+	boss_panel.mouse_exited.emit()
+	_check(not TooltipManager._popup.visible, "BOSS 格移出未隐藏弹窗")
+	if _failed: return _finish()
+	print("[SELECT-PROBE] ✅ ④c BOSS 格 tooltip 显示/内容/移出隐藏")
+	## ④c2 语言热切后再次悬停取实时值（task 5.3 验证）
+	TranslationServer.set_locale("en")
+	boss_panel.mouse_entered.emit()
+	var tip_en: String = TooltipManager._rich_label.text
+	_check(tip_en.contains("Chaos King") and tip_en.contains("Weakness"), "语言热切后 BOSS tooltip 未取实时语言")
+	_check(tip_en.contains("Attack Weaken") and tip_en.contains("Chaos Shift"), "语言热切后诅咒/能力行未取实时语言")
+	boss_panel.mouse_exited.emit()
+	TranslationServer.set_locale("zh_CN")
+	if _failed: return _finish()
+	print("[SELECT-PROBE] ✅ ④c2 语言热切后悬停取实时语言")
+	## ④d 悬停变绿/移开回黑（未选中态分支）：借清空选中态模拟未选中格；
+	## 再点击走完整选中路径复原
+	hs.selected_boss_id = ""
+	boss_panel.mouse_entered.emit()
+	_check(boss_panel.get_theme_stylebox("panel") == green, "未选中 BOSS 格悬停未变绿")
+	boss_panel.mouse_exited.emit()
+	_check(boss_panel.get_theme_stylebox("panel") == black, "未选中 BOSS 格移开未回黑")
+	boss_panel.gui_input.emit(_left_press())
+	_check(hs.selected_boss_id == "chaos_king", "点击未恢复选中态")
+	_check(boss_panel.get_theme_stylebox("panel") == green, "重新选中后未变绿")
+	_check(boss_name_label.self_modulate == hs.HIGHLIGHT_COLOR, "重新选中后名称未着色")
+	boss_panel.gui_input.emit(_left_press())
+	_check(hs.selected_boss_id == "chaos_king", "重复点击已选 BOSS 格产生了反选")
+	if _failed: return _finish()
+	print("[SELECT-PROBE] ✅ ④d BOSS 格悬停变绿/移开回黑、点击选中与无反选")
+	## ④e 英雄卡 tooltip（task 5.2）：士兵卡三技能名与移动力，法师/弓手卡占位行
+	var soldier_tip_panel: PanelContainer = panels["soldier"]
+	soldier_tip_panel.mouse_entered.emit()
+	var soldier_tip: String = TooltipManager._rich_label.text
+	_check(soldier_tip.contains("士兵"), "士兵卡 tooltip 缺职业名")
+	_check(soldier_tip.contains("移动力：3 格"), "士兵卡 tooltip 缺移动力行")
+	_check(soldier_tip.contains("横斩") and soldier_tip.contains("旋风斩") \
+		and soldier_tip.contains("嘲讽"), "士兵卡 tooltip 缺三技能行")
+	soldier_tip_panel.mouse_exited.emit()
+	for pid: String in ["mage", "archer"]:
+		panels[pid].mouse_entered.emit()
+		var tip2: String = TooltipManager._rich_label.text
+		_check(tip2.contains("技能待实装"), "%s 卡 tooltip 缺占位行" % pid)
+		_check(tip2.contains("移动力：2 格"), "%s 卡 tooltip 缺移动力行" % pid)
+		panels[pid].mouse_exited.emit()
+	if _failed: return _finish()
+	print("[SELECT-PROBE] ✅ ④e 英雄卡 tooltip：士兵三技能、法师/弓手占位行与移动力")
+	## ⑤ 确认进入战局（mage 全链路）；转场期间重复点击被切换锁忽略
 	hs._on_confirm_pressed()
 	hs._on_confirm_pressed()
 	await get_tree().create_timer(12.0).timeout
@@ -104,6 +197,8 @@ func _run() -> void:
 		_fail("确认后未进入战局")
 		return _finish()
 	_check(Current.selected_hero == "mage", "Current.selected_hero 不是 mage")
+	## BOSS 选择确认写入（boss-select-row task 6.1）：默认首格随确认写入
+	_check(Current.selected_boss == "chaos_king", "Current.selected_boss 不是 chaos_king")
 	var heros: Array = battle.get_node("heros").get_children()
 	_check(heros.size() > 0 and heros[0].hero_name == "mage", "战局未按 mage 生成英雄")
 	_check(Current.game_manager == battle, "Current.game_manager 未注册")

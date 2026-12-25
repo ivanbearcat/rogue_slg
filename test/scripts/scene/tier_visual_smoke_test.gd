@@ -3,7 +3,7 @@ extends Node2D
 ## 用法: godot --headless --path . res://test/scripts/scene/tier_visual_smoke_test.tscn
 ##
 ## 覆盖：
-##   1.1  8 张 tier 精灵表（elite_Slime*/boss_Slime* × 四族色）可加载且尺寸 480×32
+##   1.1  8 张 tier 精灵表（elite_Slime*/chaos_boss_Slime* × 四族色）可加载且尺寸 480×32
 ##   2.1  运行时 SpriteFrames（"elite_red"/"boss_blue" 键）：帧数（idle 6 / die 5）、
 ##        动画名（idle/die，无 roll）、速度/循环、族色贴图、切帧矩形与 .tscn 一致
 ##   2.2a 实例化→赋标志→入树（读档路径时序）：setter 未就绪只存标志、入树后即新形象
@@ -70,7 +70,7 @@ func _run_all() -> void:
 
 ## 1.1：8 张 tier 表可加载且 480×32
 func _scenario_sheets_loadable() -> void:
-	for prefix in ["elite_Slime", "boss_Slime"]:
+	for prefix in ["elite_Slime", "chaos_boss_Slime"]:
 		for suffix in ["", "_red", "_blue", "_yellow"]:
 			var path := "res://images/character/%s%s.png" % [prefix, suffix]
 			var tex: Texture2D = load(path)
@@ -81,7 +81,7 @@ func _scenario_sheets_loadable() -> void:
 ## 2.1：运行时 SpriteFrames 帧数/动画名/族色贴图/切帧矩形（临时代码取 elite_red / boss_blue 键）
 func _scenario_runtime_frames() -> void:
 	var slime_script := load("res://scripts/slime_small.gd")
-	for key in [["elite", "red", "elite_Slime_red"], ["boss", "blue", "boss_Slime_blue"]]:
+	for key in [["elite", "red", "elite_Slime_red"], ["boss", "blue", "chaos_boss_Slime_blue"]]:
 		var tier: String = key[0]
 		var color: String = key[1]
 		var sheet_file: String = key[2]
@@ -163,8 +163,8 @@ func _scenario_flag_after_tree_and_normal() -> void:
 		and slime.animated_sprite_2d.animation == &"idle"
 		and slime.animated_sprite_2d.is_playing(), "")
 	var idle_tex: AtlasTexture = slime.animated_sprite_2d.sprite_frames.get_frame_texture("idle", 0)
-	_check("BOSS 蓝贴图指向 boss_Slime_blue",
-		idle_tex != null and idle_tex.atlas.resource_path == "res://images/character/boss_Slime_blue.png", "")
+	_check("BOSS 蓝贴图指向 chaos_boss_Slime_blue",
+		idle_tex != null and idle_tex.atlas.resource_path == "res://images/character/chaos_boss_Slime_blue.png", "")
 	_check("BOSS tier scale=0.8（design D5 预留）",
 		slime.animated_sprite_2d.scale.is_equal_approx(Vector2(0.8, 0.8)),
 		"scale=%s" % slime.animated_sprite_2d.scale)

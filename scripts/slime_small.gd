@@ -85,10 +85,11 @@ const FRAME_SFX := {
 ## (tier, 颜色) 键构建 SpriteFrames 并懒建缓存；动画名保持 idle/die
 ## ============================================================
 
-## tier 精灵表文件名前缀（文件名约定：{prefix}_{color}.png，绿色为无后缀主表）
+## tier 精灵表文件名前缀（文件名约定：{prefix}_{color}.png，绿色为无后缀主表）。
+## boss 值为回退字面量：注册表缺失时防崩溃（task 2.3，正常路径按注册表条目解析）
 const TIER_SHEET_PREFIX := {
 	"elite": "elite_Slime",
-	"boss": "boss_Slime",
+	"boss": "chaos_boss_Slime",
 }
 ## tier 级体型缩放常量（design D5 预留：新表仍 32×32 帧，四族色同屏视觉校验后再定值）
 const TIER_VISUAL_SCALE := {
@@ -103,6 +104,37 @@ const DIE_FRAME_COUNT := 5
 
 ## (tier, 颜色) → SpriteFrames 运行时构建缓存（跨实例静态共享，懒建）
 static var _tier_frames_cache: Dictionary = {}
+
+## BOSS 注册表懒加载缓存（task 2.3：boss 表名解析按 boss 身份查 boss_info.json）
+static var _boss_info_cache: Array = []
+static var _boss_info_loaded := false
+
+## boss_info.json 全量行（懒加载一次；文件缺失返回空数组）
+static func _get_boss_registry() -> Array:
+	if not _boss_info_loaded:
+		_boss_info_cache = Tools.load_json_file("res://config/boss_info.json")
+		_boss_info_loaded = true
+	return _boss_info_cache
+
+## 按 boss_id 查注册表条目（未命中返回空 Dictionary）
+static func _find_boss_entry(boss_id: String) -> Dictionary:
+	if boss_id.is_empty():
+		return {}
+	for row in _get_boss_registry():
+		if str(row.get("boss_id", "")) == boss_id:
+			return row
+	return {}
+
+## BOSS 精灵表名解析（task 2.3，注册表驱动）：读 Current.selected_boss 查条目
+## boss_sheet 字段；选中值/条目/字段缺失回退 chaos_boss_Slime 字面量（防崩溃）
+static func _get_boss_sheet_name() -> String:
+	var entry := _find_boss_entry(Current.selected_boss)
+	return str(entry.get("boss_sheet", TIER_SHEET_PREFIX["boss"]))
+
+## (tier, 颜色) → 精灵表文件名：elite 走 tier 前缀常量；boss 注册表驱动后同族构名
+static func _get_sheet_name(tier: String, color: String) -> String:
+	var sheet_name: String = TIER_SHEET_PREFIX[tier] if tier != "boss" else _get_boss_sheet_name()
+	return sheet_name + ("" if color == "green" else "_" + color)
 
 func _ready() -> void:
 	## 兜底刷一次：读档重建路径"先赋标志、后入树"，setter 时未就绪只存了标志
@@ -139,10 +171,11 @@ func _apply_tier_visual() -> void:
 ## (tier, 颜色) 键懒建 SpriteFrames：AtlasTexture 切帧矩形与 .tscn 完全一致
 ## （FRAME_SFX 死亡音效、击杀结算、动画信号连接均按动画名工作，不受换表影响）
 static func _get_tier_frames(tier: String, color: String) -> SpriteFrames:
-	var cache_key := tier + "_" + color
+	var sheet_name := _get_sheet_name(tier, color)
+	## 缓存键按表名族构建：boss 表名注册表驱动后，不同 BOSS 同 (tier,颜色) 不串缓存
+	var cache_key := sheet_name + "_" + color
 	if _tier_frames_cache.has(cache_key):
 		return _tier_frames_cache[cache_key]
-	var sheet_name: String = TIER_SHEET_PREFIX[tier] + ("" if color == "green" else "_" + color)
 	var sheet_path := "res://images/character/%s.png" % sheet_name
 	if not ResourceLoader.exists(sheet_path):
 		push_warning("[slime-tier] 缺少 tier 精灵表: %s（保持默认形象）" % sheet_path)
@@ -172,7 +205,7 @@ static func _make_sheet_frame(sheet: Texture2D, x: int) -> AtlasTexture:
 
 ## BOSS 原位变色的轮换演出帧（stage-cadence-weakness-boss）：BOSS tier 表只有
 ## idle/die，没有普通史莱姆场景的四色 roll 动画——原位变色按同构口径懒建轮换帧：
-## 四族 boss_Slime 表首帧各取一帧（绿→蓝→红→黄，5fps 循环，与普通场景 roll 同节奏），
+## 四族 chaos_boss_Slime 表首帧各取一帧（绿→蓝→红→黄，5fps 循环，与普通场景 roll 同节奏），
 ## 演出 1s 后由 _apply_tier_visual 落到新色 idle。静态缓存跨实例共享（先例 _tier_frames_cache）。
 static var _boss_roll_frames_cache: SpriteFrames = null
 
@@ -184,10 +217,12 @@ static func _get_boss_roll_frames() -> SpriteFrames:
 	frames.add_animation("roll")
 	frames.set_animation_speed("roll", 5.0)
 	frames.set_animation_loop("roll", true)
-	## 色序对齐普通史莱姆场景 roll 动画（绿→蓝→红→黄）
+	## 色序对齐普通史莱姆场景 roll 动画（绿→蓝→红→黄）；表名族按选中 BOSS
+	## 注册表条目解析（task 2.3 同口径），缺表色安全跳过
+	var sheet_name := _get_boss_sheet_name()
 	for color in ["green", "blue", "red", "yellow"]:
-		var sheet_name: String = TIER_SHEET_PREFIX["boss"] + ("" if color == "green" else "_" + color)
-		var sheet_path := "res://images/character/%s.png" % sheet_name
+		var color_sheet: String = sheet_name + ("" if color == "green" else "_" + color)
+		var sheet_path := "res://images/character/%s.png" % color_sheet
 		if not ResourceLoader.exists(sheet_path):
 			continue
 		frames.add_frame("roll", _make_sheet_frame(load(sheet_path), 0))

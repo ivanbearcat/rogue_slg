@@ -277,21 +277,36 @@ static func format_elite_slime(is_boss: bool, gate_type: String, gate_count: int
 		else:
 			bbcode += "\n" + T("[color=#FFD700]需要: %s ×%d[/color]") % [gate_cn_fallback, gate_count]
 	else:
-		var badge_count: String = _badge(str(gate_count))
-		var badge_word: String = _badge(T(str(info["word"])))
-		var definition: String = T(str(info["definition"]))
 		if is_boss:
 			if weakness_used:
 				bbcode += "\n" + T(WEAKNESS_USED_LINE)
 			else:
-				bbcode += "\n" + T(GATE_WEAKNESS_SKELETON) % [badge_count, badge_word, definition]
-				bbcode += "\n" + T(WEAKNESS_NOTE)
+				bbcode += "\n" + format_weakness_sentence(gate_type, gate_count)
 		else:
+			var badge_count: String = _badge(str(gate_count))
+			var badge_word: String = _badge(T(str(info["word"])))
+			var definition: String = T(str(info["definition"]))
 			bbcode += "\n" + T(GATE_KILL_SKELETON) % [badge_count, badge_word, definition]
 
 	# 自身骰子行：骰面图标补齐颜色锚点（design D3），资源加载失败降级为文字
 	bbcode += "\n" + _dice_row(dice_color, dice_point)
 
+	return bbcode
+
+## BOSS 弱点句构建入口（boss-select-row task 5.1）：门槛句 + 达成说明两行。
+## 场内 BOSS tooltip（format_elite_slime）与选人画面 BOSS 格共用；句式常量与门槛
+## 定义映射以本类为唯一真值源（select 场景不自带骰子行）。未知门槛类型走
+## "弱点: 类型 ×N"兜底（不带说明行），与 format_elite_slime 兜底分支同款
+static func format_weakness_sentence(gate_type: String, gate_count: int) -> String:
+	var info: Dictionary = GATE_DICE_TYPE_INFO.get(gate_type, {})
+	if info.is_empty():
+		var gate_cn_fallback: String = T(str(GATE_TYPE_NAMES.get(gate_type, gate_type)))
+		return T("[color=#FFD700]弱点: %s ×%d[/color]") % [gate_cn_fallback, gate_count]
+	var badge_count: String = _badge(str(gate_count))
+	var badge_word: String = _badge(T(str(info["word"])))
+	var definition: String = T(str(info["definition"]))
+	var bbcode: String = T(GATE_WEAKNESS_SKELETON) % [badge_count, badge_word, definition]
+	bbcode += "\n" + T(WEAKNESS_NOTE)
 	return bbcode
 
 ## 数值自动着色函数

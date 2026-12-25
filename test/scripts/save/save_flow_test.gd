@@ -222,6 +222,10 @@ func _run_phase1() -> void:
 	_check("3.1 边界快照 action_lock=false", not bool(snap.run_state.get("action_lock", true)))
 	_check("3.1 边界快照 public_lock_array 为空", (snap.run_state.get("public_lock_array", ["x"]) as Array).is_empty())
 	_check("3.1 边界快照回合为 1", int(snap.meta.round) == 1)
+	## ---- meta.boss 随存档持久化（boss-select-row task 3.2）----
+	_check("3.1 快照 meta.boss 与 Current.selected_boss 一致（%s/%s）" % [
+		str(snap.meta.get("boss", "")), Current.selected_boss],
+		str(snap.meta.get("boss", "")) == Current.selected_boss)
 	## ---- 2.1 捕获值与运行时实际值逐项一致 ----
 	var rs: Dictionary = snap.run_state
 	_check("2.1 total_score 一致", int(rs.total_score) == Current._total_score)
@@ -420,6 +424,15 @@ func _run_phase2() -> void:
 		print("[SaveFlow] 存档解码失败，中止")
 		return
 	_check("phase2 解码成功", not data.is_empty())
+	## ---- meta.boss 旧档兼容（boss-select-row task 3.2）：构造缺字段旧档，
+	## 恢复式 get 默认应回退默认混沌之王（不判坏档）----
+	var legacy_meta: Dictionary = data.meta.duplicate()
+	legacy_meta.erase("boss")
+	var legacy_data: Dictionary = data.duplicate(true)
+	legacy_data["meta"] = legacy_meta
+	Current.selected_boss = str(legacy_data.get("meta", {}).get("boss", "chaos_king"))
+	_check("3.2 旧档缺 meta.boss 回退 chaos_king（%s）" % Current.selected_boss,
+		Current.selected_boss == "chaos_king")
 	var old_round := int(data.meta.round)
 	var old_stage := int(data.meta.stage)
 	var old_score := int(data.run_state.total_score)
@@ -440,6 +453,10 @@ func _run_phase2() -> void:
 	_hp_events = 0
 	var restore_start_ms := Time.get_ticks_msec()
 	Current.selected_hero = str(data.meta.hero)
+	## BOSS 选择随存档恢复（boss-select-row task 3.2，与 _on_continue_pressed 同式）
+	Current.selected_boss = str(data.get("meta", {}).get("boss", "chaos_king"))
+	_check("3.2 继续路径恢复 meta.boss 一致（%s/%s）" % [Current.selected_boss, str(data.meta.boss)],
+		Current.selected_boss == str(data.meta.boss))
 	SaveManager.begin_restore(data)          ## 挂数据 + 置 restoring_run=true
 	SceneManager.preload_scene(&"main")      ## 后台预加载（与真实点击路径一致）
 	await SceneTransition.transition_to(&"main", &"stage_start")   ## 恢复完成即就绪信号

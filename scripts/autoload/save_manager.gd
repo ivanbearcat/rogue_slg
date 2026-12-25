@@ -176,6 +176,9 @@ func _build_snapshot(gm: Node) -> Dictionary:
 		"save_version": SAVE_VERSION,
 		"meta": {
 			"hero": Current.selected_hero,
+			## BOSS 选择随存档持久化（boss-select-row task 3.2）：旧档缺键由
+			## splash_menu 恢复路径 get 默认回退 chaos_king
+			"boss": Current.selected_boss,
 			"stage": Current._count_stage,
 			"round": Current._count_round,
 			"saved_at": Time.get_datetime_string_from_system(),

@@ -54,7 +54,9 @@ func _ready() -> void:
 ## ============================================================
 
 ## 新 run 开始:生成 run_id 与文件路径,重置累积结构
-func _on_run_start(hero_id: String) -> void:
+## 第二参数 boss_id（boss-select-row design D7 加法变更）：既有 1 参 emit
+## （遥测/历史探针）走默认值不受影响
+func _on_run_start(hero_id: String, boss_id: String = "") -> void:
 	run_id = _random_hex(8)
 	var ts: Dictionary = Time.get_datetime_dict_from_system()
 	var stamp := "%04d%02d%02d_%02d%02d%02d" % [

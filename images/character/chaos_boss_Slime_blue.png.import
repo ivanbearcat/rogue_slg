@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmros3u0n7enx"
-path="res://.godot/imported/boss_Slime_blue.png-434fbb2d045d7900b2633b7544ce6aac.ctex"
+uid="uid://dfqsto2gxm3s6"
+path="res://.godot/imported/chaos_boss_Slime_blue.png-9efddabf75f200ba35bb9bdcbdd82d65.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://images/character/boss_Slime_blue.png"
-dest_files=["res://.godot/imported/boss_Slime_blue.png-434fbb2d045d7900b2633b7544ce6aac.ctex"]
+source_file="res://images/character/chaos_boss_Slime_blue.png"
+dest_files=["res://.godot/imported/chaos_boss_Slime_blue.png-9efddabf75f200ba35bb9bdcbdd82d65.ctex"]
 
 [params]
 

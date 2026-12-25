@@ -64,12 +64,18 @@ func _setup_game_manager() -> void:
 	_enemys_ghost = Node2D.new()
 	_enemys_ghost.name = "enemys"
 	_gm.add_child(_enemys_ghost)
+	## "heros" 空壳（Hero.hero_grid_index 计算属性读 get_node("heros").get_children()，
+	## 游离 gm 无此子节点会让 getter 空指针；空数组=找不到同名英雄，返回 Vector2.ZERO 兜底）
+	var heros_ghost := Node2D.new()
+	heros_ghost.name = "heros"
+	_gm.add_child(heros_ghost)
 	_gm.turn_button = TextureButton.new()
 	_gm.scale_wrapper3 = Control.new()
 	_gm.grids = Node2D.new()
 	## 数据注入（@onready 字段游离实例不解析，直读直写）
 	_gm.debuff_json_data = Tools.load_json_file("res://config/debuff.json")
 	_gm.stage_info_json_data = Tools.load_json_file("res://config/stage_info.json")
+	_gm.boss_info_json_data = Tools.load_json_file("res://config/boss_info.json")
 	_gm._used_debuff_ids = []
 	Current.game_manager = _gm
 	Current.hero = Hero.new()
@@ -111,6 +117,9 @@ func _run_all() -> void:
 	await _scenario_stage_config()
 	await _scenario_debuff_batch()
 	await _scenario_boss_dispel()
+	await _drain_ghost()
+	await _scenario_boss_spawn_entry()
+	await _drain_ghost()
 	await _scenario_chaos_transform_color()
 	await _drain_ghost()
 	await _scenario_chaos_transform_same_color()
@@ -149,11 +158,30 @@ func _scenario_stage_config() -> void:
 				if type == "BOSS":
 					boss_rows += 1
 				_check("第 12 关为 BOSS", type == "BOSS", type)
-				_check("第 12 关无随机诅咒数量字段", not row.has("boss_curse_count"), "")
-				_check("第 12 关额外精英 = 0", int(row.get("boss_extra_elites", -1)) == 0,
-					str(row.get("boss_extra_elites", -1)))
-				_check("第 12 关固定诅咒含 attack_weaken",
-					row.get("boss_fixed_curses", []).has("attack_weaken"), "")
+				## BOSS 字段迁入 boss_info.json 注册表（boss-select-row task 2.2）：
+				## 关卡行瘦身仅留 boss_id 兜底，其余 BOSS 字段不再内联
+				_check("第 12 关行瘦身仅留 boss_id", row.has("boss_id")
+					and not row.has("boss_gate_type") and not row.has("boss_gate_count")
+					and not row.has("boss_fixed_curses") and not row.has("boss_extra_elites")
+					and not row.has("boss_curse_count"), str(row.keys()))
+				var boss_entry: Dictionary = {}
+				for brow in Tools.load_json_file("res://config/boss_info.json"):
+					if str(brow.get("boss_id", "")) == str(row.get("boss_id", "")):
+						boss_entry = brow
+						break
+				_check("注册表 chaos_king 条目命中", not boss_entry.is_empty(), str(row.get("boss_id", "")))
+				_check("条目门槛同顺 3 骰", str(boss_entry.get("boss_gate_type", "")) == "tongshun"
+					and int(boss_entry.get("boss_gate_count", -1)) == 3,
+					"%s×%s" % [str(boss_entry.get("boss_gate_type", "")), str(boss_entry.get("boss_gate_count", -1))])
+				_check("条目固定诅咒含 attack_weaken",
+					(boss_entry.get("boss_fixed_curses", []) as Array).has("attack_weaken"), "")
+				_check("条目常驻能力含 chaos_transform",
+					(boss_entry.get("boss_abilities", []) as Array).has("chaos_transform"), "")
+				_check("条目精灵表名 chaos_boss_Slime",
+					str(boss_entry.get("boss_sheet", "")) == "chaos_boss_Slime", "")
+				_check("条目无随机诅咒/无额外精英",
+					int(boss_entry.get("boss_curse_count", -1)) == 0
+					and int(boss_entry.get("boss_extra_elites", -1)) == 0, "")
 			4, 8:
 				_check("第 %d 关转普通" % num, type == "普通", type)
 				_check("第 %d 关无 boss 字段残留" % num, not row.has("boss_id")
@@ -209,6 +237,49 @@ func _scenario_debuff_batch() -> void:
 		drained += rows.size()
 	_check("分批抽取耗尽全池（25 条）", drained == 25, "drained=%d" % drained)
 	_check("池耗尽后批量抽取安全返回空", _gm._pick_random_debuffs(3).is_empty(), "")
+
+## 2.1（boss-select-row）：headless 直调 spawn 路径——按选中 boss_id 查注册表
+## 条目取数（门槛/固定诅咒/常驻能力/额外精英），entry 命中走 stdout 打印核对
+func _scenario_boss_spawn_entry() -> void:
+	BuffSystem.clear_run_buffs()
+	## spawn 依赖最小环境：空格字典/生成场景数组/横幅 label/效果 UI/图标容器
+	_gm.all_grid_dict = {
+		Vector2(1, 0): true, Vector2(2, 0): true, Vector2(3, 0): true,
+	}
+	Current.hero = Hero.new()
+	Current.hero.hero_grid_index = Vector2(6, 6)  ## 与空格不重叠
+	_gm.slime_scene_array = ["slime_small"]
+	_gm.debuff_effect_label = RichTextLabel.new()
+	_gm.debuff_effect_ui = Control.new()
+	_gm.debuff_container = HFlowContainer.new()
+	_gm.enemys = _enemys_ghost  ## spawn 入 ghost（名为 enemys，Current getter 可见）
+	Current.game_manager = _gm
+	## 直调 spawn 路径（Current.selected_boss 默认 chaos_king → 注册表条目命中）
+	await _gm._spawn_boss_slime(_gm.get_current_stage_config())
+	var bosses: Array = Current.boss_slime_array
+	_check("spawn 生成 1 只 BOSS", bosses.size() == 1, "count=%d" % bosses.size())
+	if bosses.size() == 1:
+		_check("spawn 门槛按条目（同顺 3 骰）",
+			str(bosses[0].gate_type) == "tongshun" and int(bosses[0].gate_count) == 3,
+			"%s×%s" % [str(bosses[0].gate_type), str(bosses[0].gate_count)])
+		_check("spawn 固定诅咒按条目（attack_weaken 在管线）",
+			BuffSystem.get_buff_instance("attack_weaken") != null, "")
+		_check("spawn 常驻能力按条目（chaos_transform 在管线）",
+			BuffSystem.get_buff_instance("chaos_transform") != null, "")
+		_check("spawn 固定诅咒引用已记录（1 条）",
+			(bosses[0].get_meta("boss_fixed_curse_buffs", []) as Array).size() == 1, "")
+		_check("spawn 无随机诅咒额外标记（除固定诅咒外管线仅常驻能力）",
+			BuffSystem.get_buff_instance("attack_weaken") != null
+			and BuffSystem.get_buff_instance("chaos_transform") != null, "")
+	## 驱散仅清固定诅咒、常驻能力保留（与场内语义一致），随后整局清空
+	if bosses.size() == 1:
+		_gm._dispel_boss_fixed_curses(bosses[0])
+		_check("spawn 后弱点驱散按条目生效（固定诅咒离管线）",
+			BuffSystem.get_buff_instance("attack_weaken") == null
+			and BuffSystem.get_buff_instance("chaos_transform") != null, "")
+	BuffSystem.clear_run_buffs()
+	## 还原 enemys 指向（后续场景的重掷重建路径经 enemys 入树，离树会让 @onready 不解析）
+	_gm.enemys = _enemys_tree
 
 ## 4.2 + 6.1：BOSS 固定诅咒实例引用 + 按实例驱散（混沌变换实例保留）
 func _scenario_boss_dispel() -> void:
@@ -277,7 +348,7 @@ func _scenario_chaos_transform_color() -> void:
 	_check("BOSS 变换后族色已变（蓝→红）", boss.scene_file_path != boss_scene_before
 		and boss.scene_file_path.ends_with("slime_small_red.tscn"), boss.scene_file_path)
 	_check("BOSS 变换后贴图族色已变（红表 idle）",
-		str(boss.animated_sprite_2d.sprite_frames.get_frame_texture("idle", 0).atlas.resource_path).ends_with("boss_Slime_red.png"),
+		str(boss.animated_sprite_2d.sprite_frames.get_frame_texture("idle", 0).atlas.resource_path).ends_with("chaos_boss_Slime_red.png"),
 		str(boss.animated_sprite_2d.sprite_frames.get_frame_texture("idle", 0).atlas.resource_path))
 	_check("BOSS 变换后动画回 idle", boss.animated_sprite_2d.animation == &"idle", "")
 	_check("BOSS 变换后点数保持（变色保点，骰面不动）", boss.dice.frame == boss_dice_frame_before,

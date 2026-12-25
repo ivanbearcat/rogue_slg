@@ -227,6 +227,8 @@ func _refresh_buff_refresh_label() -> void:
 @onready var card_level_up_json_data :Array = Tools.load_json_file('res://config/card_level_up.json')
 ## 关卡数据
 @onready var stage_info_json_data: Array = Tools.load_json_file('res://config/stage_info.json')
+## BOSS 注册表（boss-select-row task 2.1：boss_id → 精灵表名/弱点门槛/诅咒/常驻能力唯一真值源）
+@onready var boss_info_json_data: Array = Tools.load_json_file('res://config/boss_info.json')
 ## 金币能数据
 @onready var coin_skill_json_data: Array = Tools.load_json_file('res://config/coin_skill.json')
 ## debuff数据
@@ -1000,6 +1002,25 @@ func get_current_stage_config() -> Dictionary:
 			return row
 	return {}
 
+## 按 boss_id 查 BOSS 注册表条目（未命中返回空 Dictionary）。
+## boss_id 键控唯一真值源：生成（_spawn_boss_slime）、弱点驱散
+## （_dispel_boss_fixed_curses）、读档重建（_record_boss_fixed_curse_refs）三处同源取数
+func find_boss_entry(boss_id: String) -> Dictionary:
+	if boss_id.is_empty():
+		return {}
+	for row in boss_info_json_data:
+		if str(row.get("boss_id", "")) == boss_id:
+			return row
+	return {}
+
+## 当前战局应取数的 BOSS 条目（task 2.1 回退链）：
+## Current.selected_boss → 第 12 关行 boss_id 兜底 → 空 Dictionary（调用方按字段缺省兜底）
+func get_active_boss_entry() -> Dictionary:
+	var entry := find_boss_entry(Current.selected_boss)
+	if entry.is_empty():
+		entry = find_boss_entry(str(get_current_stage_config().get("boss_id", "")))
+	return entry
+
 ## 从全量 debuff 配置按 debuff_id 查找行（BOSS 固定诅咒/常驻能力按 ID 施加，
 ## 不限 severity；未命中返回空 Dictionary）
 func _find_debuff_row_by_id(debuff_id: String) -> Dictionary:
@@ -1062,20 +1083,21 @@ func _spawn_boss_slime(stage_config: Dictionary = {}):
 	slime_instantiate.position = grid_index_to_position(spawn_grid)
 	slime_instantiate.enemy_grid_index = spawn_grid
 	enemys.add_child(slime_instantiate)
-	## 设置BOSS属性（从stage_config读取，缺失时使用fallback默认值）
+	## 设置BOSS属性（task 2.1：按选中 boss_id 查注册表条目取数，字段缺失按默认兜底）
 	slime_instantiate.is_boss = true
-	var gate_type = stage_config.get("boss_gate_type", Current.BOSS_GATE_TYPES.pick_random())
+	var boss_entry := get_active_boss_entry()
+	var gate_type: String = str(boss_entry.get("boss_gate_type", Current.BOSS_GATE_TYPES.pick_random()))
 	slime_instantiate.gate_type = gate_type
-	slime_instantiate.gate_count = stage_config.get("boss_gate_count", Current.BOSS_GATE_COUNT)
+	slime_instantiate.gate_count = int(boss_entry.get("boss_gate_count", Current.BOSS_GATE_COUNT))
 	## 红/紫描边退场（design D4）：BOSS 视觉标识由独立新形象承担，不再设描边 shader 参数
 	## 在场动态切曲（add-scene-bgm）：BOSS 入场即复核战局 BGM
 	## （最终关守卫在 _refresh_battle_bgm 内，维持 BOSS 曲不动）
 	_refresh_battle_bgm()
 	## 施加BOSS效果：先固定诅咒，后随机诅咒（保留通用性——当前配置随机数为 0，
-	## 循环自然跳过），从stage_config读取配置
-	var fixed_curses: Array = stage_config.get("boss_fixed_curses", [])
+	## 循环自然跳过），按注册表条目取配置
+	var fixed_curses: Array = boss_entry.get("boss_fixed_curses", [])
 	## 随机诅咒数量缺省 0（节奏重构：BOSS 不再抽取随机诅咒；字段保留通用性）
-	var curse_count: int = stage_config.get("boss_curse_count", 0)
+	var curse_count: int = int(boss_entry.get("boss_curse_count", 0))
 	var applied_debuff_ids: Array = []
 	var applied_debuff_icons: String = ""
 	## 1. 先施加固定BOSS效果（从全量debuff_json_data按debuff_id查找，不限于severity=normal）
@@ -1102,44 +1124,50 @@ func _spawn_boss_slime(stage_config: Dictionary = {}):
 		EventBus.event_emit("buff_acquired", [debuff_row["debuff_id"], "boss"])
 		applied_debuff_ids.append(debuff_row["debuff_id"])
 		applied_debuff_icons += " [img=15 ]" + str(debuff_row["debuff_icon"]) + "[/img]"
-	## 3. 注册常驻固定能力：混沌变换（debuff.json 中 severity=boss 条目，不入随机池；
-	## ELITE 生命周期注册 → 击杀/过关清除之外的常驻语义 + 随存档恢复，design D5）
-	var chaos_row: Dictionary = _find_debuff_row_by_id("chaos_transform")
-	if not chaos_row.is_empty():
-		var chaos_buff = load(chaos_row["debuff_res"]).new(chaos_row, self)
-		BuffSystem.callv("set_" + chaos_row["debuff_type"], [chaos_buff, BuffSystem.buff_type.ELITE])
+	## 3. 注册常驻固定能力（task 2.2：按注册表条目 boss_abilities 列表遍历注册；
+	## 混沌王条目配置 chaos_transform，其他 BOSS 未配置时不注册。debuff.json 中
+	## severity=boss 条目不入随机池；ELITE 生命周期注册 → 击杀/过关清除之外的
+	## 常驻语义 + 随存档恢复，design D5）
+	for ability_id in boss_entry.get("boss_abilities", []):
+		var ability_row: Dictionary = _find_debuff_row_by_id(str(ability_id))
+		if ability_row.is_empty():
+			print("[boss-slime] WARNING: 常驻能力 %s 配置缺失，跳过常驻能力注册" % str(ability_id))
+			continue
+		var ability_buff = load(ability_row["debuff_res"]).new(ability_row, self)
+		BuffSystem.callv("set_" + ability_row["debuff_type"], [ability_buff, BuffSystem.buff_type.ELITE])
 		## 遥测:BOSS 常驻能力注册
-		EventBus.event_emit("buff_acquired", [chaos_row["debuff_id"], "boss"])
-		applied_debuff_icons += " [img=15 ]" + str(chaos_row["debuff_icon"]) + "[/img]"
-	else:
-		print("[boss-slime] WARNING: chaos_transform 配置缺失，跳过常驻能力注册")
+		EventBus.event_emit("buff_acquired", [ability_row["debuff_id"], "boss"])
+		applied_debuff_icons += " [img=15 ]" + str(ability_row["debuff_icon"]) + "[/img]"
 	## task 4.2：记录固定诅咒的 buff 实例引用（弱点按实例驱散收口，不走全局清除）；
 	## 读档重建路径由 _restore_run_from_save 在管线重建后按 ID 重查挂回
 	slime_instantiate.set_meta("boss_fixed_curse_buffs", fixed_buff_instances)
 	debuff_effect_label.text = tr("BOSS出现！%s") % applied_debuff_icons
 	await EffectManager.debuff_change_effect()
-	## 根据boss_extra_elites值生成额外精英史莱姆（当前配置为 0 时自然跳过）
-	var extra_elites: int = stage_config.get("boss_extra_elites", 0)
+	## 根据注册表条目的 boss_extra_elites 生成额外精英史莱姆（当前配置为 0 时自然跳过）
+	var extra_elites: int = int(boss_entry.get("boss_extra_elites", 0))
 	for i in range(extra_elites):
 		await _spawn_elite_slime(stage_config)
-	print("[boss-slime] 生成了BOSS史莱姆: gate=%s count=%d curse_count=%d extra_elites=%d" % [gate_type, slime_instantiate.gate_count, applied_debuff_ids.size(), extra_elites])
+	print("[boss-slime] 生成了BOSS史莱姆: boss_id=%s entry_hit=%s gate=%s count=%d curse_count=%d extra_elites=%d" % [
+		str(boss_entry.get("boss_id", "")), not boss_entry.is_empty(),
+		gate_type, slime_instantiate.gate_count, applied_debuff_ids.size(), extra_elites])
 
-## 驱散 BOSS 固定诅咒（弱点达成，design D4 硬约定）：按生成/读档时记录的
-## 实例引用逐个移除，SHALL NOT 调用全局 clear_elite_buff（会连混沌变换等
-## 常驻能力一起清，终盘被"白嫖"）；已驱散态记录为空引用列表
+## 驱散 BOSS 固定诅咒（弱点达成，design D4 硬约定）：按注册表条目固定诅咒 ID
+## 从管线重查实例逐个移除（task 2.2：与 spawn/读档重建同源取数），SHALL NOT
+## 调用全局 clear_elite_buff（会连混沌变换等常驻能力一起清，终盘被"白嫖"）；
+## 已驱散态记录为空引用列表
 func _dispel_boss_fixed_curses(boss_slime: Node2D) -> void:
-	var refs: Array = boss_slime.get_meta("boss_fixed_curse_buffs", []) if boss_slime.has_meta("boss_fixed_curse_buffs") else []
-	for inst in refs:
-		if inst != null and is_instance_valid(inst):
+	for fixed_id in get_active_boss_entry().get("boss_fixed_curses", []):
+		var inst: Buff = BuffSystem.get_buff_instance(str(fixed_id))
+		if inst != null:
 			BuffSystem.remove_buff_instance(inst)
 	boss_slime.set_meta("boss_fixed_curse_buffs", [])
 
 ## 读档重建后重建 BOSS 固定诅咒实例引用（task 4.2）：管线实例为新建，
-## 生成时记录的旧引用已失效——按关卡配置的固定诅咒 ID 从管线重查挂回
+## 生成时记录的旧引用已失效——按注册表条目的固定诅咒 ID 从管线重查挂回
 ## （弱点已驱散的存档查不到实例，按空引用记录 = 保持已驱散态）
 func _record_boss_fixed_curse_refs(boss_slime: Node2D) -> void:
 	var refs: Array = []
-	for fixed_id in get_current_stage_config().get("boss_fixed_curses", []):
+	for fixed_id in get_active_boss_entry().get("boss_fixed_curses", []):
 		var inst: Buff = BuffSystem.get_buff_instance(str(fixed_id))
 		if inst != null:
 			refs.append(inst)

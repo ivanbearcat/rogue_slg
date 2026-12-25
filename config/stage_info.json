@@ -88,12 +88,6 @@
         "stage_type": "BOSS",
         "reward_coin": 15,
         "stage_type_icon": "res://images/enemy_icon/boss.png",
-        "boss_id": "chaos_king",
-        "boss_gate_type": "tongshun",
-        "boss_gate_count": 3,
-        "boss_fixed_curses": [
-            "attack_weaken"
-        ],
-        "boss_extra_elites": 0
+        "boss_id": "chaos_king"
     }
 ]

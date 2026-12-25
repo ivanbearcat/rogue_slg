@@ -128,7 +128,7 @@
 
 ### Requirement: 数据驱动关卡配置
 
-关卡配置文件是关卡数据的唯一真值源：按关卡号查找当前行，驱动目标分、难度图标、难度 tooltip 与关卡类型分发（普通/精英/BOSS，缺省按普通处理——不生成精英与 BOSS）；精英行的额外字段（随机诅咒数量、击杀金币）驱动精英生成与击杀奖励（见 slimes-and-bosses 域）；BOSS 行的额外字段（弱点门槛/固定诅咒/随机诅咒数量/额外精英）驱动 BOSS 生成（见 slimes-and-bosses 域）。SHALL NOT 使用硬编码关卡号列表判断类型。
+关卡配置文件是关卡数据的唯一真值源：按关卡号查找当前行，驱动目标分、难度图标、难度 tooltip 与关卡类型分发（普通/精英/BOSS，缺省按普通处理——不生成精英与 BOSS）；精英行的额外字段（随机诅咒数量、击杀金币）驱动精英生成与击杀奖励（见 slimes-and-bosses 域）；BOSS 专属数据以 BOSS 注册表（config/ 下 boss_info.json）为唯一真值源，按 run 选中的 boss_id 驱动 BOSS 生成，关卡配置文件的 BOSS 关配置行 SHALL 携带 boss_id 作为兜底（见 slimes-and-bosses 域）。SHALL NOT 使用硬编码关卡号列表判断类型。
 
 #### Scenario: 类型分发
 
@@ -505,3 +505,22 @@
 
 - **WHEN** `thanks_list.txt` 缺失或读取失败
 - **THEN** 警告一次、正文留空，面板照常打开与关闭，主菜单不受阻塞
+
+### Requirement: BOSS 选择随存档持久化
+
+存档元信息 SHALL 携带 run 选中的 boss_id（与英雄同层持久化）；主菜单"继续"进入战局恢复流程时 SHALL 恢复该选择，使读档重建的 BOSS 形象、弱点门槛与固定诅咒取数与保存点的选中 BOSS 一致（见 slimes-and-bosses 域）。旧版本存档缺失该字段时 SHALL 回退默认 BOSS（混沌之王），不视为坏档。run 结束删除存档后，下一次新局的 BOSS 选择回到选人画面的默认态，SHALL NOT 继承上一局的选择。
+
+#### Scenario: 继续游戏恢复选中
+
+- **WHEN** 点击"继续"读取保存点存档
+- **THEN** 战局按存档中的 boss_id 恢复 BOSS 选择，重建的 BOSS 形象与诅咒和退出前一致
+
+#### Scenario: 旧档缺字段回退
+
+- **WHEN** 读取不含 boss 选择字段的旧版本存档
+- **THEN** 按混沌之王（默认 BOSS）恢复，正常进入战局
+
+#### Scenario: 新局不继承旧选择
+
+- **WHEN** 上一局结束（存档删除）后重新开始游戏进入选人画面
+- **THEN** BOSS 行为默认选中态（第一格），确认后写入的选择与本局格子一致
